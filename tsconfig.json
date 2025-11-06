@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "composite": true,
+    "declaration": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "moduleResolution": "node",
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "forceConsistentCasingInFileNames": true,
+    "paths": {
+      "@shared/utils": ["./packages/shared/utils/src"],
+      "@shared/types": ["./packages/shared/types/src"],
+      "@shared/ui": ["./packages/shared/ui/src"],
+      "@shared/config": ["./packages/shared/config/src"],
+      "@shared/hooks": ["./packages/shared/hooks/src"]
+    }
+  },
+  "references": [
+  { "path": "./packages/web-SAP" },
+    { "path": "./packages/mobileSAP" },
+    { "path": "./packages/shared/utils" },
+    { "path": "./packages/shared/types" },
+    { "path": "./packages/shared/ui" },
+    { "path": "./packages/shared/config" },
+    { "path": "./packages/shared/hooks" }
+  ]
+}

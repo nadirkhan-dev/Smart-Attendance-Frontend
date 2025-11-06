@@ -1,0 +1,21 @@
+{
+  "name": "smart-attendance-portal",
+  "version": "1.0.0",
+  "private": true,
+ 
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+   "dev:web": "pnpm --filter web-SAP dev",
+    "dev:mobile": "pnpm --filter mobileSAP dev",
+    "dev:all": "pnpm --filter \"...\" dev",
+    "build": "turbo build"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@10.20.0",
+  "devDependencies": {
+    "turbo": "^2.6.0"
+  }
+}
