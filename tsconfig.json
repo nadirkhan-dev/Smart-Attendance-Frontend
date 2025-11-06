@@ -18,7 +18,7 @@
   },
   "references": [
   { "path": "./packages/web-SAP" },
-    { "path": "./packages/mobileSAP" },
+    { "path": "./packages/mobile-SAP" },
     { "path": "./packages/shared/utils" },
     { "path": "./packages/shared/types" },
     { "path": "./packages/shared/ui" },
