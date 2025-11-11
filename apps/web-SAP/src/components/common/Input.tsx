@@ -30,7 +30,7 @@ const Input = forwardRef<HTMLInputElement | HTMLTextAreaElement, InputProps>(
       transition-all
       bg-gray-100
       text-[var(--text-dark)]
-      placeholder:text-[var(--text-medium)]
+       placeholder:text-[var(--text-medium)]
       ${iconLeft ? 'pl-11' : 'pl-4'}
       ${iconRight ? 'pr-11' : 'pr-4'}
       ${error ? 'border-red-500' : 'border-[var(--border)]'}

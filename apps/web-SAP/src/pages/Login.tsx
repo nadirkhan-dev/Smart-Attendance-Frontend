@@ -3,12 +3,13 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Input from '../components/common/Input';
+import { useRouter } from '@tanstack/react-router';
 import {
 	EmailIcon,
 	PasswordIcon,
 	EyeIcon,
 	EyeOffIcon,
-} from '../components/icons/LoginIcons';
+} from '../components/icons/Icons';
 
 
 const loginSchema = z.object({
@@ -20,7 +21,7 @@ type LoginFormData = z.infer<typeof loginSchema>;
 
 const Login = () => {
 	const [showPassword, setShowPassword] = useState(false);
-
+	const router = useRouter();
 	const {
 		register,
 		handleSubmit,
@@ -31,6 +32,7 @@ const Login = () => {
 
 	const onSubmit = (data: LoginFormData) => {
 		console.log('Login Data:', data);
+		router.history.push('/basic-info');
 	};
 
 	return (

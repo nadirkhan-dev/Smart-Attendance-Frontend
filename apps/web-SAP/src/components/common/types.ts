@@ -24,3 +24,21 @@ export interface TextareaFieldProps extends React.TextareaHTMLAttributes<HTMLTex
 }
 
 export type InputProps = InputFieldProps | TextareaFieldProps;
+
+
+export type ButtonVariant =
+  | 'primary'
+  | 'secondary'
+  | 'outline'
+  | 'dark'
+  | 'outline-icon';
+
+export type ButtonSize = 'sm' | 'md' | 'lg';
+
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  className?: string;
+  children: React.ReactNode;
+  iconLeft?: React.ReactNode;
+}
