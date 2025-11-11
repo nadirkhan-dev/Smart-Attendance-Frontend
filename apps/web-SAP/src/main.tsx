@@ -1,8 +1,8 @@
 import { createRouter } from "@tanstack/react-router";
 import React from "react";
 import ReactDOM from "react-dom/client";
-import App from "./App.tsx";
-import { routeTree } from "./routeTree.gen.ts";
+import App from "./App";
+import { routeTree } from "./routeTree.gen";
 import "./styles/tailwind.css";
 import "./common/i18n";
 
@@ -12,7 +12,6 @@ export type TanstackRouter = typeof router;
 
 declare module "@tanstack/react-router" {
 	interface Register {
-		// This infers the type of our router and registers it across your entire project
 		router: TanstackRouter;
 	}
 }

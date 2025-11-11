@@ -339,86 +339,6 @@ importers:
         specifier: 3.2.4
         version: 3.2.4(@types/node@24.10.0)(jiti@2.6.1)(jsdom@26.1.0)(lightningcss@1.30.2)(tsx@4.20.6)
 
-  packages/mobileSAP:
-    dependencies:
-      '@shared/config':
-        specifier: workspace:*
-        version: link:../shared/config
-      '@shared/hooks':
-        specifier: workspace:*
-        version: link:../shared/hooks
-      '@shared/types':
-        specifier: workspace:*
-        version: link:../shared/types
-      '@shared/ui':
-        specifier: workspace:*
-        version: link:../shared/ui
-      '@shared/utils':
-        specifier: workspace:*
-        version: link:../shared/utils
-      react:
-        specifier: 18.1.0
-        version: 18.1.0
-      react-native:
-        specifier: 0.70.1
-        version: 0.70.1(@babel/core@7.28.5)(@babel/preset-env@7.28.5(@babel/core@7.28.5))(react@18.1.0)
-    devDependencies:
-      '@babel/core':
-        specifier: ^7.12.9
-        version: 7.28.5
-      '@babel/runtime':
-        specifier: ^7.12.5
-        version: 7.28.4
-      '@react-native-community/eslint-config':
-        specifier: ^2.0.0
-        version: 2.0.0(eslint@7.32.0)(typescript@4.9.5)
-      '@tsconfig/react-native':
-        specifier: ^2.0.2
-        version: 2.0.3
-      '@types/jest':
-        specifier: ^26.0.23
-        version: 26.0.24
-      '@types/react-native':
-        specifier: ^0.70.0
-        version: 0.70.19
-      '@types/react-test-renderer':
-        specifier: ^18.0.0
-        version: 18.3.1
-      '@typescript-eslint/eslint-plugin':
-        specifier: ^5.37.0
-        version: 5.62.0(@typescript-eslint/parser@5.62.0(eslint@7.32.0)(typescript@4.9.5))(eslint@7.32.0)(typescript@4.9.5)
-      '@typescript-eslint/parser':
-        specifier: ^5.37.0
-        version: 5.62.0(eslint@7.32.0)(typescript@4.9.5)
-      babel-jest:
-        specifier: ^26.6.3
-        version: 26.6.3(@babel/core@7.28.5)
-      eslint:
-        specifier: ^7.32.0
-        version: 7.32.0
-      jest:
-        specifier: ^26.6.3
-        version: 26.6.3
-      metro-react-native-babel-preset:
-        specifier: ^0.72.1
-        version: 0.72.4(@babel/core@7.28.5)
-      react-test-renderer:
-        specifier: 18.1.0
-        version: 18.1.0(react@18.1.0)
-      typescript:
-        specifier: ^4.8.3
-        version: 4.9.5
-
-  packages/shared/config: {}
-
-  packages/shared/hooks: {}
-
-  packages/shared/types: {}
-
-  packages/shared/ui: {}
-
-  packages/shared/utils: {}
-
 packages:
 
   '@adobe/css-tools@4.4.4':
@@ -13490,7 +13410,11 @@ snapshots:
       pretty-format: 26.6.2
       throat: 5.0.0
     transitivePeerDependencies:
+      - bufferutil
+      - canvas
       - supports-color
+      - ts-node
+      - utf-8-validate
 
   jest-leak-detector@26.6.2:
     dependencies:
