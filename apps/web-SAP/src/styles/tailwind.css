@@ -6,7 +6,7 @@
   font-family: var(--font-poppins);
 
   --primary: #00aa87;
-  --primary-dark: #008f70;
+  --primary-dark: #19b291;
   --primary-light: #e6f5f2;
   --background: #FFFFFF;
   --foreground: #1E293B;
@@ -14,6 +14,7 @@
   --text-dark: #1E293B;
   --text-medium: #64748B;
   --border: #E2E8F0;
+  --border-dark: #19b291;
   --shadow: rgba(0, 170, 135, 0.15);
 }
 
@@ -42,4 +43,5 @@
   .text-medium { color: var(--text-medium); }
   .border-card { border-color: var(--border); }
   .shadow-card { box-shadow: 0 10px 25px var(--shadow); }
+  .border-dark { border-color: var(--primary); }
 }

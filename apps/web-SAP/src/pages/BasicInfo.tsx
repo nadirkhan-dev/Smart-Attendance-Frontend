@@ -34,7 +34,7 @@ const BasicInfo = () => {
 
   const onSubmit = (data: FormData) => {
     console.log('Basic Info:', data);
-    // router.navigate({ to: '/next-step' });
+		router.history.push('/get-started');
   };
 
 return (
