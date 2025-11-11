@@ -28,7 +28,7 @@ const Input = forwardRef<HTMLInputElement | HTMLTextAreaElement, InputProps>(
       focus:ring-[var(--primary)]
       focus:ring-opacity-50
       transition-all
-      bg-[var(--card-bg)]
+      bg-gray-100
       text-[var(--text-dark)]
       placeholder:text-[var(--text-medium)]
       ${iconLeft ? 'pl-11' : 'pl-4'}
