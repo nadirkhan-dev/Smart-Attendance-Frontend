@@ -1,4 +1,4 @@
-import type { FunctionComponent } from "../common/types";
+import type { FunctionComponent } from "../components/common/types";
 
 export const Home = (): FunctionComponent => {
 return (
