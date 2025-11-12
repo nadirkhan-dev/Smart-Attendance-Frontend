@@ -1,13 +1,34 @@
+import StatsCards from '../../components/employee-dashboard/dashboard/StatsCards';
+import AttendanceStatus from '../../components/employee-dashboard/dashboard/AttendanceStatus';
+import { dashboardData } from '../../components/employee-dashboard/data/dashboardData';
+import RecentActivity from '../../components/employee-dashboard/dashboard/RecentActivity';
+import { useState } from 'react';
 
-const Dashboard = () => {
+export default function Dashboard() {
+  const [data, setData] = useState(dashboardData);
+
+  const handleCheckIn = (time: string) => {
+    setData((previous) => ({
+      ...previous,
+      attendanceStatus: 'checked-in',
+      checkInTime: time,
+    }));
+  };
+
+  const handleCheckOut = () => {
+    setData((previous) => ({
+      ...previous,
+      attendanceStatus: 'checked-out',
+      checkInTime: undefined,
+      timeElapsed: undefined,
+    }));
+  };
+
   return (
-    <div>
-                  <main className=" min-h-screen">
-                <h1 className="text-2xl font-bold mb-4">Employee Dashboard</h1>
-                <p>Welcome to your dashboard! Here you can find an overview of your activities and important information.</p>
-              </main>
+    <div className="space-y-6">
+      <AttendanceStatus data={data} onCheckIn={handleCheckIn} onCheckOut={handleCheckOut} />
+      <StatsCards stats={data.stats} />
+      <RecentActivity logs={data.recentActivity} />
     </div>
-  )
+  );
 }
-
-export default Dashboard
