@@ -1,4 +1,4 @@
-import { NavLink } from '@tanstack/react-router';
+import { Link } from '@tanstack/react-router';
 import { Home, Calendar, History, Briefcase, User } from 'lucide-react';
 
 const menuItems = [
@@ -22,20 +22,17 @@ export default function Sidebar() {
 
         <nav className="space-y-2">
           {menuItems.map((item) => (
-            <NavLink
+            <Link
               key={item.to}
               to={item.to}
-              className={({ isActive }) =>
-                `flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
-                  isActive
-                    ? 'bg-gray-900 text-white'
-                    : 'text-gray-600 hover:bg-gray-100'
-                }`
-              }
+              className="flex items-center gap-3 px-4 py-3 rounded-lg transition-colors text-gray-600 hover:bg-gray-100"
+              activeProps={{
+                className: 'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors bg-gray-900 text-white hover:bg-gray-900'
+              }}
             >
               <item.icon className="w-5 h-5" />
               <span className="font-medium">{item.label}</span>
-            </NavLink>
+            </Link>
           ))}
         </nav>
       </div>
