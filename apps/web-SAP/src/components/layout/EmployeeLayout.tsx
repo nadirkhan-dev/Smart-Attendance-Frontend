@@ -8,7 +8,7 @@ export default function EmployeeLayout() {
       <Sidebar />
       <div className="flex-1 ml-64">
         <Navbar />
-        <main className="p-6 bg-red min-h-screen">
+        <main className="p-6 bg-gray-50 min-h-screen">
           <Outlet />
         </main>
       </div>
