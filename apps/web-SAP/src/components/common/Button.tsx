@@ -30,7 +30,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const variantStyles = {
       primary: 'bg-primary text-white hover:bg-primary-dark shadow-md hover:shadow-lg',
       secondary: 'bg-gray-200 text-gray-700 hover:bg-gray-300',
-      outline: 'bg-white text-primary border-2 border-primary hover:bg-primary hover:text-white',
+      outline: 'bg-white text-primary border-2 border-primary  hover:text-white',
       dark: 'bg-black text-white hover:bg-gray-800',
       'outline-icon': 'bg-transparent text-primary border-2 border-primary hover:bg-primary hover:text-white',
     };

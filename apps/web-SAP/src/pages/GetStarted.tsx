@@ -1,8 +1,12 @@
 import { Sparkles } from 'lucide-react';
 import Button from '../components/common/Button';
 import FeatureCard from '../components/ui/FeatureCard';
+import { useRouter } from '@tanstack/react-router';
+
 
 const GetStarted = () => {
+    const router = useRouter();
+  
   const features = [
     {
       number: '1',
@@ -69,7 +73,7 @@ const GetStarted = () => {
           size="lg"
           type="button"
           className="px-12 py-3 text-base font-medium"
-    
+          onClick={() => router.navigate({ to: '/employee-dashboard' })}
         >
           Get Started
         </Button>

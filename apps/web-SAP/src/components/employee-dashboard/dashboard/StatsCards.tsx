@@ -34,7 +34,7 @@ const statsConfig: Array<{
     badge: (s) => s.lateArrivals.badge,
   },
   {
-    icon: Briefcase,
+    icon: Clock,
     label: 'Total Hours',
     getValue: (s) => s.totalHours.value,
     color: 'blue',

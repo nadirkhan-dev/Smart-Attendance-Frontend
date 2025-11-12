@@ -48,7 +48,7 @@ export default function DailyReportModal({ isOpen, onClose, onSubmit, onSkip }: 
 
   return (
     <div className="fixed inset-0  bg-opacity-50 flex items-center justify-center z-50 p-4 backdrop:blur-md bg-white/40">
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg">
+      <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg border border-gray-200">
         <div className="flex items-center justify-between p-6 ">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
