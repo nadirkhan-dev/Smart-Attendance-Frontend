@@ -10,12 +10,23 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as GetStartedRouteImport } from './routes/get-started'
+import { Route as EmployeeDashboardRouteImport } from './routes/employee-dashboard'
 import { Route as BasicInfoRouteImport } from './routes/basic-info'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as EmployeeDashboardIndexRouteImport } from './routes/employee-dashboard/index'
+import { Route as EmployeeDashboardWfhRequestsRouteImport } from './routes/employee-dashboard/wfh-requests'
+import { Route as EmployeeDashboardProfileRouteImport } from './routes/employee-dashboard/profile'
+import { Route as EmployeeDashboardHistoryRouteImport } from './routes/employee-dashboard/history'
+import { Route as EmployeeDashboardCalendarRouteImport } from './routes/employee-dashboard/calendar'
 
 const GetStartedRoute = GetStartedRouteImport.update({
   id: '/get-started',
   path: '/get-started',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmployeeDashboardRoute = EmployeeDashboardRouteImport.update({
+  id: '/employee-dashboard',
+  path: '/employee-dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BasicInfoRoute = BasicInfoRouteImport.update({
@@ -28,34 +39,108 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EmployeeDashboardIndexRoute = EmployeeDashboardIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => EmployeeDashboardRoute,
+} as any)
+const EmployeeDashboardWfhRequestsRoute =
+  EmployeeDashboardWfhRequestsRouteImport.update({
+    id: '/wfh-requests',
+    path: '/wfh-requests',
+    getParentRoute: () => EmployeeDashboardRoute,
+  } as any)
+const EmployeeDashboardProfileRoute =
+  EmployeeDashboardProfileRouteImport.update({
+    id: '/profile',
+    path: '/profile',
+    getParentRoute: () => EmployeeDashboardRoute,
+  } as any)
+const EmployeeDashboardHistoryRoute =
+  EmployeeDashboardHistoryRouteImport.update({
+    id: '/history',
+    path: '/history',
+    getParentRoute: () => EmployeeDashboardRoute,
+  } as any)
+const EmployeeDashboardCalendarRoute =
+  EmployeeDashboardCalendarRouteImport.update({
+    id: '/calendar',
+    path: '/calendar',
+    getParentRoute: () => EmployeeDashboardRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/basic-info': typeof BasicInfoRoute
+  '/employee-dashboard': typeof EmployeeDashboardRouteWithChildren
   '/get-started': typeof GetStartedRoute
+  '/employee-dashboard/calendar': typeof EmployeeDashboardCalendarRoute
+  '/employee-dashboard/history': typeof EmployeeDashboardHistoryRoute
+  '/employee-dashboard/profile': typeof EmployeeDashboardProfileRoute
+  '/employee-dashboard/wfh-requests': typeof EmployeeDashboardWfhRequestsRoute
+  '/employee-dashboard/': typeof EmployeeDashboardIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/basic-info': typeof BasicInfoRoute
   '/get-started': typeof GetStartedRoute
+  '/employee-dashboard/calendar': typeof EmployeeDashboardCalendarRoute
+  '/employee-dashboard/history': typeof EmployeeDashboardHistoryRoute
+  '/employee-dashboard/profile': typeof EmployeeDashboardProfileRoute
+  '/employee-dashboard/wfh-requests': typeof EmployeeDashboardWfhRequestsRoute
+  '/employee-dashboard': typeof EmployeeDashboardIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/basic-info': typeof BasicInfoRoute
+  '/employee-dashboard': typeof EmployeeDashboardRouteWithChildren
   '/get-started': typeof GetStartedRoute
+  '/employee-dashboard/calendar': typeof EmployeeDashboardCalendarRoute
+  '/employee-dashboard/history': typeof EmployeeDashboardHistoryRoute
+  '/employee-dashboard/profile': typeof EmployeeDashboardProfileRoute
+  '/employee-dashboard/wfh-requests': typeof EmployeeDashboardWfhRequestsRoute
+  '/employee-dashboard/': typeof EmployeeDashboardIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/basic-info' | '/get-started'
+  fullPaths:
+    | '/'
+    | '/basic-info'
+    | '/employee-dashboard'
+    | '/get-started'
+    | '/employee-dashboard/calendar'
+    | '/employee-dashboard/history'
+    | '/employee-dashboard/profile'
+    | '/employee-dashboard/wfh-requests'
+    | '/employee-dashboard/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/basic-info' | '/get-started'
-  id: '__root__' | '/' | '/basic-info' | '/get-started'
+  to:
+    | '/'
+    | '/basic-info'
+    | '/get-started'
+    | '/employee-dashboard/calendar'
+    | '/employee-dashboard/history'
+    | '/employee-dashboard/profile'
+    | '/employee-dashboard/wfh-requests'
+    | '/employee-dashboard'
+  id:
+    | '__root__'
+    | '/'
+    | '/basic-info'
+    | '/employee-dashboard'
+    | '/get-started'
+    | '/employee-dashboard/calendar'
+    | '/employee-dashboard/history'
+    | '/employee-dashboard/profile'
+    | '/employee-dashboard/wfh-requests'
+    | '/employee-dashboard/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BasicInfoRoute: typeof BasicInfoRoute
+  EmployeeDashboardRoute: typeof EmployeeDashboardRouteWithChildren
   GetStartedRoute: typeof GetStartedRoute
 }
 
@@ -66,6 +151,13 @@ declare module '@tanstack/react-router' {
       path: '/get-started'
       fullPath: '/get-started'
       preLoaderRoute: typeof GetStartedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/employee-dashboard': {
+      id: '/employee-dashboard'
+      path: '/employee-dashboard'
+      fullPath: '/employee-dashboard'
+      preLoaderRoute: typeof EmployeeDashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/basic-info': {
@@ -82,12 +174,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/employee-dashboard/': {
+      id: '/employee-dashboard/'
+      path: '/'
+      fullPath: '/employee-dashboard/'
+      preLoaderRoute: typeof EmployeeDashboardIndexRouteImport
+      parentRoute: typeof EmployeeDashboardRoute
+    }
+    '/employee-dashboard/wfh-requests': {
+      id: '/employee-dashboard/wfh-requests'
+      path: '/wfh-requests'
+      fullPath: '/employee-dashboard/wfh-requests'
+      preLoaderRoute: typeof EmployeeDashboardWfhRequestsRouteImport
+      parentRoute: typeof EmployeeDashboardRoute
+    }
+    '/employee-dashboard/profile': {
+      id: '/employee-dashboard/profile'
+      path: '/profile'
+      fullPath: '/employee-dashboard/profile'
+      preLoaderRoute: typeof EmployeeDashboardProfileRouteImport
+      parentRoute: typeof EmployeeDashboardRoute
+    }
+    '/employee-dashboard/history': {
+      id: '/employee-dashboard/history'
+      path: '/history'
+      fullPath: '/employee-dashboard/history'
+      preLoaderRoute: typeof EmployeeDashboardHistoryRouteImport
+      parentRoute: typeof EmployeeDashboardRoute
+    }
+    '/employee-dashboard/calendar': {
+      id: '/employee-dashboard/calendar'
+      path: '/calendar'
+      fullPath: '/employee-dashboard/calendar'
+      preLoaderRoute: typeof EmployeeDashboardCalendarRouteImport
+      parentRoute: typeof EmployeeDashboardRoute
+    }
   }
 }
+
+interface EmployeeDashboardRouteChildren {
+  EmployeeDashboardCalendarRoute: typeof EmployeeDashboardCalendarRoute
+  EmployeeDashboardHistoryRoute: typeof EmployeeDashboardHistoryRoute
+  EmployeeDashboardProfileRoute: typeof EmployeeDashboardProfileRoute
+  EmployeeDashboardWfhRequestsRoute: typeof EmployeeDashboardWfhRequestsRoute
+  EmployeeDashboardIndexRoute: typeof EmployeeDashboardIndexRoute
+}
+
+const EmployeeDashboardRouteChildren: EmployeeDashboardRouteChildren = {
+  EmployeeDashboardCalendarRoute: EmployeeDashboardCalendarRoute,
+  EmployeeDashboardHistoryRoute: EmployeeDashboardHistoryRoute,
+  EmployeeDashboardProfileRoute: EmployeeDashboardProfileRoute,
+  EmployeeDashboardWfhRequestsRoute: EmployeeDashboardWfhRequestsRoute,
+  EmployeeDashboardIndexRoute: EmployeeDashboardIndexRoute,
+}
+
+const EmployeeDashboardRouteWithChildren =
+  EmployeeDashboardRoute._addFileChildren(EmployeeDashboardRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BasicInfoRoute: BasicInfoRoute,
+  EmployeeDashboardRoute: EmployeeDashboardRouteWithChildren,
   GetStartedRoute: GetStartedRoute,
 }
 export const routeTree = rootRouteImport
