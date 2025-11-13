@@ -12,7 +12,7 @@ export default function FilterChips({ chips }: { chips: FilterChip[] }) {
         <button
           key={chip.value}
           onClick={chip.onClick}
-          className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+          className={`px-4 py-2 rounded-full text-sm font-medium transition-all cursor-pointer ${
             chip.active
               ? 'bg-gray-900 text-white'
               : 'bg-gray-100 text-gray-700 hover:bg-gray-200'

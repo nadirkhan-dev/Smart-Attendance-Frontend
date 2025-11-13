@@ -5,6 +5,7 @@ import StatsCard from '../../components/employee-dashboard/history/StatsCard';
 import SearchBar from '../../components/employee-dashboard/history/SearchBar';
 import FilterChips from '../../components/employee-dashboard/history/FilterChips';
 import HistoryTable from '../../components/employee-dashboard/history/HistoryTable';
+import Button from '../../components/common/Button';
 
 export default function History() {
   const [search, setSearch] = useState('');
@@ -41,10 +42,10 @@ export default function History() {
           <h2 className="text-xl font-semibold text-gray-900">Attendance History</h2>
           <p className="text-sm text-gray-600">{historyStats.totalRecords} records total</p>
         </div>
-        <button className="flex items-center gap-2 bg-gray-900 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-800">
+        <Button variant="dark" >
           <Download className="w-4 h-4" />
           Export
-        </button>
+        </Button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -67,13 +68,13 @@ export default function History() {
           color="bg-orange-400"
         />
       </div>
-      <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
+      <div className="flex flex-col md:flex-row gap-4 items-center justify-between border border-gray-200 rounded-xl bg-white p-4">
         <SearchBar value={search} onChange={setSearch} />
         <div className="flex gap-2 items-center">
           <FilterChips chips={chips} />
-          <button className="px-4 py-2 bg-gray-100 text-gray-700 rounded-full text-sm flex items-center gap-2 hover:bg-gray-200">
+          {/* <button className="px-4 py-2 bg-gray-100 text-gray-700 rounded-full text-sm flex items-center gap-2 hover:bg-gray-200">
             More Filters
-          </button>
+          </button> */}
         </div>
       </div>
 
