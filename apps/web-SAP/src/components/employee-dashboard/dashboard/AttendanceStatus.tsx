@@ -140,7 +140,6 @@ export default function AttendanceStatus({ data, onCheckIn, onCheckOut }: Props)
                     </div>
                 )}
             </div>
-            {/* Modal */}
             <DailyReportModal
                 isOpen={showReportModal}
                 onClose={() => setShowReportModal(false)}

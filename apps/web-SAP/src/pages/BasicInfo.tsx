@@ -59,7 +59,7 @@ return (
               <div>
                 <Input
                   label="Full Name"
-                  placeholder="Abdullah Khan"
+                  placeholder="John Doe"
                   iconLeft={<UserIcon />}
                   {...register('fullName')}
                 />

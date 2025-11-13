@@ -20,7 +20,7 @@ export default function HistoryTable({ data }: Props) {
         <thead className="bg-gray-50">
           <tr>
             {['Date', 'Check In', 'Check Out', 'Duration', 'Location', 'Status', 'Report'].map((header) => (
-              <th key={header} className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th key={header} className="px-6 py-4 text-left text-sm font-semibold text-gray-800 uppercase tracking-wider">
                 {header}
               </th>
             ))}
@@ -84,7 +84,7 @@ export default function HistoryTable({ data }: Props) {
                 </td>
                 <td className="px-6 py-4 text-sm">
                   {entry.hasReport ? (
-                    <button className="flex items-center gap-2 text-primary hover:text-primary/80">
+                    <button className="flex items-center gap-2 text-gray-500 hover:text-green-700 cursor-pointer">
                       <Eye className="w-4 h-4" />
                       View
                     </button>
