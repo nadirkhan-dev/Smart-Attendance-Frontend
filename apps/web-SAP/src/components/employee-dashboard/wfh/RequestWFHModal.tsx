@@ -78,7 +78,7 @@ export default function RequestWFHModal({ isOpen, onClose, onSubmit }: Props) {
       title="Request Work From Home"
       icon={<Home className="w-5 h-5 text-white" />}
     >
-      <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-5">
+      <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-2">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
             Date(s) <span className="text-red-600">*</span>
