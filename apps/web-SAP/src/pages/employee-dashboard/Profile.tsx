@@ -1,12 +1,15 @@
+import { useState } from 'react';
 import { format } from 'date-fns';
 import { Mail, Phone, MapPin, Calendar, Building, PhoneCall, Clock, TrendingUp, Key } from 'lucide-react';
 import { profileData } from '../../components/employee-dashboard/data/profileData';
 import  StatCard  from '../../components/employee-dashboard/profile/StatCard';
 import ProfileHeader from '../../components/employee-dashboard/profile/ProfileHeader';
 import InfoSection from '../../components/employee-dashboard/profile/InfoCard';
+import ChangePasswordModal from '../../components/employee-dashboard/profile/ChangePasswordModal';
 
 
 export default function Profile() {
+  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const {
     name,
     title,
@@ -19,6 +22,11 @@ export default function Profile() {
     emergencyContact,
     stats,
   } = profileData;
+
+  const handlePasswordSubmit = (data: unknown) => {
+    console.log('Password Change:', data);
+    setIsPasswordModalOpen(false);
+      };
 
   return (
     <div className="min-h-screen bg-gray-50 p-8">
@@ -97,7 +105,9 @@ export default function Profile() {
 
             <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
               <h3 className="text-sm font-semibold text-gray-900 mb-4">Security</h3>
-              <button className="flex items-center justify-between w-full text-left text-sm font-medium text-gray-700 hover:text-gray-900 bg-gray-50 rounded-lg p-3">
+              <button
+              onClick={() => setIsPasswordModalOpen(true)}
+              className="flex items-center justify-between w-full text-left text-sm font-medium text-gray-700 hover:text-gray-900 bg-gray-50 rounded-lg p-3 cursor-pointer">
                 <div className="flex items-center gap-3">
                   <Key className="w-4 h-4 text-gray-400" />
                   Change Password
@@ -107,6 +117,12 @@ export default function Profile() {
             </div>
           </div>
         </div>
+        {/* Change Password Modal */}
+        <ChangePasswordModal
+          isOpen={isPasswordModalOpen}
+          onClose={() => setIsPasswordModalOpen(false)}
+          onSubmit={handlePasswordSubmit}
+        />
       </div>
     </div>
   );
