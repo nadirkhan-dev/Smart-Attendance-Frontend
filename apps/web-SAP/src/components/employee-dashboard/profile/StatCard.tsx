@@ -14,7 +14,7 @@ export default function StatCard({ icon, label, value, progress, color = 'bg-pri
             <div className=" flex flex-row justify-between">
                 <div className="flex items-center gap-2 mb-1">
                     <div className="w-5 h-5">{icon}</div>
-                    <span className="text-xs text-gray-500">{label}</span>
+                    <span className="text-sm text-gray-500">{label}</span>
                 </div>
 
                 <p className="text-base font-medium text-gray-900">{value}</p>

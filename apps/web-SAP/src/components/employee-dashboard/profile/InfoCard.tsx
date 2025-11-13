@@ -22,7 +22,7 @@ export default function InfoSection({ title, items }: Props) {
               {item.icon}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs text-gray-500 mb-0.5">{item.label}</p>
+              <p className="text-sm text-gray-500 mb-0.5">{item.label}</p>
               <p className="text-sm font-medium text-gray-900">{item.value}</p>
             </div>
           </div>
