@@ -20,7 +20,7 @@ export const wfhRequests: WFHRequest[] = [
     id: '3',
     date: '2025-10-28',
     reason: 'Personal matters',
-    submittedOn: '2025-10S-25',
+    submittedOn: '2025-10-25',
     status: 'rejected',
     hrFeedback: 'Insufficient notice provided',
   },
