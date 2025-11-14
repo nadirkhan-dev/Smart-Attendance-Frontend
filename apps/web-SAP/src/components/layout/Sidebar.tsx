@@ -1,7 +1,29 @@
 import { Link } from '@tanstack/react-router';
-import { Home, Calendar, History, Briefcase, User } from 'lucide-react';
+import {
+  Home,
+  Users,
+  Calendar,
+  FileText,
+  Settings,
+  History,
+  Briefcase,
+  User,
+} from 'lucide-react';
 
-const menuItems = [
+const mockUser = {
+  name: 'Sarah Chen',
+  role: 'hr' as 'hr' | 'user', 
+};
+
+const hrMenuItems = [
+  { to: '/hr-dashboard', icon: Home, label: 'Dashboard' },
+  { to: '/hr-dashboard/employees', icon: Users, label: 'Employees' },
+  { to: '/hr-dashboard/attendance', icon: Calendar, label: 'Attendance' },
+  { to: '/hr-dashboard/reports', icon: FileText, label: 'Reports' },
+  { to: '/hr-dashboard/settings', icon: Settings, label: 'Settings' },
+];
+
+const userMenuItems = [
   { to: '/employee-dashboard', icon: Home, label: 'Dashboard' },
   { to: '/employee-dashboard/calendar', icon: Calendar, label: 'Calendar' },
   { to: '/employee-dashboard/history', icon: History, label: 'History' },
@@ -10,29 +32,40 @@ const menuItems = [
 ];
 
 export default function Sidebar() {
+  const { role } = mockUser;
+
+
+  const items = role === 'hr' ? hrMenuItems : userMenuItems;
+
   return (
-    <aside className="w-64 border-r border-gray-200  h-screen fixed left-0 top-0 overflow-y-auto">
+    <aside className="w-64 border-r border-gray-200 h-screen fixed left-0 top-0 overflow-y-auto bg-white">
       <div className="p-6">
+        {/* Logo */}
         <div className="flex items-center gap-2 mb-8">
           <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
-            <img alt="Company Logo" className="h-5 w-5" src="/logo.svg" />
+            <img alt="CheckPoint" className="h-5 w-5" src="/logo.svg" />
           </div>
-          <span className="text-xl font-bold">CheckPoint</span>
+          <span className="text-xl font-bold text-gray-900">CheckPoint</span>
         </div>
-        <nav className="space-y-2">
-          {menuItems.map((item) => (
+
+        <nav className="space-y-1">
+          {items.map((item) => (
             <Link
               key={item.to}
               to={item.to}
-              className="flex items-center gap-3 px-4 py-3 rounded-lg transition-colors text-gray-600 hover:bg-gray-100"
+              className="flex items-center gap-3 px-4 py-3 rounded-lg transition-all text-sm font-medium"
               activeProps={{
                 className:
-                  'flex items-center gap-3 px-4 py-3 rounded-lg transition-colors bg-gray-900 text-white hover:bg-gray-900',
+                  'bg-gray-900 text-white hover:bg-gray-800',
               }}
-              activeOptions={{ exact: true }} 
+              inactiveProps={{
+                className:
+                  'text-gray-600 hover:bg-gray-100 hover:text-gray-900',
+              }}
+              activeOptions={{ exact: true }}
             >
               <item.icon className="w-5 h-5" />
-              <span className="font-medium">{item.label}</span>
+              <span>{item.label}</span>
             </Link>
           ))}
         </nav>
