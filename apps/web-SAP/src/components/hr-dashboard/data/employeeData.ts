@@ -1,7 +1,6 @@
 import type { Employee, EmployeeStats } from "../types/employeeTypes";
 
 export const employeeStats: EmployeeStats = {
-  totalEmployees: 12,
   departments: ['All Departments', 'Engineering', 'Design', 'Product', 'Marketing', 'Sales'],
 };
 

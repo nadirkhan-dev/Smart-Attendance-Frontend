@@ -11,6 +11,5 @@ export interface Employee {
 }
 
 export interface EmployeeStats {
-  totalEmployees: number;
   departments: string[];
 }

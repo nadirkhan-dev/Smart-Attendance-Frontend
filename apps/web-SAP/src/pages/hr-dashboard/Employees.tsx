@@ -22,15 +22,15 @@ export default function HREmployees() {
 
     return result;
   }, [filteredEmployees, selectedDept]);
+const uniqueDepartments = ['All Departments', ...Array.from(new Set(employeeData.map(emp => emp.department)))];
 
-  const uniqueDepartments = Array.from(new Set(employeeData.map(emp => emp.department)));
+const chips = uniqueDepartments.map((dept) => ({
+  label: dept,
+  value: dept,
+  active: selectedDept === dept,
+  onClick: () => setSelectedDept(dept),
+}));
 
-  const chips = uniqueDepartments.map((dept) => ({
-    label: dept,
-    value: dept,
-    active: selectedDept === dept,
-    onClick: () => setSelectedDept(dept),
-  }));
 
   return (
     <div className="space-y-6">
