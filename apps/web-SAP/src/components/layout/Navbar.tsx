@@ -4,11 +4,11 @@ import SearchBar from '../common/SearchBar';
 import { useEffect, useState } from 'react';
 
 const pageTitleMap: Record<string, string> = {
-  '/hr/dashboard': 'Dashboard',
-  '/hr/employees': 'Employees',
-  '/hr/attendance': 'Attendance',
-  '/hr/reports': 'Reports',
-  '/hr/settings': 'Settings',
+  '/hr-dashboard': 'Dashboard',
+  '/hr-dashboard/employees': 'Employees',
+  '/hr-dashboard/attendance': 'Attendance',
+  '/hr-dashboard/reports': 'Reports',
+  '/hr-dashboard/settings': 'Settings',
 };
 
 const getGreeting = () => {
