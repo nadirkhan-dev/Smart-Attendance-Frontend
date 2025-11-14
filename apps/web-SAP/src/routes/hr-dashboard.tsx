@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
-import EmployeeLayout from '../components/layout/EmployeeLayout';
+import Layout from '../components/layout/Layout';
 
 export const Route = createFileRoute('/hr-dashboard')({
-  component: EmployeeLayout,
+  component: Layout,
 });
