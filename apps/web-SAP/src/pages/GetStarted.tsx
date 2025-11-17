@@ -1,6 +1,6 @@
 import { Sparkles } from 'lucide-react';
 import Button from '../components/common/Button';
-import FeatureCard from '../components/ui/FeatureCard';
+import FeatureCard from '../components/features/FeatureCard';
 import { useRouter } from '@tanstack/react-router';
 
 

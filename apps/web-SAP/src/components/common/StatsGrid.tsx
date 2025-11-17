@@ -1,4 +1,5 @@
-import type { LucideIcon } from 'lucide-react';
+import type { LucideIcon} from 'lucide-react';
+import { TrendingDown, TrendingUp } from 'lucide-react';
 
 interface StatConfig<T> {
   icon: LucideIcon;
@@ -28,11 +29,11 @@ export default function StatsGrid<T>({ data, config }: Props<T>) {
         return (
           <div
             key={index}
-            className="bg-white p-6 rounded-2xl border border-gray-200 hover:shadow-lg transition-shadow duration-200"
+            className="bg-white p-4 rounded-2xl border border-gray-200 hover:shadow-lg transition-shadow duration-200"
           >
             <div className="flex items-center justify-between mb-4">
-              <div className={`w-12 h-12 ${stat.color} rounded-xl flex items-center justify-center`}>
-                <Icon className="w-6 h-6 text-white" />
+              <div className={`w-10 h-10 ${stat.color} rounded-xl flex items-center justify-center`}>
+                <Icon className="w-5 h-5 text-white" />
               </div>
 
               {showChangeBadge && (
@@ -40,10 +41,10 @@ export default function StatsGrid<T>({ data, config }: Props<T>) {
                   className={`text-xs font-semibold px-2.5 py-1 rounded-full flex items-center gap-1 ${
                     isPositive
                       ? 'bg-green-100 text-green-700'
-                      : 'bg-red-100 text-red-700'
+                      : 'bg-red-100 text-red-600'
                   }`}
                 >
-                  {isPositive ? 'Up' : 'Down'} {changeValue}
+                  {isPositive ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />} {changeValue}
                 </span>
               )}
             </div>

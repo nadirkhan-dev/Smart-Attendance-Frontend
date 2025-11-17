@@ -1,12 +1,43 @@
-import { Download, Calendar } from 'lucide-react';
-import StatsCards from '../../components/hr-dashboard/reports/StatsCards';
+import { Download, Calendar, Users, Clock, Home } from 'lucide-react';
 import WeeklyBreakdownChart from '../../components/hr-dashboard/reports/WeeklyBreakdownChart';
 import DepartmentDistributionChart from '../../components/hr-dashboard/reports/DepartmentDistributionChart';
 import KeyInsights from '../../components/hr-dashboard/reports/KeyInsights';
 import Button from '../../components/common/Button';
 import { reportsData } from '../../components/hr-dashboard/data/reportsData';
+import type{ ReportStats } from '../../components/hr-dashboard/types/reportsTypes';
+import StatsGrid from '../../components/common/StatsGrid';
 
 export default function HRReports() {
+  const reportsStatsConfig = [
+  {
+    icon: Users,
+    label: 'Average Attendance',
+    value: (s: ReportStats) => `${s.averageAttendance}%`,
+    change: (s: ReportStats) => s.averageAttendanceChange,
+    color: 'bg-blue-500',
+  },
+  {
+    icon: Clock,
+    label: 'Punctuality Rate',
+    value: (s: ReportStats) => `${s.punctualityRate}%`,
+    change: (s: ReportStats) => s.punctualityChange,
+    color: 'bg-green-500',
+  },
+  {
+    icon: Home,
+    label: 'Remote Workers',
+    value: (s: ReportStats) => `${s.remoteWorkers}%`,
+    change: (s: ReportStats) => s.remoteChange,
+    color: 'bg-purple-500',
+  },
+  {
+    icon: Calendar,
+    label: 'Avg Hours/Week',
+    value: (s: ReportStats) => s.avgHoursPerWeek,
+    change: (s: ReportStats) => s.hoursChange,
+    color: 'bg-teal-500',
+  },
+];
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
@@ -25,7 +56,7 @@ export default function HRReports() {
           </Button>
         </div>
       </div>
-      <StatsCards stats={reportsData.stats} />
+<StatsGrid data={reportsData.stats} config={reportsStatsConfig} />
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 ">
         <div className="lg:col-span-2">
           <WeeklyBreakdownChart data={reportsData.weeklyBreakdown} />
