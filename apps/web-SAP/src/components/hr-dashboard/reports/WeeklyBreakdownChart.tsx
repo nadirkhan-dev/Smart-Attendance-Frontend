@@ -47,7 +47,7 @@ export default function WeeklyBreakdownChart({ data }: Props) {
                     }}
                     enableLabel={false}
                     legends={[]}
-                    
+                    animate={false}
                 />
             </div>
             <div className="mt-6 flex justify-center gap-8">
