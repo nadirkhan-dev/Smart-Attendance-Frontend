@@ -9,29 +9,37 @@ import StatsGrid from '../../components/common/StatsGrid';
 export default function HRDashboard() {
   const [data, setData] = useState<DashboardData>(mockDashboardData);
 
-  useEffect(() => {
-    const handler = (searchFilterEvent: Event) => {
-      const customEvent = searchFilterEvent as CustomEvent<Array<{ name: string }>>;
-      const filtered = customEvent.detail;
+useEffect(() => {
+  const handler = (event_: Event) => {
+    const customEvent = event_ as CustomEvent<unknown>;
+    const results = customEvent.detail;
 
-      if (!filtered || filtered.length === 0) {
-        setData(mockDashboardData);
-        return;
-      }
-      setData({
-        ...mockDashboardData,
-        lateArrivals: mockDashboardData.lateArrivals.filter((emp) =>
-          filtered.some((f: { name: string }) => f.name === emp.name)
-        ),
-        recentCheckIns: mockDashboardData.recentCheckIns.filter((emp) =>
-          filtered.some((f: { name: string }) => f.name === emp.name)
-        ),
-      });
-    };
+    if (!Array.isArray(results) || results.length === 0) {
+      setData(mockDashboardData);
+      return;
+    }
 
-    window.addEventListener('search-filter', handler);
-    return () => window.removeEventListener('search-filter', handler);
-  }, []);
+    const names = (results)
+      .filter((item): item is { name: string } =>
+        typeof item === 'object' && item !== null && 'name' in item && typeof (item as { name: unknown }).name === 'string'
+      )
+      .map(item => item.name);
+
+    if (names.length === 0) {
+      setData(mockDashboardData);
+      return;
+    }
+
+    setData({
+      ...mockDashboardData,
+      lateArrivals: mockDashboardData.lateArrivals.filter(emp => names.includes(emp.name)),
+      recentCheckIns: mockDashboardData.recentCheckIns.filter(emp => names.includes(emp.name)),
+    });
+  };
+
+  window.addEventListener('global-search', handler);
+  return () => window.removeEventListener('global-search', handler);
+}, []);
   const dashboardStatsConfig = [
     {
       icon: Users,
