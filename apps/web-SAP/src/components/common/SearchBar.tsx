@@ -25,8 +25,8 @@ export default function SearchBar<T>({
 
     const q = query.toLowerCase().trim();
 
-    return data.filter((item) => {
-      return searchKeys.some((key) => {
+    return data.filter((item) =>
+      searchKeys.some((key) => {
         const value = item[key];
         if (value == null) return false;
 
@@ -38,13 +38,13 @@ export default function SearchBar<T>({
         }
 
         return searchString.includes(q);
-      });
-    });
-  }, [data, searchKeys, query, formatSearchValue]);
+      })
+    );
+  }, [query, data, searchKeys, formatSearchValue]);
 
   useEffect(() => {
     onFilter(filteredData);
-  }, [filteredData, onFilter]);
+  }, [query]); 
 
   return (
     <div className={`relative max-w-[400px] w-full ${className}`}>

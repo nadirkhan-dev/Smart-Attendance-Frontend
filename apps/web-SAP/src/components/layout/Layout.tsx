@@ -2,7 +2,7 @@ import { Outlet } from '@tanstack/react-router';
 import Sidebar from './Sidebar';
 import Navbar from './Navbar';
 
-export default function EmployeeLayout() {
+export default function Layout() {
   return (
     <div className="flex ">
       <Sidebar />

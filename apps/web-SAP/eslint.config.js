@@ -106,7 +106,6 @@ const reactConfig = {
   },
   rules: {
     "import/no-anonymous-default-export": "error",
-    "react/jsx-boolean-value": "error",
     "react/jsx-filename-extension": [
       2,
       { extensions: ['.js', '.jsx', '.ts', '.tsx'] }
