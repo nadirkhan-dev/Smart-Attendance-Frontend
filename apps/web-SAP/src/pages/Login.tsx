@@ -3,14 +3,13 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Input from '../components/common/Input';
-import { useRouter } from '@tanstack/react-router';
 import {
 	EmailIcon,
 	PasswordIcon,
 	EyeIcon,
 	EyeOffIcon,
 } from '../components/icons/Icons';
-
+import { useLoginMutation } from '../store/auth/auth.hooks';
 
 const loginSchema = z.object({
 	email: z.string().email('Invalid email address'),
@@ -21,7 +20,9 @@ type LoginFormData = z.infer<typeof loginSchema>;
 
 const Login = () => {
 	const [showPassword, setShowPassword] = useState(false);
-	const router = useRouter();
+
+	const loginMutation = useLoginMutation();
+
 	const {
 		register,
 		handleSubmit,
@@ -31,13 +32,11 @@ const Login = () => {
 	});
 
 	const onSubmit = (data: LoginFormData) => {
-		console.log('Login Data:', data);
-		router.history.push('/basic-info');
+		loginMutation.mutate(data);
 	};
 
 	return (
 		<div className="min-h-screen flex items-center justify-center bg-primary p-4 relative overflow-hidden">
-
 			<div className="relative z-10 w-full max-w-md">
 				<div className="text-center mb-10">
 					<div className="mx-auto mb-4 flex h-16 w-18 items-center justify-center rounded-2xl bg-primary shadow-xl">
@@ -50,12 +49,11 @@ const Login = () => {
 					<h1 className="text-3xl font-medium text-white">CheckPoint</h1>
 					<p className="text-sm text-white/80">Employee Attendance Portal</p>
 				</div>
+
 				<div className="rounded-3xl bg-card p-8 shadow-2xl">
 					<h2 className="mb-3 text-xl font-medium text-dark">Welcome back</h2>
-					<form
-						className="space-y-5"
-						onSubmit={handleSubmit(onSubmit)}
-					>
+
+					<form className="space-y-5" onSubmit={handleSubmit(onSubmit)}>
 						<Input
 							error={errors.email?.message}
 							iconLeft={<EmailIcon />}
@@ -96,6 +94,9 @@ const Login = () => {
 						<button
 							className="w-full cursor-pointer rounded-xl bg-primary py-3 font-medium text-white shadow-lg shadow-primary/30 transition-all duration-200  focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50"
 							type="submit"
+							// ✅ no design change, only safety
+							disabled={loginMutation.isPending}
+							aria-busy={loginMutation.isPending}
 						>
 							Log in
 						</button>

@@ -9,22 +9,29 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as HrDashboardRouteImport } from './routes/hr-dashboard'
 import { Route as GetStartedRouteImport } from './routes/get-started'
-import { Route as EmployeeDashboardRouteImport } from './routes/employee-dashboard'
 import { Route as BasicInfoRouteImport } from './routes/basic-info'
+import { Route as ProtectedRouteImport } from './routes/_protected'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as HrDashboardIndexRouteImport } from './routes/hr-dashboard/index'
-import { Route as EmployeeDashboardIndexRouteImport } from './routes/employee-dashboard/index'
 import { Route as HrDashboardSettingsRouteImport } from './routes/hr-dashboard/settings'
 import { Route as HrDashboardReportsRouteImport } from './routes/hr-dashboard/reports'
 import { Route as HrDashboardEmployeesRouteImport } from './routes/hr-dashboard/employees'
 import { Route as HrDashboardAttendanceRouteImport } from './routes/hr-dashboard/attendance'
-import { Route as EmployeeDashboardWfhRequestsRouteImport } from './routes/employee-dashboard/wfh-requests'
-import { Route as EmployeeDashboardProfileRouteImport } from './routes/employee-dashboard/profile'
-import { Route as EmployeeDashboardHistoryRouteImport } from './routes/employee-dashboard/history'
-import { Route as EmployeeDashboardCalendarRouteImport } from './routes/employee-dashboard/calendar'
+import { Route as ProtectedEmployeeDashboardRouteImport } from './routes/_protected/employee-dashboard'
+import { Route as ProtectedEmployeeDashboardIndexRouteImport } from './routes/_protected/employee-dashboard/index'
+import { Route as ProtectedEmployeeDashboardWfhRequestsRouteImport } from './routes/_protected/employee-dashboard/wfh-requests'
+import { Route as ProtectedEmployeeDashboardProfileRouteImport } from './routes/_protected/employee-dashboard/profile'
+import { Route as ProtectedEmployeeDashboardHistoryRouteImport } from './routes/_protected/employee-dashboard/history'
+import { Route as ProtectedEmployeeDashboardCalendarRouteImport } from './routes/_protected/employee-dashboard/calendar'
 
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HrDashboardRoute = HrDashboardRouteImport.update({
   id: '/hr-dashboard',
   path: '/hr-dashboard',
@@ -35,14 +42,13 @@ const GetStartedRoute = GetStartedRouteImport.update({
   path: '/get-started',
   getParentRoute: () => rootRouteImport,
 } as any)
-const EmployeeDashboardRoute = EmployeeDashboardRouteImport.update({
-  id: '/employee-dashboard',
-  path: '/employee-dashboard',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const BasicInfoRoute = BasicInfoRouteImport.update({
   id: '/basic-info',
   path: '/basic-info',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProtectedRoute = ProtectedRouteImport.update({
+  id: '/_protected',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -54,11 +60,6 @@ const HrDashboardIndexRoute = HrDashboardIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => HrDashboardRoute,
-} as any)
-const EmployeeDashboardIndexRoute = EmployeeDashboardIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => EmployeeDashboardRoute,
 } as any)
 const HrDashboardSettingsRoute = HrDashboardSettingsRouteImport.update({
   id: '/settings',
@@ -80,143 +81,171 @@ const HrDashboardAttendanceRoute = HrDashboardAttendanceRouteImport.update({
   path: '/attendance',
   getParentRoute: () => HrDashboardRoute,
 } as any)
-const EmployeeDashboardWfhRequestsRoute =
-  EmployeeDashboardWfhRequestsRouteImport.update({
+const ProtectedEmployeeDashboardRoute =
+  ProtectedEmployeeDashboardRouteImport.update({
+    id: '/employee-dashboard',
+    path: '/employee-dashboard',
+    getParentRoute: () => ProtectedRoute,
+  } as any)
+const ProtectedEmployeeDashboardIndexRoute =
+  ProtectedEmployeeDashboardIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => ProtectedEmployeeDashboardRoute,
+  } as any)
+const ProtectedEmployeeDashboardWfhRequestsRoute =
+  ProtectedEmployeeDashboardWfhRequestsRouteImport.update({
     id: '/wfh-requests',
     path: '/wfh-requests',
-    getParentRoute: () => EmployeeDashboardRoute,
+    getParentRoute: () => ProtectedEmployeeDashboardRoute,
   } as any)
-const EmployeeDashboardProfileRoute =
-  EmployeeDashboardProfileRouteImport.update({
+const ProtectedEmployeeDashboardProfileRoute =
+  ProtectedEmployeeDashboardProfileRouteImport.update({
     id: '/profile',
     path: '/profile',
-    getParentRoute: () => EmployeeDashboardRoute,
+    getParentRoute: () => ProtectedEmployeeDashboardRoute,
   } as any)
-const EmployeeDashboardHistoryRoute =
-  EmployeeDashboardHistoryRouteImport.update({
+const ProtectedEmployeeDashboardHistoryRoute =
+  ProtectedEmployeeDashboardHistoryRouteImport.update({
     id: '/history',
     path: '/history',
-    getParentRoute: () => EmployeeDashboardRoute,
+    getParentRoute: () => ProtectedEmployeeDashboardRoute,
   } as any)
-const EmployeeDashboardCalendarRoute =
-  EmployeeDashboardCalendarRouteImport.update({
+const ProtectedEmployeeDashboardCalendarRoute =
+  ProtectedEmployeeDashboardCalendarRouteImport.update({
     id: '/calendar',
     path: '/calendar',
-    getParentRoute: () => EmployeeDashboardRoute,
+    getParentRoute: () => ProtectedEmployeeDashboardRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/basic-info': typeof BasicInfoRoute
-  '/employee-dashboard': typeof EmployeeDashboardRouteWithChildren
   '/get-started': typeof GetStartedRoute
   '/hr-dashboard': typeof HrDashboardRouteWithChildren
-  '/employee-dashboard/calendar': typeof EmployeeDashboardCalendarRoute
-  '/employee-dashboard/history': typeof EmployeeDashboardHistoryRoute
-  '/employee-dashboard/profile': typeof EmployeeDashboardProfileRoute
-  '/employee-dashboard/wfh-requests': typeof EmployeeDashboardWfhRequestsRoute
+  '/login': typeof LoginRoute
+  '/employee-dashboard': typeof ProtectedEmployeeDashboardRouteWithChildren
   '/hr-dashboard/attendance': typeof HrDashboardAttendanceRoute
   '/hr-dashboard/employees': typeof HrDashboardEmployeesRoute
   '/hr-dashboard/reports': typeof HrDashboardReportsRoute
   '/hr-dashboard/settings': typeof HrDashboardSettingsRoute
-  '/employee-dashboard/': typeof EmployeeDashboardIndexRoute
   '/hr-dashboard/': typeof HrDashboardIndexRoute
+  '/employee-dashboard/calendar': typeof ProtectedEmployeeDashboardCalendarRoute
+  '/employee-dashboard/history': typeof ProtectedEmployeeDashboardHistoryRoute
+  '/employee-dashboard/profile': typeof ProtectedEmployeeDashboardProfileRoute
+  '/employee-dashboard/wfh-requests': typeof ProtectedEmployeeDashboardWfhRequestsRoute
+  '/employee-dashboard/': typeof ProtectedEmployeeDashboardIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/basic-info': typeof BasicInfoRoute
   '/get-started': typeof GetStartedRoute
-  '/employee-dashboard/calendar': typeof EmployeeDashboardCalendarRoute
-  '/employee-dashboard/history': typeof EmployeeDashboardHistoryRoute
-  '/employee-dashboard/profile': typeof EmployeeDashboardProfileRoute
-  '/employee-dashboard/wfh-requests': typeof EmployeeDashboardWfhRequestsRoute
+  '/login': typeof LoginRoute
   '/hr-dashboard/attendance': typeof HrDashboardAttendanceRoute
   '/hr-dashboard/employees': typeof HrDashboardEmployeesRoute
   '/hr-dashboard/reports': typeof HrDashboardReportsRoute
   '/hr-dashboard/settings': typeof HrDashboardSettingsRoute
-  '/employee-dashboard': typeof EmployeeDashboardIndexRoute
   '/hr-dashboard': typeof HrDashboardIndexRoute
+  '/employee-dashboard/calendar': typeof ProtectedEmployeeDashboardCalendarRoute
+  '/employee-dashboard/history': typeof ProtectedEmployeeDashboardHistoryRoute
+  '/employee-dashboard/profile': typeof ProtectedEmployeeDashboardProfileRoute
+  '/employee-dashboard/wfh-requests': typeof ProtectedEmployeeDashboardWfhRequestsRoute
+  '/employee-dashboard': typeof ProtectedEmployeeDashboardIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_protected': typeof ProtectedRouteWithChildren
   '/basic-info': typeof BasicInfoRoute
-  '/employee-dashboard': typeof EmployeeDashboardRouteWithChildren
   '/get-started': typeof GetStartedRoute
   '/hr-dashboard': typeof HrDashboardRouteWithChildren
-  '/employee-dashboard/calendar': typeof EmployeeDashboardCalendarRoute
-  '/employee-dashboard/history': typeof EmployeeDashboardHistoryRoute
-  '/employee-dashboard/profile': typeof EmployeeDashboardProfileRoute
-  '/employee-dashboard/wfh-requests': typeof EmployeeDashboardWfhRequestsRoute
+  '/login': typeof LoginRoute
+  '/_protected/employee-dashboard': typeof ProtectedEmployeeDashboardRouteWithChildren
   '/hr-dashboard/attendance': typeof HrDashboardAttendanceRoute
   '/hr-dashboard/employees': typeof HrDashboardEmployeesRoute
   '/hr-dashboard/reports': typeof HrDashboardReportsRoute
   '/hr-dashboard/settings': typeof HrDashboardSettingsRoute
-  '/employee-dashboard/': typeof EmployeeDashboardIndexRoute
   '/hr-dashboard/': typeof HrDashboardIndexRoute
+  '/_protected/employee-dashboard/calendar': typeof ProtectedEmployeeDashboardCalendarRoute
+  '/_protected/employee-dashboard/history': typeof ProtectedEmployeeDashboardHistoryRoute
+  '/_protected/employee-dashboard/profile': typeof ProtectedEmployeeDashboardProfileRoute
+  '/_protected/employee-dashboard/wfh-requests': typeof ProtectedEmployeeDashboardWfhRequestsRoute
+  '/_protected/employee-dashboard/': typeof ProtectedEmployeeDashboardIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/basic-info'
-    | '/employee-dashboard'
     | '/get-started'
     | '/hr-dashboard'
-    | '/employee-dashboard/calendar'
-    | '/employee-dashboard/history'
-    | '/employee-dashboard/profile'
-    | '/employee-dashboard/wfh-requests'
+    | '/login'
+    | '/employee-dashboard'
     | '/hr-dashboard/attendance'
     | '/hr-dashboard/employees'
     | '/hr-dashboard/reports'
     | '/hr-dashboard/settings'
-    | '/employee-dashboard/'
     | '/hr-dashboard/'
+    | '/employee-dashboard/calendar'
+    | '/employee-dashboard/history'
+    | '/employee-dashboard/profile'
+    | '/employee-dashboard/wfh-requests'
+    | '/employee-dashboard/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/basic-info'
     | '/get-started'
-    | '/employee-dashboard/calendar'
-    | '/employee-dashboard/history'
-    | '/employee-dashboard/profile'
-    | '/employee-dashboard/wfh-requests'
+    | '/login'
     | '/hr-dashboard/attendance'
     | '/hr-dashboard/employees'
     | '/hr-dashboard/reports'
     | '/hr-dashboard/settings'
-    | '/employee-dashboard'
     | '/hr-dashboard'
+    | '/employee-dashboard/calendar'
+    | '/employee-dashboard/history'
+    | '/employee-dashboard/profile'
+    | '/employee-dashboard/wfh-requests'
+    | '/employee-dashboard'
   id:
     | '__root__'
     | '/'
+    | '/_protected'
     | '/basic-info'
-    | '/employee-dashboard'
     | '/get-started'
     | '/hr-dashboard'
-    | '/employee-dashboard/calendar'
-    | '/employee-dashboard/history'
-    | '/employee-dashboard/profile'
-    | '/employee-dashboard/wfh-requests'
+    | '/login'
+    | '/_protected/employee-dashboard'
     | '/hr-dashboard/attendance'
     | '/hr-dashboard/employees'
     | '/hr-dashboard/reports'
     | '/hr-dashboard/settings'
-    | '/employee-dashboard/'
     | '/hr-dashboard/'
+    | '/_protected/employee-dashboard/calendar'
+    | '/_protected/employee-dashboard/history'
+    | '/_protected/employee-dashboard/profile'
+    | '/_protected/employee-dashboard/wfh-requests'
+    | '/_protected/employee-dashboard/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ProtectedRoute: typeof ProtectedRouteWithChildren
   BasicInfoRoute: typeof BasicInfoRoute
-  EmployeeDashboardRoute: typeof EmployeeDashboardRouteWithChildren
   GetStartedRoute: typeof GetStartedRoute
   HrDashboardRoute: typeof HrDashboardRouteWithChildren
+  LoginRoute: typeof LoginRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/hr-dashboard': {
       id: '/hr-dashboard'
       path: '/hr-dashboard'
@@ -231,18 +260,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GetStartedRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/employee-dashboard': {
-      id: '/employee-dashboard'
-      path: '/employee-dashboard'
-      fullPath: '/employee-dashboard'
-      preLoaderRoute: typeof EmployeeDashboardRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/basic-info': {
       id: '/basic-info'
       path: '/basic-info'
       fullPath: '/basic-info'
       preLoaderRoute: typeof BasicInfoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_protected': {
+      id: '/_protected'
+      path: ''
+      fullPath: ''
+      preLoaderRoute: typeof ProtectedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -258,13 +287,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/hr-dashboard/'
       preLoaderRoute: typeof HrDashboardIndexRouteImport
       parentRoute: typeof HrDashboardRoute
-    }
-    '/employee-dashboard/': {
-      id: '/employee-dashboard/'
-      path: '/'
-      fullPath: '/employee-dashboard/'
-      preLoaderRoute: typeof EmployeeDashboardIndexRouteImport
-      parentRoute: typeof EmployeeDashboardRoute
     }
     '/hr-dashboard/settings': {
       id: '/hr-dashboard/settings'
@@ -294,55 +316,88 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HrDashboardAttendanceRouteImport
       parentRoute: typeof HrDashboardRoute
     }
-    '/employee-dashboard/wfh-requests': {
-      id: '/employee-dashboard/wfh-requests'
+    '/_protected/employee-dashboard': {
+      id: '/_protected/employee-dashboard'
+      path: '/employee-dashboard'
+      fullPath: '/employee-dashboard'
+      preLoaderRoute: typeof ProtectedEmployeeDashboardRouteImport
+      parentRoute: typeof ProtectedRoute
+    }
+    '/_protected/employee-dashboard/': {
+      id: '/_protected/employee-dashboard/'
+      path: '/'
+      fullPath: '/employee-dashboard/'
+      preLoaderRoute: typeof ProtectedEmployeeDashboardIndexRouteImport
+      parentRoute: typeof ProtectedEmployeeDashboardRoute
+    }
+    '/_protected/employee-dashboard/wfh-requests': {
+      id: '/_protected/employee-dashboard/wfh-requests'
       path: '/wfh-requests'
       fullPath: '/employee-dashboard/wfh-requests'
-      preLoaderRoute: typeof EmployeeDashboardWfhRequestsRouteImport
-      parentRoute: typeof EmployeeDashboardRoute
+      preLoaderRoute: typeof ProtectedEmployeeDashboardWfhRequestsRouteImport
+      parentRoute: typeof ProtectedEmployeeDashboardRoute
     }
-    '/employee-dashboard/profile': {
-      id: '/employee-dashboard/profile'
+    '/_protected/employee-dashboard/profile': {
+      id: '/_protected/employee-dashboard/profile'
       path: '/profile'
       fullPath: '/employee-dashboard/profile'
-      preLoaderRoute: typeof EmployeeDashboardProfileRouteImport
-      parentRoute: typeof EmployeeDashboardRoute
+      preLoaderRoute: typeof ProtectedEmployeeDashboardProfileRouteImport
+      parentRoute: typeof ProtectedEmployeeDashboardRoute
     }
-    '/employee-dashboard/history': {
-      id: '/employee-dashboard/history'
+    '/_protected/employee-dashboard/history': {
+      id: '/_protected/employee-dashboard/history'
       path: '/history'
       fullPath: '/employee-dashboard/history'
-      preLoaderRoute: typeof EmployeeDashboardHistoryRouteImport
-      parentRoute: typeof EmployeeDashboardRoute
+      preLoaderRoute: typeof ProtectedEmployeeDashboardHistoryRouteImport
+      parentRoute: typeof ProtectedEmployeeDashboardRoute
     }
-    '/employee-dashboard/calendar': {
-      id: '/employee-dashboard/calendar'
+    '/_protected/employee-dashboard/calendar': {
+      id: '/_protected/employee-dashboard/calendar'
       path: '/calendar'
       fullPath: '/employee-dashboard/calendar'
-      preLoaderRoute: typeof EmployeeDashboardCalendarRouteImport
-      parentRoute: typeof EmployeeDashboardRoute
+      preLoaderRoute: typeof ProtectedEmployeeDashboardCalendarRouteImport
+      parentRoute: typeof ProtectedEmployeeDashboardRoute
     }
   }
 }
 
-interface EmployeeDashboardRouteChildren {
-  EmployeeDashboardCalendarRoute: typeof EmployeeDashboardCalendarRoute
-  EmployeeDashboardHistoryRoute: typeof EmployeeDashboardHistoryRoute
-  EmployeeDashboardProfileRoute: typeof EmployeeDashboardProfileRoute
-  EmployeeDashboardWfhRequestsRoute: typeof EmployeeDashboardWfhRequestsRoute
-  EmployeeDashboardIndexRoute: typeof EmployeeDashboardIndexRoute
+interface ProtectedEmployeeDashboardRouteChildren {
+  ProtectedEmployeeDashboardCalendarRoute: typeof ProtectedEmployeeDashboardCalendarRoute
+  ProtectedEmployeeDashboardHistoryRoute: typeof ProtectedEmployeeDashboardHistoryRoute
+  ProtectedEmployeeDashboardProfileRoute: typeof ProtectedEmployeeDashboardProfileRoute
+  ProtectedEmployeeDashboardWfhRequestsRoute: typeof ProtectedEmployeeDashboardWfhRequestsRoute
+  ProtectedEmployeeDashboardIndexRoute: typeof ProtectedEmployeeDashboardIndexRoute
 }
 
-const EmployeeDashboardRouteChildren: EmployeeDashboardRouteChildren = {
-  EmployeeDashboardCalendarRoute: EmployeeDashboardCalendarRoute,
-  EmployeeDashboardHistoryRoute: EmployeeDashboardHistoryRoute,
-  EmployeeDashboardProfileRoute: EmployeeDashboardProfileRoute,
-  EmployeeDashboardWfhRequestsRoute: EmployeeDashboardWfhRequestsRoute,
-  EmployeeDashboardIndexRoute: EmployeeDashboardIndexRoute,
+const ProtectedEmployeeDashboardRouteChildren: ProtectedEmployeeDashboardRouteChildren =
+  {
+    ProtectedEmployeeDashboardCalendarRoute:
+      ProtectedEmployeeDashboardCalendarRoute,
+    ProtectedEmployeeDashboardHistoryRoute:
+      ProtectedEmployeeDashboardHistoryRoute,
+    ProtectedEmployeeDashboardProfileRoute:
+      ProtectedEmployeeDashboardProfileRoute,
+    ProtectedEmployeeDashboardWfhRequestsRoute:
+      ProtectedEmployeeDashboardWfhRequestsRoute,
+    ProtectedEmployeeDashboardIndexRoute: ProtectedEmployeeDashboardIndexRoute,
+  }
+
+const ProtectedEmployeeDashboardRouteWithChildren =
+  ProtectedEmployeeDashboardRoute._addFileChildren(
+    ProtectedEmployeeDashboardRouteChildren,
+  )
+
+interface ProtectedRouteChildren {
+  ProtectedEmployeeDashboardRoute: typeof ProtectedEmployeeDashboardRouteWithChildren
 }
 
-const EmployeeDashboardRouteWithChildren =
-  EmployeeDashboardRoute._addFileChildren(EmployeeDashboardRouteChildren)
+const ProtectedRouteChildren: ProtectedRouteChildren = {
+  ProtectedEmployeeDashboardRoute: ProtectedEmployeeDashboardRouteWithChildren,
+}
+
+const ProtectedRouteWithChildren = ProtectedRoute._addFileChildren(
+  ProtectedRouteChildren,
+)
 
 interface HrDashboardRouteChildren {
   HrDashboardAttendanceRoute: typeof HrDashboardAttendanceRoute
@@ -366,10 +421,11 @@ const HrDashboardRouteWithChildren = HrDashboardRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ProtectedRoute: ProtectedRouteWithChildren,
   BasicInfoRoute: BasicInfoRoute,
-  EmployeeDashboardRoute: EmployeeDashboardRouteWithChildren,
   GetStartedRoute: GetStartedRoute,
   HrDashboardRoute: HrDashboardRouteWithChildren,
+  LoginRoute: LoginRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

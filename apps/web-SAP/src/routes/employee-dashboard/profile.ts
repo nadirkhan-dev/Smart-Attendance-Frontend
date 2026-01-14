@@ -1,6 +1,0 @@
-import { createFileRoute } from '@tanstack/react-router';
-import Profile from '../../pages/employee-dashboard/Profile';
-
-export const Route = createFileRoute('/employee-dashboard/profile')({
-  component: Profile,
-});
