@@ -1,15 +1,54 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { format } from 'date-fns';
-import { Mail, Phone, MapPin, Calendar, Building, PhoneCall, Clock, TrendingUp, Key } from 'lucide-react';
-import { profileData } from '../../components/employee-dashboard/data/profileData';
-import  StatCard  from '../../components/employee-dashboard/profile/StatCard';
+import {
+  Mail,
+  Phone,
+  MapPin,
+  Calendar,
+  Building,
+  PhoneCall,
+  Clock,
+  TrendingUp,
+  Key
+} from 'lucide-react';
+
+import StatCard from '../../components/employee-dashboard/profile/StatCard';
 import ProfileHeader from '../../components/employee-dashboard/profile/ProfileHeader';
 import InfoSection from '../../components/employee-dashboard/profile/InfoCard';
 import ChangePasswordModal from '../../components/employee-dashboard/profile/ChangePasswordModal';
 
+import { useProfileStore } from '../../store/employee-dashboard/profile/profile.store';
 
 export default function Profile() {
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
+  const { data, loading, fetchProfile } = useProfileStore();
+
+  useEffect(() => {
+    fetchProfile();
+  }, []);
+
+  if (loading || !data) return null;
+
+  /* 👇 SAME SHAPE AS profileData */
+  const profileData = {
+    name: data.name,
+    title: data.role,
+    department: data.department,
+    email: data.email,
+    phone: data.contact,
+    office: data.department,
+    employeeId: data.id,
+    joinDate: data.createdAt,
+    emergencyContact: { name: '—', phone: '—' },
+    stats: {
+      attendanceRate: data.monthlyStats.attendanceRate,
+      daysPresent: data.monthlyStats.daysPresent,
+      totalHours: data.monthlyStats.totalHours,
+      onTimeRate: data.monthlyStats.onTimePercentage,
+      totalDays: data.monthlyStats.workingDays,
+    },
+  };
+
   const {
     name,
     title,
@@ -26,8 +65,9 @@ export default function Profile() {
   const handlePasswordSubmit = (data: unknown) => {
     console.log('Password Change:', data);
     setIsPasswordModalOpen(false);
-      };
+  };
 
+  /* ⬇️ EVERYTHING BELOW IS 100% YOUR ORIGINAL JSX */
   return (
     <div className="min-h-screen bg-gray-50 p-8">
       <div className=" mx-auto space-y-6">
@@ -106,8 +146,8 @@ export default function Profile() {
             <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
               <h3 className="text-sm font-semibold text-gray-900 mb-4">Security</h3>
               <button
-              onClick={() => setIsPasswordModalOpen(true)}
-              className="flex items-center justify-between w-full text-left text-sm font-medium text-gray-700 hover:text-gray-900 bg-gray-50 rounded-lg p-3 cursor-pointer">
+                onClick={() => setIsPasswordModalOpen(true)}
+                className="flex items-center justify-between w-full text-left text-sm font-medium text-gray-700 hover:text-gray-900 bg-gray-50 rounded-lg p-3 cursor-pointer">
                 <div className="flex items-center gap-3">
                   <Key className="w-4 h-4 text-gray-400" />
                   Change Password
@@ -117,7 +157,7 @@ export default function Profile() {
             </div>
           </div>
         </div>
-        {/* Change Password Modal */}
+
         <ChangePasswordModal
           isOpen={isPasswordModalOpen}
           onClose={() => setIsPasswordModalOpen(false)}
