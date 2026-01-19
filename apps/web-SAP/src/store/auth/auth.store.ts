@@ -7,15 +7,30 @@ type AuthState = {
   refreshToken: string | null;
 
   setSession: (payload: { user: AuthUser; accessToken: string; refreshToken: string | null }) => void;
+  setUser: (user: AuthUser) => void;
   clearSession: () => void;
 };
 
 const KEY = "webSAP_auth_v1";
 
-function load() {
+function load(): Pick<AuthState, "user" | "accessToken" | "refreshToken"> | null {
   try {
     const raw = localStorage.getItem(KEY);
-    return raw ? (JSON.parse(raw) as Pick<AuthState, "user" | "accessToken" | "refreshToken">) : null;
+    if (!raw) return null;
+
+    const parsed: unknown = JSON.parse(raw);
+
+    if (
+      parsed &&
+      typeof parsed === "object" &&
+      "user" in parsed &&
+      "accessToken" in parsed &&
+      "refreshToken" in parsed
+    ) {
+      return parsed as Pick<AuthState, "user" | "accessToken" | "refreshToken">;
+    }
+
+    return null;
   } catch {
     return null;
   }
@@ -29,21 +44,23 @@ export const useAuthStore = create<AuthState>((set) => {
     accessToken: cached?.accessToken ?? null,
     refreshToken: cached?.refreshToken ?? null,
 
-    setSession: ({ user, accessToken, refreshToken }) =>
-      set(() => {
-        const next = { user, accessToken, refreshToken };
+    setSession: ({ user, accessToken, refreshToken }) => {
+      const next = { user, accessToken, refreshToken };
+      localStorage.setItem(KEY, JSON.stringify(next));
+      set(() => next);
+    },
+
+    setUser: (user) => {
+      set((state) => {
+        const next = { ...state, user };
         localStorage.setItem(KEY, JSON.stringify(next));
-        console.log("token in store:", useAuthStore.getState().accessToken);
-console.log("token in localStorage:", localStorage.getItem("webSAP_auth_v1"));
-
         return next;
-        
-      }),
+      });
+    },
 
-    clearSession: () =>
-      set(() => {
-        localStorage.removeItem(KEY);
-        return { user: null, accessToken: null, refreshToken: null };
-      }),
+    clearSession: () => {
+      localStorage.removeItem(KEY);
+      set(() => ({ user: null, accessToken: null, refreshToken: null }));
+    },
   };
 });

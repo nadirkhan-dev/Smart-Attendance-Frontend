@@ -1,30 +1,28 @@
+// src/store/auth/auth.init.ts
 import { useEffect } from "react";
-import { useAuthStore } from "./auth.store";
 import { authApi } from "./auth.api";
+import { useAuthStore } from "./auth.store";
 
 export function useAuthInit() {
-  const { user, accessToken, refreshToken, setSession, clearSession } =
-    useAuthStore();
+  const setUser = useAuthStore((s) => s.setUser);
+  const accessToken = useAuthStore((s) => s.accessToken);
 
   useEffect(() => {
-    // if accessToken already exists, no need to refresh
-    if (accessToken) return;
+    if (!accessToken) return;
 
-    // if missing stored session, do nothing
-    if (!refreshToken || !user) return;
+    let cancelled = false;
 
-    authApi
-      .refresh(refreshToken)
-      .then((res) => {
-        setSession({
-          user,
-          accessToken: res.accessToken,
-          refreshToken: res.refreshToken ?? refreshToken,
-        });
-      })
-      .catch(() => {
-        clearSession();
-      });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    (async () => {
+      try {
+        const me = await authApi.me();
+        if (!cancelled) setUser(me);
+      } catch {
+        // Silent fail, token may be invalid
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [accessToken, setUser]);
 }

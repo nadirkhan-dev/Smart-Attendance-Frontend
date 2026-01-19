@@ -28,10 +28,15 @@ const allSearchableData = [
 ];
 
 export default function Navbar() {
-  // ✅ REAL logged-in user
   const user = useAuthStore((s) => s.user);
-  const name = user?.name ?? ""; // from backend: data.user.name
+  const name = user?.name || " ";
   const role = user?.role;
+
+
+  useEffect(() => {
+    console.log("NAVBAR USER:", user);
+  }, [user]);
+
 
   const currentPath = useRouterState({ select: (s) => s.location.pathname });
   const pageTitle = pageTitleMap[currentPath] || "Dashboard";

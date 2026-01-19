@@ -1,14 +1,19 @@
-import { useState, useMemo } from 'react';
-import { Download,  Calendar, Clock, FileText, Eye, MapPin } from 'lucide-react';
-import { historyData, historyStats } from '../../components/employee-dashboard/data/historyData';
+// src/pages/employee-dashboard/History.tsx
+
+import { useEffect, useMemo, useState } from 'react';
+import { Download, Calendar, Clock, FileText, Eye, MapPin } from 'lucide-react';
+import { format } from 'date-fns';
+
 import StatsCard from '../../components/employee-dashboard/history/StatsCard';
 import SearchBar from '../../components/common/SearchBar';
 import FilterChips from '../../components/common/FilterChips';
 import Button from '../../components/common/Button';
-import { format } from 'date-fns';
-import type { Column } from '../../components/common/Table';
 import DataTable from '../../components/common/Table';
-const columns: Column<typeof historyData[0]>[] = [
+import type { Column } from '../../components/common/Table';
+import { useHistoryStore } from '../../store/employee-dashboard/history/history.store';
+import type { HistoryItem } from '../../store/employee-dashboard/history/history.type';
+
+const columns: Column<HistoryItem>[] = [
   {
     key: 'date',
     header: 'Date',
@@ -75,17 +80,15 @@ const columns: Column<typeof historyData[0]>[] = [
     key: 'status',
     header: 'Status',
     render: (item) => {
-      const config = {
-        'on-time': { label: 'On Time', color: 'bg-teal-100 text-teal-700' },
-        late: { label: 'Late', color: 'bg-orange-100 text-orange-700' },
-        wfh: { label: 'WFH', color: 'bg-blue-100 text-blue-700' },
-        absent: { label: 'Absent', color: 'bg-gray-100 text-gray-700' },
-      }[item.status];
+      const map = {
+        'on-time': 'bg-teal-100 text-teal-700',
+        late: 'bg-orange-100 text-orange-700',
+        wfh: 'bg-blue-100 text-blue-700',
+        absent: 'bg-gray-100 text-gray-700',
+      };
       return (
-        <span
-          className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${config.color}`}
-        >
-          {config.label}
+        <span className={`px-3 py-1 rounded-full text-xs font-medium ${map[item.status]}`}>
+          {item.status.replace('-', ' ').toUpperCase()}
         </span>
       );
     },
@@ -106,31 +109,45 @@ const columns: Column<typeof historyData[0]>[] = [
 ];
 
 export default function History() {
-  const [filteredData, setFilteredData] = useState(historyData);
-  const [filter, setFilter] = useState<string>('all');
+  const { history, loading, fetchHistory } = useHistoryStore();
 
-  const chips = [
-    { label: 'All', value: 'all', active: filter === 'all', onClick: () => setFilter('all') },
-    { label: 'Present', value: 'on-time', active: filter === 'on-time', onClick: () => setFilter('on-time') },
-    { label: 'Late', value: 'late', active: filter === 'late', onClick: () => setFilter('late') },
-    { label: 'WFH', value: 'wfh', active: filter === 'wfh', onClick: () => setFilter('wfh') },
-    { label: 'Absent', value: 'absent', active: filter === 'absent', onClick: () => setFilter('absent') },
-  ];
+  const [filteredData, setFilteredData] = useState<HistoryItem[]>([]);
+  const [filter, setFilter] = useState('all');
+
+  useEffect(() => {
+    fetchHistory();
+  }, []);
+
+  useEffect(() => {
+    setFilteredData(history);
+  }, [history]);
 
   const finalData = useMemo(() => {
-    let result = filteredData;
-    if (filter !== 'all') {
-      result = result.filter((d) => d.status === filter);
-    }
-    return result;
+    if (filter === 'all') return filteredData;
+    return filteredData.filter((d) => d.status === filter);
   }, [filteredData, filter]);
+
+  const stats = {
+    totalRecords: history.length,
+    attendanceRate: history.length
+      ? Math.round(
+        (history.filter(h => h.status !== 'absent').length / history.length) * 100
+      )
+      : 0,
+    totalHours: history.filter(h => h.duration).length * 8,
+    reportsSubmitted: history.filter(h => h.hasReport).length,
+  };
+
+  if (loading) {
+    return <div className="py-20 text-center text-gray-500">Loading history…</div>;
+  }
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-xl font-semibold text-gray-900">Attendance History</h2>
-          <p className="text-sm text-gray-600">{historyStats.totalRecords} records total</p>
+          <p className="text-sm text-gray-600">{stats.totalRecords} records total</p>
         </div>
         <Button variant="dark">
           <Download className="w-4 h-4" />
@@ -142,44 +159,41 @@ export default function History() {
         <StatsCard
           icon={<Calendar className="w-6 h-6 text-white" />}
           label="Attendance Rate"
-          value={`${historyStats.attendanceRate}%`}
+          value={`${stats.attendanceRate}%`}
           color="bg-primary"
         />
+
         <StatsCard
           icon={<Clock className="w-6 h-6 text-white" />}
           label="Total Hours"
-          value={`${historyStats.totalHours}h`}
+          value={`${stats.totalHours}h`}
           color="bg-blue-400"
         />
+
         <StatsCard
           icon={<FileText className="w-6 h-6 text-white" />}
           label="Reports Submitted"
-          value={historyStats.reportsSubmitted}
+          value={stats.reportsSubmitted}
           color="bg-orange-400"
         />
       </div>
 
-      <div className="flex flex-col md:flex-row gap-4 items-center justify-between border border-gray-200 rounded-xl bg-white p-4">
+      <div className="bg-white p-4 rounded-xl border">
         <SearchBar
-          data={historyData}
+          data={history}
           searchKeys={['date']}
           placeholder="Search by date..."
           onFilter={setFilteredData}
-          formatSearchValue={(_, item) => {
-            const date = new Date(item.date);
-            return [
-              format(date, 'MMM d, yyyy'),
-              format(date, 'MMM d'),
-              format(date, 'd'),
-              format(date, 'MMM'),
-              format(date, 'yyyy'),
-              item.date.replace(/-/g, ''),
-            ].join(' ');
-          }}
         />
-        <div className="flex gap-2 items-center">
-          <FilterChips chips={chips} />
-        </div>
+        <FilterChips
+          chips={[
+            { label: 'All', value: 'all', active: filter === 'all', onClick: () => setFilter('all') },
+            { label: 'Present', value: 'on-time', active: filter === 'on-time', onClick: () => setFilter('on-time') },
+            { label: 'Late', value: 'late', active: filter === 'late', onClick: () => setFilter('late') },
+            { label: 'WFH', value: 'wfh', active: filter === 'wfh', onClick: () => setFilter('wfh') },
+            { label: 'Absent', value: 'absent', active: filter === 'absent', onClick: () => setFilter('absent') },
+          ]}
+        />
       </div>
 
       <DataTable columns={columns} data={finalData} rowKey="id" />

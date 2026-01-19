@@ -8,8 +8,11 @@ import {
   History,
   Briefcase,
   User,
+
 } from "lucide-react";
 import { useAuthStore } from "../../store/auth/auth.store";
+import { LogOut } from "lucide-react";
+import { useLogoutMutation } from "../../store/auth/auth.hooks";
 
 const hrMenuItems = [
   { to: "/hr-dashboard", icon: Home, label: "Dashboard" },
@@ -33,8 +36,9 @@ function isEmployeeRole(role?: string) {
 }
 
 export default function Sidebar() {
-  // ✅ real role from auth store
   const role = useAuthStore((s) => s.user?.role);
+  const logoutMutation = useLogoutMutation();
+
 
   const isEmployee = isEmployeeRole(role);
 
@@ -100,6 +104,18 @@ export default function Sidebar() {
           </Link>
         </div>
       )}
+
+      <div className="p-6 border-t border-gray-100">
+        <button
+          type="button"
+          onClick={() => logoutMutation.mutate()}
+          disabled={logoutMutation.isPending}
+          className="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all text-sm font-medium text-black bg-gray-200 hover:bg-red-500 hover:text-white disabled:opacity-60 disabled:cursor-not-allowed"
+        >
+          <LogOut className="w-5 h-5" />
+          <span>{logoutMutation.isPending ? "Logging out..." : "Logout"}</span>
+        </button>
+      </div>
     </aside>
   );
 }

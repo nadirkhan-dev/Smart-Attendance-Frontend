@@ -1,5 +1,5 @@
 import { CheckCircle2, Clock, XCircle } from 'lucide-react';
-import type{ WFHStatus } from '../types/wfh';
+import type { WFHStatus } from '../types/wfh';
 
 interface Props {
   status: WFHStatus;

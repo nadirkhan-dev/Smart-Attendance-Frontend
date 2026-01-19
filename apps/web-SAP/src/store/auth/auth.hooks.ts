@@ -1,15 +1,24 @@
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
-import { authApi } from "./auth.api";
+import { authApi, ApiError } from "./auth.api";
 import { useAuthStore } from "./auth.store";
 import type { LoginRequest } from "./auth.type";
-import { ApiError } from "../api/client";
 
-function getRedirectPath(role?: string) {
-  if (role === "USER") return "/employee-dashboard";
-  return "/hr-dashboard";
+/* =========================
+   HELPERS
+========================= */
+function isEmployeeRole(role?: string) {
+  const r = (role ?? "").toUpperCase();
+  return r === "EMPLOYEE" || r === "USER";
 }
 
+function getRedirectPath(role?: string) {
+  return isEmployeeRole(role) ? "/employee-dashboard" : "/hr-dashboard";
+}
+
+/* =========================
+   LOGIN MUTATION
+========================= */
 export function useLoginMutation() {
   const router = useRouter();
   const setSession = useAuthStore((s) => s.setSession);
@@ -21,7 +30,7 @@ export function useLoginMutation() {
       setSession({
         user: data.user,
         accessToken: data.accessToken,
-        refreshToken: data.refreshToken ?? null,
+        refreshToken: data.refreshToken,
       });
 
       router.history.push(getRedirectPath(data.user.role));
@@ -37,18 +46,20 @@ export function useLoginMutation() {
   });
 }
 
+/* =========================
+   REFRESH MUTATION
+========================= */
 export function useRefreshMutation() {
   const { user, refreshToken, setSession, clearSession } = useAuthStore();
 
   return useMutation({
-    mutationFn: () => {
-      if (!refreshToken) throw new Error("No refresh token found");
+    mutationFn: async () => {
+      if (!refreshToken) throw new Error("No refresh token available");
       return authApi.refresh(refreshToken);
     },
 
     onSuccess: (data) => {
-      if (!user || !refreshToken) return;
-
+      if (!user) return;
       setSession({
         user,
         accessToken: data.accessToken,
@@ -56,11 +67,27 @@ export function useRefreshMutation() {
       });
     },
 
-    onError: (err) => {
+    onError: () => {
       clearSession();
-      if (err instanceof ApiError)
-        console.error("Refresh failed:", err.status, err.body);
-      else console.error("Refresh failed:", err);
     },
   });
 }
+
+/* =========================
+   LOGOUT MUTATION
+========================= */
+export function useLogoutMutation() {
+  const router = useRouter();
+  const clearSession = useAuthStore((s) => s.clearSession);
+
+  return useMutation({
+    mutationFn: () => authApi.logout(),
+
+    onSettled: () => {
+      clearSession();
+      router.history.push("/login");
+    },
+  });
+}
+
+

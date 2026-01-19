@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { useForm, type SubmitHandler, type Resolver } from 'react-hook-form';
 import { z } from 'zod';
@@ -6,6 +7,7 @@ import { Calendar, Home, Upload } from 'lucide-react';
 import Modal from '../../common/Modal';
 import Input from '../../common/Input';
 import Button from '../../common/Button';
+import type { WFHModalOutput } from '../../../store/employee-dashboard/wfh/wfh.type';
 
 const schema = z
   .object({
@@ -24,13 +26,12 @@ const schema = z
     path: ['endDate'],
   });
 
-
 type FormData = z.infer<typeof schema>;
 
 interface Props {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: SubmitHandler<FormData>;
+  onSubmit: (data: WFHModalOutput) => void;
 }
 
 export default function RequestWFHModal({ isOpen, onClose, onSubmit }: Props) {
@@ -52,14 +53,18 @@ export default function RequestWFHModal({ isOpen, onClose, onSubmit }: Props) {
   };
 
   const handleFormSubmit: SubmitHandler<FormData> = (data) => {
-    console.log('WFH Request:', {
-      startDate: data.startDate ? data.startDate.toISOString().split('T')[0] : null,
-      endDate: data.endDate ? data.endDate.toISOString().split('T')[0] : null,
+    const startStr = data.startDate.toISOString().split('T')[0];
+    const endStr = data.endDate ? data.endDate.toISOString().split('T')[0] : startStr;
+    const submitData: WFHModalOutput = {
+      startDate: startStr,
+      endDate: endStr,
       reason: data.reason,
-      attachments,
-    });
+      type: 'FULL_DAY',
+    };
 
-    onSubmit(data);
+    console.log('WFH Request:', { ...submitData, attachments });
+
+    onSubmit(submitData);
     handleClose();
   };
 
