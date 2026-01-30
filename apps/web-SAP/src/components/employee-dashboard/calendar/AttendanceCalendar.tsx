@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -8,8 +8,7 @@ import {
   X,
 } from 'lucide-react';
 import Button from '../../common/Button';
-import { attendanceCalendarApi } from '../../../store/employee-dashboard/calendar/calendar.api';
-import { useAuthStore } from '../../../store/auth/auth.store';
+import { useAttendanceCalendar } from '../../../store/employee-dashboard/calendar/calendar.store';
 
 /* ---------------- Types ---------------- */
 type AttendanceDay = {
@@ -21,77 +20,65 @@ type AttendanceDay = {
 };
 
 /* ---------------- Status UI ---------------- */
-const statusConfig: Record<AttendanceDay['status'], { label: string; color: string }> = {
+const statusConfig: Record<
+  AttendanceDay['status'],
+  { label: string; color: string }
+> = {
   'on-time': { label: 'Present', color: 'bg-primary' },
   late: { label: 'Late', color: 'bg-orange-500' },
   wfh: { label: 'WFH', color: 'bg-blue-500' },
   absent: { label: 'Absent', color: 'bg-red-500' },
 };
 
-/* ---------------- Status mapping ---------------- */
-const STATUS_MAP: Record<string, AttendanceDay['status']> = {
-  ON_TIME: 'on-time',
-  LATE: 'late',
-  WFH: 'wfh',
-  ABSENT: 'absent',
-};
-
 /* ---------------- Normalizer ---------------- */
-function normalizeAttendanceCalendar(events: any[]): AttendanceDay[] {
-  return events.map((event) => ({
-    date: event.start.split('T')[0],
-    status: STATUS_MAP[event.title] ?? 'on-time',
-    checkIn: event.start,
-    checkOut: event.end,
-    dailyReport: event.description,
+function normalizeAttendanceCalendar(apiData: any[]): AttendanceDay[] {
+  return apiData.map((item) => ({
+    date: item.checkInTime.split('T')[0],
+    status: item.workFromHome
+      ? 'wfh'
+      : item.status === 'LATE'
+        ? 'late'
+        : item.status === 'ABSENT'
+          ? 'absent'
+          : 'on-time',
+    checkIn: item.checkInTime,
+    checkOut: item.checkOutTime,
+    dailyReport: item.notes,
   }));
 }
 
 /* ---------------- Time Formatter ---------------- */
 const formatTime = (iso: string) =>
-  new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  new Date(iso).toLocaleTimeString([], {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 
 export default function AttendanceCalendar() {
-  const accessToken = useAuthStore((state) => state.accessToken);
   const today = new Date();
   const [currentMonth, setCurrentMonth] = useState(today.getMonth());
-  const [currentYear, setCurrentYear] = useState(today.getFullYear());
+  const [currentYear] = useState(today.getFullYear());
   const [selectedDate, setSelectedDate] = useState('');
-  const [data, setData] = useState<AttendanceDay[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  /* ---------------- Fetch attendance calendar ---------------- */
-  useEffect(() => {
-    if (!accessToken) {
-      setError('You are not logged in.');
-      return;
-    }
+  /* ---------------- React Query ---------------- */
+  const { data, isLoading, error } = useAttendanceCalendar(
+    currentYear,
+    currentMonth + 1
+  );
 
-    const fetchCalendar = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const events = await attendanceCalendarApi.myCalendar(); // <-- remove accessToken here
-        setData(normalizeAttendanceCalendar(events));
-      } catch (err: unknown) {
-        console.error('API Error:', err);
-        setError(err instanceof Error ? err.message : 'Failed to fetch calendar');
-      } finally {
-        setLoading(false);
-      }
-    };
+  const normalizedData = useMemo(
+    () => (data ? normalizeAttendanceCalendar(data) : []),
+    [data]
+  );
 
-    fetchCalendar();
-  }, [accessToken]);
 
   /* ---------------- Month filter ---------------- */
   const monthData = useMemo(() => {
-    return data.filter((d) => {
+    return normalizedData.filter((d) => {
       const [y, m] = d.date.split('-').map(Number);
       return y === currentYear && m === currentMonth + 1;
     });
-  }, [data, currentMonth, currentYear]);
+  }, [normalizedData, currentMonth, currentYear]);
 
   const selectedDay = useMemo(
     () => monthData.find((d) => d.date === selectedDate) || null,
@@ -111,98 +98,113 @@ export default function AttendanceCalendar() {
     ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
   ];
 
-  /* ---------------- Navigation ---------------- */
-  const handlePreviousMonth = () => {
-    if (currentMonth === 0) {
-      setCurrentMonth(11);
-      setCurrentYear((y) => y - 1);
-    } else {
-      setCurrentMonth((m) => m - 1);
-    }
-    setSelectedDate('');
-  };
-
-  const handleNextMonth = () => {
-    if (currentMonth === 11) {
-      setCurrentMonth(0);
-      setCurrentYear((y) => y + 1);
-    } else {
-      setCurrentMonth((m) => m + 1);
-    }
-    setSelectedDate('');
-  };
-
   /* ---------------- Render ---------------- */
   return (
-    <div className="min-h-screen bg-gray-50 p-4">
-      <div className="flex justify-between mb-6">
+    <div className="bg-gray-50 p-4 sm:p-6">
+      {/* HEADER */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6">
         <div>
           <h2 className="text-xl font-semibold">Attendance Calendar</h2>
-          <p className="text-sm text-gray-500">Track your monthly attendance</p>
+          <p className="text-sm text-gray-500">
+            Track your monthly attendance
+          </p>
         </div>
-        <Button variant="dark">
+        <Button variant="dark" className="w-full sm:w-auto">
           <Download className="w-4 h-4" />
           Download Summary
         </Button>
       </div>
 
       {error && (
-        <p className="text-red-500 mb-4 text-center">{error}</p>
+        <p className="text-red-500 mb-4 text-center">
+          {(error as Error).message}
+        </p>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* CALENDAR */}
-        <div className="lg:col-span-2 bg-white rounded-2xl p-6 shadow-sm">
-          <div className="flex justify-center items-center gap-4 mb-6">
-            <button onClick={handlePreviousMonth}><ChevronLeft /></button>
-            <h3 className="text-lg font-semibold min-w-[200px] text-center">
+        <div className="lg:col-span-2 bg-white rounded-2xl p-4 sm:p-6 shadow-sm">
+          {/* Month Nav */}
+          <div className="flex items-center justify-between sm:justify-center  mb-6">
+            <button onClick={() => setCurrentMonth(m => m === 0 ? 11 : m - 1)}>
+              <ChevronLeft />
+            </button>
+            <h3 className="text-lg font-semibold min-w-[180px] text-center">
               {monthNames[currentMonth]} {currentYear}
             </h3>
-            <button onClick={handleNextMonth}><ChevronRight /></button>
+            <button onClick={() => setCurrentMonth(m => m === 11 ? 0 : m + 1)}>
+              <ChevronRight />
+            </button>
           </div>
 
-          <div className="grid grid-cols-7 gap-2 mb-2">
+          {/* Week Days */}
+          <div className="grid grid-cols-7 gap-1 sm:gap-2 mb-2">
             {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
-              <div key={d} className="text-center text-sm text-gray-500">{d}</div>
+              <div key={d} className="text-center text-xs sm:text-sm text-gray-500">
+                {d}
+              </div>
             ))}
           </div>
 
-          <div className="grid grid-cols-7 gap-2">
+          {/* Days */}
+          <div className="grid grid-cols-7 gap-1 sm:gap-2">
             {days.map((day, index) => {
-              if (!day) return <div key={`empty-${index}`} />;
+              if (!day) return <div key={index} />;
 
-              const dateString = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+              const dateString = `${currentYear}-${String(
+                currentMonth + 1
+              ).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
               const dayData = monthData.find((d) => d.date === dateString);
 
               return (
                 <button
-                  key={`day-${dateString}`} // unique key
+                  key={dateString}
                   onClick={() => dayData && setSelectedDate(dateString)}
-                  className={`aspect-square rounded-xl border-2 flex flex-col items-center justify-center
+                  className={`aspect-square rounded-xl border text-xs sm:text-sm
+                    flex flex-col items-center justify-center
                     ${dayData ? 'hover:bg-gray-50' : 'text-gray-300'}
-                    ${selectedDate === dateString ? 'border-dark bg-teal-50' : 'border-gray-200'}
+                    ${selectedDate === dateString
+                      ? 'border-dark bg-teal-50'
+                      : 'border-gray-200'}
                   `}
                 >
-                  <span className="text-lg">{day}</span>
+                  <span>{day}</span>
                   {dayData && (
-                    <div className={`w-2 h-2 rounded-full mt-1 ${statusConfig[dayData.status].color}`} />
+                    <span
+                      className={`w-2 h-2 rounded-full mt-1 ${statusConfig[dayData.status].color}`}
+                    />
                   )}
                 </button>
               );
             })}
           </div>
 
-          {loading && (
-            <p className="text-center mt-4 text-sm text-gray-500">Loading…</p>
+          {/* Legend */}
+          <div className="flex flex-wrap justify-center gap-4 mt-6 text-xs sm:text-sm">
+            {Object.entries(statusConfig).map(([key, cfg]) => (
+              <div key={key} className="flex items-center gap-2">
+                <span className={`w-3 h-3 rounded-full ${cfg.color}`} />
+                <span className="text-gray-600">{cfg.label}</span>
+              </div>
+            ))}
+          </div>
+
+          {isLoading && (
+            <p className="text-center mt-4 text-sm text-gray-500">
+              Loading…
+            </p>
           )}
         </div>
 
         {/* DETAILS */}
-        <div className="bg-white rounded-2xl p-6 shadow-sm">
+        <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm">
           {selectedDay ? (
             <>
-              <div className="flex justify-between mb-4">
-                <h3 className="text-lg font-semibold">{selectedDay.date}</h3>
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="text-lg font-semibold">
+                  {selectedDay.date}
+                </h3>
                 <button onClick={() => setSelectedDate('')}>
                   <X />
                 </button>
@@ -211,7 +213,9 @@ export default function AttendanceCalendar() {
               <div className="mb-4">
                 <span className="text-sm text-gray-500">Status</span>
                 <div className="flex items-center gap-2 mt-1">
-                  <div className={`w-2 h-2 rounded-full ${statusConfig[selectedDay.status].color}`} />
+                  <span
+                    className={`w-2 h-2 rounded-full ${statusConfig[selectedDay.status].color}`}
+                  />
                   <span>{statusConfig[selectedDay.status].label}</span>
                 </div>
               </div>
@@ -231,7 +235,9 @@ export default function AttendanceCalendar() {
                     <FileText className="w-4 h-4" />
                     <span className="text-sm font-medium">Daily Report</span>
                   </div>
-                  <p className="text-sm text-gray-600">{selectedDay.dailyReport}</p>
+                  <p className="text-sm text-gray-600">
+                    {selectedDay.dailyReport}
+                  </p>
                 </div>
               )}
             </>

@@ -1,20 +1,34 @@
-
-import type { WfhRequest, CreateWfhRequest, UpdateWfhStatusRequest } from "./wfh.type";
 import { api } from "../../api/axios";
-
-interface ApiResponse<T> {
-  success: boolean;
-  message: string;
-  data: T;
-}
+import type { WfhRequest, CreateWfhRequest } from "./wfh.type";
 
 export const wfhApi = {
-  listMyRequests: () =>
-    api.get<ApiResponse<WfhRequest[]>>("/api/wfh/me").then((res) => res.data.data),
+	listMyRequests: async (): Promise<WfhRequest[]> => {
+		const res = await api.get("/api/wfh/me");
+		const payload = res.data?.data.data;
 
-  create: (body: CreateWfhRequest) =>
-    api.post<ApiResponse<WfhRequest>>("/api/wfh", body).then((res) => res.data.data),
+		const list = Array.isArray(payload)
+			? payload
+			: Array.isArray(payload?.items)
+				? payload.items
+				: Array.isArray(payload?.rows)
+					? payload.rows
+					: [];
 
-  approveOrReject: (id: string, body: UpdateWfhStatusRequest) =>
-    api.patch<ApiResponse<WfhRequest>>(`/api/wfh/${id}/status`, body).then((res) => res.data.data),
+		return list.map((r: any) => ({
+			...r,
+			startDate: r.startDate ?? r.date,
+			endDate: r.endDate ?? r.startDate ?? r.date,
+		}));
+	},
+
+	create: async (body: CreateWfhRequest): Promise<WfhRequest> => {
+		const res = await api.post("/api/wfh", body);
+		const r = res.data.data.data;
+
+		return {
+			...r,
+			startDate: r.startDate ?? r.date,
+			endDate: r.endDate ?? r.startDate ?? r.date,
+		};
+	},
 };

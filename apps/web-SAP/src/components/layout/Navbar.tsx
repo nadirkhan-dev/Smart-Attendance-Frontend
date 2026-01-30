@@ -1,18 +1,13 @@
-import { Bell } from "lucide-react";
+import { Bell, Menu, Search, User } from "lucide-react";
 import { useRouterState } from "@tanstack/react-router";
 import SearchBar from "../common/SearchBar";
 import { useEffect, useState } from "react";
 import { employeeData } from "../../components/hr-dashboard/data/employeeData";
 import { mockDashboardData } from "../../components/hr-dashboard/data/dashboardData";
 import { useAuthStore } from "../../store/auth/auth.store";
+import { useSidebarStore } from "../../store/sidebar.store";
+import { isHr } from "../../services/roles.utils";
 
-const pageTitleMap: Record<string, string> = {
-  "/hr-dashboard": "Dashboard",
-  "/hr-dashboard/employees": "Employees",
-  "/hr-dashboard/attendance": "Attendance",
-  "/hr-dashboard/reports": "Reports",
-  "/hr-dashboard/settings": "Settings",
-};
 
 const getGreeting = () => {
   const hour = new Date().getHours();
@@ -21,99 +16,125 @@ const getGreeting = () => {
   return "Good evening";
 };
 
-const allSearchableData = [
-  ...employeeData.map((emp) => ({ ...emp, type: "employee" as const })),
-  ...mockDashboardData.lateArrivals.map((emp) => ({ ...emp, type: "late" as const })),
-  ...mockDashboardData.recentCheckIns.map((emp) => ({ ...emp, type: "checkin" as const })),
-];
+
+
 
 export default function Navbar() {
+  const { toggle, toggleExpand } = useSidebarStore()
+  const [showMobileSearch, setShowMobileSearch] = useState(false);
   const user = useAuthStore((s) => s.user);
-  const name = user?.name || " ";
   const role = user?.role;
+  const isHrRole = isHr(role);
 
-
-  useEffect(() => {
-    console.log("NAVBAR USER:", user);
-  }, [user]);
-
-
-  const currentPath = useRouterState({ select: (s) => s.location.pathname });
-  const pageTitle = pageTitleMap[currentPath] || "Dashboard";
-  const today = new Date().toLocaleDateString(undefined, {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
+  const currentPath = useRouterState({
+    select: (s) => s.location.pathname,
   });
-
-  const [filteredResults, setFilteredResults] = useState<unknown[]>(allSearchableData);
-
-  useEffect(() => {
-    window.dispatchEvent(
-      new CustomEvent("global-search", {
-        detail: filteredResults,
-      })
-    );
-  }, [filteredResults]);
 
   const isDashboard = currentPath === "/hr-dashboard";
 
-  const isHr =
-    role === "HR_ADMIN" ||
-    role === "BRANCH_HR" ||
-    role === "SUPER_ADMIN" ||
-    role === "MANAGER";
+  const allSearchableData = [
+    ...employeeData.map((e) => ({ ...e, type: "employee" as const })),
+    ...mockDashboardData.lateArrivals.map((e) => ({ ...e, type: "late" as const })),
+    ...mockDashboardData.recentCheckIns.map((e) => ({ ...e, type: "checkin" as const })),
+  ];
 
-  // ✅ HR NAVBAR (same UI)
-  if (isHr) {
-    return (
-      <header className="bg-white border-b border-gray-200 px-10 py-4">
-        <div className="flex items-center justify-between">
-          <h1 className="text-xl font-medium text-gray-900">{pageTitle}</h1>
+  const [filteredResults, setFilteredResults] = useState(allSearchableData);
 
-          <div className="flex items-center gap-6">
-            {isDashboard && (
-              <SearchBar
-                data={allSearchableData}
-                searchKeys={["name", "department", "type", "id"]}
-                placeholder="Search employees, late arrivals, check-ins..."
-                onFilter={setFilteredResults}
-                className="w-80"
-              />
-            )}
-
-            <button className="relative p-2 hover:bg-gray-100 rounded-xl transition-colors">
-              <Bell className="w-5 h-5 text-gray-600" />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" />
-            </button>
-
-            <div className="flex items-center gap-3">
-              <span className="text-sm font-medium text-gray-700">{name}</span>
-            </div>
-          </div>
-        </div>
-      </header>
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent("global-search", { detail: filteredResults })
     );
-  }
+  }, [filteredResults]);
 
-  // ✅ EMPLOYEE NAVBAR (same UI)
-  const greeting = getGreeting();
   return (
-    <header className="bg-white border-b border-gray-200 px-6 py-4">
+    <header className="bg-white border-b border-gray-200 px-4 md:px-6 py-5">
       <div className="flex items-center justify-between">
-        <div>
-          <p className="text-lg font-medium text-gray-900">{greeting},</p>
-          <p className="text-lg font-medium text-gray-900">{name}</p>
-          <p className="text-sm text-gray-500">{today}</p>
-        </div>
-        <div className="flex items-center gap-4">
-          <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-            <Bell className="w-6 h-6 text-gray-600" />
+
+        {/* LEFT */}
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => {
+              if (window.innerWidth < 768) {
+                toggle();
+              } else {
+                toggleExpand();
+              }
+            }}
+            className="md:hidden p-2 rounded-lg hover:bg-gray-100"
+          >
+            <Menu className="w-6 h-6" />
           </button>
-          <span className="text-md font-medium text-gray-700">{name}</span>
+
+          {/* 🧑‍💼 HR TITLE */}
+          {isHrRole && (
+            <h1 className="text-lg font-semibold">
+              {isDashboard ? "Dashboard" : ""}
+            </h1>
+          )}
+
+          {/* 👤 EMPLOYEE GREETING */}
+          {!isHrRole && (
+            <div className="leading-tight">
+              <p className="text-md min-[375]:text-sm font-medium text-gray-900">{getGreeting()}</p>
+
+            </div>
+          )}
+        </div>
+
+        {/* RIGHT */}
+        <div className="flex items-center gap-4">
+
+          {isHrRole && isDashboard && (
+            <>
+              {/* Desktop */}
+              <div className="hidden  lg:block w-80">
+                <SearchBar
+                  data={allSearchableData}
+                  searchKeys={["name", "department", "type", "id"]}
+                  onFilter={setFilteredResults}
+                  placeholder="Search..."
+                />
+              </div>
+
+              <button
+                onClick={() => setShowMobileSearch((s) => !s)}
+                className="lg:hidden p-2 rounded-lg hover:bg-gray-100"
+              >
+                <Search className="w-5 h-5  text-gray-600" />
+              </button>
+            </>
+          )}
+
+          <Bell className="w-5 h-5 text-gray-600" />
+          <div className="flex justify-center items-center gap-3">
+            <div className="bg-gray-100 p-1.5 text-gray-600 rounded-full">
+              <User className=" w-5 h-5 text-gray-600" />
+            </div>
+            {user?.name}
+          </div>
+
+          {/* Name (HR only) */}
+          {/* {isHrRole && (
+            <span className="text-sm font-medium text-gray-700 hidden sm:block">
+              {user?.name}
+            </span>
+          )} */}
         </div>
       </div>
+
+      {/* Mobile search dropdown */}
+      {showMobileSearch && isHrRole && isDashboard && (
+        <div className="lg:hidden mt-3">
+          <SearchBar
+            data={allSearchableData}
+            searchKeys={["name", "department", "type", "id"]}
+            onFilter={setFilteredResults}
+            placeholder="Search..."
+          />
+        </div>
+      )}
     </header>
+
+
   );
 }

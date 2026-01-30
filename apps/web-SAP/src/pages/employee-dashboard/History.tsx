@@ -1,5 +1,3 @@
-// src/pages/employee-dashboard/History.tsx
-
 import { useEffect, useMemo, useState } from 'react';
 import { Download, Calendar, Clock, FileText, Eye, MapPin } from 'lucide-react';
 import { format } from 'date-fns';
@@ -8,10 +6,10 @@ import StatsCard from '../../components/employee-dashboard/history/StatsCard';
 import SearchBar from '../../components/common/SearchBar';
 import FilterChips from '../../components/common/FilterChips';
 import Button from '../../components/common/Button';
-import DataTable from '../../components/common/Table';
-import type { Column } from '../../components/common/Table';
-import { useHistoryStore } from '../../store/employee-dashboard/history/history.store';
+import DataTable, { Column } from '../../components/common/Table';
+import { useHistory } from '../../store/employee-dashboard/history/history.store';
 import type { HistoryItem } from '../../store/employee-dashboard/history/history.type';
+import { fetchHistoryApi } from '../../store/employee-dashboard/history/history.api';
 
 const columns: Column<HistoryItem>[] = [
   {
@@ -27,6 +25,7 @@ const columns: Column<HistoryItem>[] = [
   {
     key: 'checkIn',
     header: 'Check In',
+    hideOnMobile: true,
     render: (item) =>
       item.checkIn ? (
         <div className="flex items-center gap-2">
@@ -40,6 +39,7 @@ const columns: Column<HistoryItem>[] = [
   {
     key: 'checkOut',
     header: 'Check Out',
+    hideOnMobile: true,
     render: (item) =>
       item.checkOut ? (
         <div className="flex items-center gap-2">
@@ -53,6 +53,7 @@ const columns: Column<HistoryItem>[] = [
   {
     key: 'duration',
     header: 'Duration',
+    hideOnMobile: true,
     render: (item) =>
       item.duration ? (
         <div className="flex items-center gap-2">
@@ -66,6 +67,7 @@ const columns: Column<HistoryItem>[] = [
   {
     key: 'location',
     header: 'Location',
+    hideOnMobile: true,
     render: (item) =>
       item.location ? (
         <div className="flex items-center gap-2">
@@ -86,6 +88,7 @@ const columns: Column<HistoryItem>[] = [
         wfh: 'bg-blue-100 text-blue-700',
         absent: 'bg-gray-100 text-gray-700',
       };
+
       return (
         <span className={`px-3 py-1 rounded-full text-xs font-medium ${map[item.status]}`}>
           {item.status.replace('-', ' ').toUpperCase()}
@@ -96,6 +99,7 @@ const columns: Column<HistoryItem>[] = [
   {
     key: 'actions',
     header: 'Report',
+    hideOnMobile: true,
     render: (item) =>
       item.hasReport ? (
         <button className="flex items-center gap-2 text-gray-500 hover:text-green-700">
@@ -109,18 +113,18 @@ const columns: Column<HistoryItem>[] = [
 ];
 
 export default function History() {
-  const { history, loading, fetchHistory } = useHistoryStore();
+  const { data: history = [], isLoading: loading } = useHistory();
 
   const [filteredData, setFilteredData] = useState<HistoryItem[]>([]);
   const [filter, setFilter] = useState('all');
 
+  // keep filteredData in sync
   useEffect(() => {
-    fetchHistory();
+    if (!history.length) {
+      fetchHistoryApi();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  useEffect(() => {
-    setFilteredData(history);
-  }, [history]);
 
   const finalData = useMemo(() => {
     if (filter === 'all') return filteredData;
@@ -131,30 +135,43 @@ export default function History() {
     totalRecords: history.length,
     attendanceRate: history.length
       ? Math.round(
-        (history.filter(h => h.status !== 'absent').length / history.length) * 100
+        (history.filter((h) => h.status !== 'absent').length /
+          history.length) *
+        100
       )
       : 0,
-    totalHours: history.filter(h => h.duration).length * 8,
-    reportsSubmitted: history.filter(h => h.hasReport).length,
+    totalHours: history.filter((h) => h.duration).length * 8,
+    reportsSubmitted: history.filter((h) => h.hasReport).length,
   };
 
   if (loading) {
-    return <div className="py-20 text-center text-gray-500">Loading history…</div>;
+    return (
+      <div className="py-20 text-center text-gray-500">
+        Loading history…
+      </div>
+    );
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      {/* Header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-xl font-semibold text-gray-900">Attendance History</h2>
-          <p className="text-sm text-gray-600">{stats.totalRecords} records total</p>
+          <h2 className="text-xl font-semibold text-gray-900">
+            Attendance History
+          </h2>
+          <p className="text-sm text-gray-600">
+            {stats.totalRecords} records total
+          </p>
         </div>
-        <Button variant="dark">
+
+        <Button variant="dark" className="w-full sm:w-auto">
           <Download className="w-4 h-4" />
           Export
         </Button>
       </div>
 
+      {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <StatsCard
           icon={<Calendar className="w-6 h-6 text-white" />}
@@ -162,14 +179,12 @@ export default function History() {
           value={`${stats.attendanceRate}%`}
           color="bg-primary"
         />
-
         <StatsCard
           icon={<Clock className="w-6 h-6 text-white" />}
           label="Total Hours"
           value={`${stats.totalHours}h`}
           color="bg-blue-400"
         />
-
         <StatsCard
           icon={<FileText className="w-6 h-6 text-white" />}
           label="Reports Submitted"
@@ -178,13 +193,15 @@ export default function History() {
         />
       </div>
 
-      <div className="bg-white p-4 rounded-xl border">
+      {/* Filters */}
+      <div className="bg-white flex flex-col gap-4 md:flex-row md:items-center md:justify-between p-4 rounded-xl border border-gray-200">
         <SearchBar
           data={history}
           searchKeys={['date']}
           placeholder="Search by date..."
           onFilter={setFilteredData}
         />
+
         <FilterChips
           chips={[
             { label: 'All', value: 'all', active: filter === 'all', onClick: () => setFilter('all') },
@@ -196,6 +213,7 @@ export default function History() {
         />
       </div>
 
+      {/* Table */}
       <DataTable columns={columns} data={finalData} rowKey="id" />
     </div>
   );

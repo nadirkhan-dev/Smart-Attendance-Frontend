@@ -1,28 +1,25 @@
-export type UserRole =
-  | "SUPER_ADMIN"
-  | "HR_ADMIN"
-  | "BRANCH_HR"
-  | "MANAGER"
-  | "EMPLOYEE";
+import { Role } from "../../types/roles";
 
-export type AuthUser = {
+
+/* ========================= AUTH USER ========================= */
+export interface AuthUser {
   id: string;
   email: string;
-  role: UserRole;
+  role: Role;
   name?: string | null;
-};
+}
 
-export type NormalizedLoginResponse = {
-  accessToken: string;
-  refreshToken: string | null;
-  user: AuthUser;
-};
-
-export type LoginRequest = {
+/* ========================= LOGIN ========================= */
+export interface LoginRequest {
   email: string;
   password: string;
-};
+}
 
+/**
+ * Backend may return:
+ * 1) flat response
+ * 2) wrapped in { success, data }
+ */
 export type LoginResponse =
   | {
       accessToken: string;
@@ -37,3 +34,36 @@ export type LoginResponse =
         user: AuthUser;
       };
     };
+
+/* ========================= NORMALIZED LOGIN ========================= */
+export interface NormalizedLoginResponse {
+  accessToken: string;
+  refreshToken: string | null;
+  user: AuthUser;
+}
+
+/* ========================= REFRESH ========================= */
+export interface RefreshRequest {
+  refreshToken: string;
+}
+
+export interface RefreshResponse {
+  accessToken: string;
+  refreshToken?: string 
+    user: AuthUser;
+
+}
+
+/* ========================= LOGOUT ========================= */
+export interface LogoutResponse {
+  success: boolean;
+  message?: string;
+}
+
+/* ========================= ME ========================= */
+export interface MeResponse {
+  id: string;
+  email: string;
+  role: Role;
+  name?: string | null;
+}

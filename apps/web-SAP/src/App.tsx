@@ -4,6 +4,8 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { RouterProvider } from "@tanstack/react-router";
 import type { TanstackRouter } from "./main";
 import { useAuthInit } from "./store/auth/useAuthInit";
+import { Toaster } from "react-hot-toast";
+import GlobalLoader from "./components/common/GlobalLoader";
 
 const queryClient = new QueryClient();
 
@@ -14,7 +16,10 @@ const App: FunctionComponent<AppProps> = ({ router }) => {
 
 	return (
 		<QueryClientProvider client={queryClient}>
+			<GlobalLoader />
+			<Toaster />
 			<RouterProvider router={router} />
+
 			<ReactQueryDevtools initialIsOpen={false} position="bottom" />
 		</QueryClientProvider>
 	);

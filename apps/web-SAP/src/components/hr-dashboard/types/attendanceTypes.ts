@@ -1,20 +1,44 @@
-export type AttendanceStatus = 'Present' | 'Late' | 'Absent' | 'Missing Checkout' | 'Remote';
+// =============== RAW API MODELS =================
 
-export interface AttendanceRecord {
-  id: string;
-  employeeId: string;
-  name: string;
-  employeeCode: string;
-  department: string;
-  checkIn: string;
-  checkOut: string;
-  duration: string;
-  location: string;
-  status: AttendanceStatus;
-  date: string; 
+export interface AttendanceRecordRaw {
+	id: string;
+	userId: string;
+	checkInTime: string | null;
+	checkOutTime: string | null;
+	checkInLocation: string | null;
+	checkOutLocation: string | null;
+	missingCheckout: boolean;
+	workFromHome: boolean;
+	status: "LATE" | "PRESENT" | "ABSENT";
+	user: {
+		id: string;
+		name: string;
+		email: string;
+		department: string | null;
+	};
 }
 
-export interface AttendanceStats {
-  totalRecords: number;
-  missingCheckoutCount: number;
+export interface UserRaw {
+	id: string;
+	name: string;
+	department: string | null;
+}
+
+export interface MissingCheckoutRaw {
+	userId: string;
+}
+
+// =============== UI MODEL =================
+
+export interface AttendanceRecord {
+	id: string;
+	name: string;
+	department: string | null;
+	location: string;
+	status: "Present" | "Late" | "Absent" | "Missing Checkout";
+	checkInTime: string | null;
+	checkOutTime: string | null;
+	checkIn: string;
+	checkOut: string;
+	duration: string;
 }

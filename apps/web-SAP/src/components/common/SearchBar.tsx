@@ -1,5 +1,5 @@
-import { useState, useEffect, useMemo } from 'react';
-import { Search } from 'lucide-react';
+import { useEffect, useState } from "react";
+import { Search } from "lucide-react";
 
 interface SearchBarProps<T> {
   data: T[];
@@ -18,43 +18,78 @@ export default function SearchBar<T>({
   onFilter,
   formatSearchValue,
 }: SearchBarProps<T>) {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
 
-  const filteredData = useMemo(() => {
-    if (!query.trim()) return data;
+  // 🔁 Re-run filter when data changes (like after fetch)
+  useEffect(() => {
+    if (!query) {
+      onFilter(data);
+    } else {
+      runFilter(query);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data]);
 
-    const q = query.toLowerCase().trim();
+  const runFilter = (value: string) => {
+    const q = value.toLowerCase().trim();
 
-    return data.filter((item) =>
+    if (!q) {
+      onFilter(data);
+      return;
+    }
+
+    const filtered = data.filter((item) =>
       searchKeys.some((key) => {
-        const value = item[key];
-        if (value == null) return false;
-
-        const searchString = String(value).toLowerCase();
+        const itemValue = item[key];
+        if (itemValue == null) return false;
 
         if (formatSearchValue) {
-          const formatted = formatSearchValue(query, item);
-          if (formatted.toLowerCase().includes(q)) return true;
+          return formatSearchValue(value, item)
+            .toLowerCase()
+            .includes(q);
         }
 
-        return searchString.includes(q);
+        return String(itemValue).toLowerCase().includes(q);
       })
     );
-  }, [query, data, searchKeys, formatSearchValue]);
 
-  useEffect(() => {
-    onFilter(filteredData);
-  }, [query]); 
+    onFilter(filtered);
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setQuery(value);
+    runFilter(value);
+  };
 
   return (
-    <div className={`relative max-w-[400px] w-full ${className}`}>
-      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+    <div className={`relative w-full max-w-full sm:max-w-[400px] ${className}`}>
+      <Search
+        className="
+          absolute left-3 top-1/2 -translate-y-1/2
+          w-4 h-4 sm:w-5 sm:h-5
+          text-gray-400
+        "
+      />
+
       <input
         type="text"
         value={query}
-        onChange={(event) => setQuery(event.target.value)}
+        onChange={handleChange}
         placeholder={placeholder}
-        className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary transition-all"
+        className="
+          w-full
+          pl-9 sm:pl-10
+          pr-3 sm:pr-4
+          py-2.5 sm:py-3
+          text-sm
+          bg-gray-50
+          border border-gray-200
+          rounded-xl
+          focus:outline-none
+          focus:ring-2 focus:ring-primary
+          transition-all
+        "
       />
     </div>
   );

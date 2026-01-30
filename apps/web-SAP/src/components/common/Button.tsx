@@ -33,6 +33,8 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       outline: 'bg-white text-primary border-2 border-primary  hover:text-primary transition-colors hover-shadow-md',
       dark: 'bg-black text-white hover:bg-gray-800',
       'outline-icon': 'bg-transparent text-primary border-2 border-primary hover:bg-primary hover:text-white',
+      red: "bg-red-500 hover:bg-red-600 text-white text-md shadow-md hover:shadow-lg",
+      orange: "bg-orange-500 text-white text-md shadow-md hover:shadow-lg"
     };
 
     const combinedStyles = [

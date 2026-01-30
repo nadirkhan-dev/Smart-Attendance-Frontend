@@ -48,51 +48,76 @@ export default function DailyReportModal({ isOpen, onClose, onSubmit, onSkip }: 
       icon={<FileText className="w-5 h-5 text-white" />}
     >
       <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-5">
+        {/* WORK DONE */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
             What did you work on today? <span className="text-red-600">*</span>
           </label>
+
           <Input
             as="textarea"
             {...register('workDone')}
             placeholder="Summarize your accomplishments and tasks completed today..."
             rows={4}
+            className="text-sm"
           />
+
           {errors.workDone && (
-            <p className="mt-1 text-xs text-red-600">{errors.workDone.message}</p>
+            <p className="mt-1 text-xs text-red-600">
+              {errors.workDone.message}
+            </p>
           )}
         </div>
 
+        {/* BLOCKERS */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
             Blockers (Optional)
           </label>
+
           <Input
             as="textarea"
             {...register('blockers')}
             placeholder="Any challenges or blockers you encountered?"
             rows={3}
+            className="text-sm"
           />
         </div>
 
-        <div className="flex items-center justify-between pt-4">
+        {/* FOOTER */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-4">
           <button
             type="button"
-            onClick={() => { onSkip(); handleClose(); }}
-            className="text-sm text-gray-600 hover:text-gray-800 underline"
+            onClick={() => {
+              onSkip();
+              handleClose();
+            }}
+            className="text-sm text-gray-600 hover:text-gray-800 underline text-left"
           >
             Remind me later
           </button>
-          <div className="flex gap-3">
-            <Button type="button" variant="secondary" onClick={handleClose}>
+
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={handleClose}
+              className="w-full sm:w-auto"
+            >
               Skip
             </Button>
-            <Button type="submit" variant="dark">
+
+            <Button
+              type="submit"
+              variant="dark"
+              className="w-full sm:w-auto"
+            >
               Submit Report
             </Button>
           </div>
         </div>
       </form>
+
     </Modal>
   );
 }

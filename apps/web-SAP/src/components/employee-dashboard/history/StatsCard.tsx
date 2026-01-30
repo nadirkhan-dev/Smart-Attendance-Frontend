@@ -1,4 +1,3 @@
-
 interface Props {
   icon: React.ReactNode;
   label: string;
@@ -8,13 +7,32 @@ interface Props {
 
 export default function StatsCard({ icon, label, value, color }: Props) {
   return (
-    <div className="bg-white rounded-2xl px-6 py-8  flex items-center gap-4 border border-gray-200">
-      <div className={`w-12 h-12 ${color} rounded-xl flex items-center justify-center`}>
+    <div className="
+      bg-white border border-gray-200 rounded-2xl
+      p-4 sm:p-5
+      flex items-center gap-3 sm:gap-4
+    ">
+      {/* Icon */}
+      <div
+        className={`
+          w-10 h-10 sm:w-12 sm:h-12
+          ${color}
+          rounded-xl
+          flex items-center justify-center
+          shrink-0
+        `}
+      >
         {icon}
       </div>
-      <div>
-        <p className="text-md text-gray-600">{label}</p>
-        <p className="text-2xl font-medium text-gray-900 mt-2">{value}</p>
+
+      {/* Text */}
+      <div className="min-w-0">
+        <p className="text-sm sm:text-md text-gray-600 truncate">
+          {label}
+        </p>
+        <p className="text-xl sm:text-2xl font-medium text-gray-900 leading-tight">
+          {value}
+        </p>
       </div>
     </div>
   );

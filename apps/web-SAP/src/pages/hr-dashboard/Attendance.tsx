@@ -1,36 +1,28 @@
-import { useState, useMemo } from 'react';
-import { Download, Edit3, Save } from 'lucide-react';
-import AttendanceAlertBanner from '../../components/hr-dashboard/attendance/AttendanceAlertBanner';
-import FilterChips from '../../components/common/FilterChips';
-import SearchBar from '../../components/common/SearchBar';
-import Button from '../../components/common/Button';
-import DataTable from '../../components/common/Table';
-
-import { attendanceData,  departmentList, locationList } from '../../components/hr-dashboard/data/attendanceData';
-import { attendanceColumns } from '../../components/hr-dashboard/attendance/AttendanceTable';
+import { useState, useMemo, useEffect } from "react";
+import { Download, Edit3, Save } from "lucide-react";
+import AttendanceAlertBanner from "../../components/hr-dashboard/attendance/AttendanceAlertBanner";
+import FilterChips from "../../components/common/FilterChips";
+import SearchBar from "../../components/common/SearchBar";
+import Button from "../../components/common/Button";
+import DataTable from "../../components/common/Table";
+import { attendanceColumns } from "../../components/hr-dashboard/attendance/AttendanceTable";
+import { useAttendance } from "../../store/hr-dashboard/hrAttendance.store";
+import GlobalLoader from "../../components/common/GlobalLoader";
 
 export default function HRAttendance() {
-  const [dateFilter, setDateFilter] = useState<'Today' | 'Last 7 days' | 'This Month' | 'Custom'>('Today');
-  const [statusFilter, setStatusFilter] = useState<string>('All');
-  const [filteredData, setFilteredData] = useState(attendanceData);
+  const { data: allRecords = [], isLoading } = useAttendance();
 
+  const [statusFilter, setStatusFilter] = useState("All");
   const [selectedDepartment, setSelectedDepartment] = useState("All Departments");
   const [selectedLocation, setSelectedLocation] = useState("All Locations");
+  const [filteredData, setFilteredData] = useState(allRecords);
 
-  const statusChips = ['All', 'Present', 'Absent', 'Late', 'Missing Checkout'].map(s => ({
-    label: s,
-    value: s,
-    active: statusFilter === s,
-    onClick: () => setStatusFilter(s),
-  }));
+  useEffect(() => {
+    setFilteredData(allRecords);
+  }, [allRecords]);
 
-  const dateTabs = ['Today', 'Last 7 days', 'This Month', 'Custom'].map(tab => ({
-    label: tab,
-    active: dateFilter === tab,
-    onClick: () => setDateFilter(tab as never),
-  }));
-    const applyFilters = () => {
-    let result = attendanceData;
+  const applyFilters = () => {
+    let result = allRecords;
 
     if (selectedDepartment !== "All Departments") {
       result = result.filter(r => r.department === selectedDepartment);
@@ -45,96 +37,107 @@ export default function HRAttendance() {
 
   const finalData = useMemo(() => {
     let result = filteredData;
-    if (statusFilter !== 'All') {
+
+    if (statusFilter !== "All") {
       result = result.filter(r => r.status === statusFilter);
     }
+
     return result;
   }, [filteredData, statusFilter]);
 
-  const missingCount = useMemo(() => {
-    return finalData.filter(r => r.status === "Missing Checkout").length;
-  }, [finalData]);
+  const missingCount = useMemo(
+    () => allRecords.filter(r => r.status === "Missing Checkout").length,
+    [allRecords]
+  );
+
+  if (isLoading) return <GlobalLoader />;
 
   return (
     <div className="space-y-6">
+
       <AttendanceAlertBanner count={missingCount} />
-      <div className="flex items-center justify-between">
+
+      {/* HEADER */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-xl font-semibold text-gray-900">Attendance Logs</h2>
+          <h2 className="text-lg sm:text-xl font-semibold text-gray-900">
+            Attendance Logs
+          </h2>
           <p className="text-sm text-gray-600">
-            {finalData.length} records • {statusFilter !== 'All' ? '1 filter active' : '0 filters active'}
+            {finalData.length} records •{" "}
+            {statusFilter !== "All" ? "1 filter active" : "0 filters active"}
           </p>
         </div>
-        <div className="flex gap-3">
-          <Button variant="secondary">
-            <Download className="w-4 h-4" />
-            Export
+
+        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+          <Button variant="secondary" className="w-full sm:w-auto">
+            <Download className="w-4 h-4" /> Export
           </Button>
-          <Button variant="dark">
-            <Edit3 className="w-4 h-4" />
-            Bulk Edit
+          <Button variant="dark" className="w-full sm:w-auto">
+            <Edit3 className="w-4 h-4" /> Bulk Edit
           </Button>
         </div>
       </div>
-      <div className="flex gap-2 p-1 rounded-lg w-fit">
-        {dateTabs.map(tab => (
-          <button
-            key={tab.label}
-            onClick={tab.onClick}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-              tab.active ? 'bg-black text-white shadow-sm' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+
+      {/* FILTER CARD */}
       <div className="space-y-4 bg-white border border-gray-200 rounded-xl p-4">
-        <div className="flex flex-col md:flex-row gap-4">
+
+        {/* TOP FILTER ROW */}
+        <div className="flex flex-col lg:flex-row gap-3 lg:items-center">
+
           <SearchBar
-            data={attendanceData}
-            searchKeys={['name', 'employeeCode']}
-            placeholder="Search by name or employee ID..."
+            data={allRecords}
+            searchKeys={["name", "department", "location", "status"]}
             onFilter={setFilteredData}
-            className="flex-1 max-w-full"
+            className="w-full lg:max-w-md"
           />
 
           <select
             value={selectedDepartment}
-            onChange={(event) => setSelectedDepartment(event.target.value)}
-            className="px-8 py-1 bg-gray-50 border border-gray-200 rounded-xl text-sm"
+            onChange={e => setSelectedDepartment(e.target.value)}
+            className="border border-gray-300 rounded-lg px-3 py-2 w-full lg:w-auto"
           >
             <option>All Departments</option>
-            {departmentList.map((dept) => (
-              <option key={dept}>{dept}</option>
+            {[...new Set(allRecords.map(r => r.department))].map(d => (
+              <option key={d}>{d}</option>
             ))}
           </select>
 
           <select
             value={selectedLocation}
-            onChange={(event) => setSelectedLocation(event.target.value)}
-            className="px-8 py-1 bg-gray-50 border border-gray-200 rounded-xl text-sm"
+            onChange={e => setSelectedLocation(e.target.value)}
+            className="border border-gray-300 rounded-lg px-3 py-2 w-full lg:w-auto"
           >
             <option>All Locations</option>
-            {locationList.map((loc) => (
-              <option key={loc}>{loc}</option>
+            {[...new Set(allRecords.map(r => r.location))].map(l => (
+              <option key={l}>{l}</option>
             ))}
           </select>
-          <Button variant="primary" size="sm" onClick={applyFilters}>
-              <Save className="w-4 h-4" />
 
-            Save Filter
+          <Button onClick={applyFilters} className="w-full lg:w-auto">
+            <Save className="w-4 h-4" /> Apply
           </Button>
         </div>
 
-        <FilterChips chips={statusChips} />
+        {/* STATUS CHIPS */}
+        <FilterChips
+          chips={["All", "Present", "Absent", "Late", "Missing Checkout"].map(s => ({
+            label: s,
+            value: s,
+            active: statusFilter === s,
+            onClick: () => setStatusFilter(s),
+          }))}
+        />
       </div>
 
-      <DataTable
-        columns={attendanceColumns}
-        data={finalData}
-        rowKey="id"
-      />
+      {/* TABLE */}
+      <div className="overflow-x-auto">
+        <DataTable
+          columns={attendanceColumns}
+          data={finalData}
+          rowKey="id"
+        />
+      </div>
     </div>
   );
 }
