@@ -1,15 +1,18 @@
-import type { ReactNode } from 'react';
+import type { ReactNode } from "react";
+
 export interface Column<T> {
-  key: keyof T | 'actions';
+  key: keyof T | "actions";
   header: string;
   render?: (item: T) => ReactNode;
   width?: string;
-  align?: 'left' | 'center' | 'right';
+  align?: "left" | "center" | "right";
+  hideOnMobile?: boolean;
 }
 
 export interface TableData {
   id: string | number;
 }
+
 interface DataTableProps<T extends TableData> {
   columns: Column<T>[];
   data: T[];
@@ -21,7 +24,7 @@ export default function DataTable<T extends TableData>({
   columns,
   data,
   rowKey,
-  emptyMessage = 'No records found',
+  emptyMessage = "No records found",
 }: DataTableProps<T>) {
   if (data.length === 0) {
     return (
@@ -32,54 +35,83 @@ export default function DataTable<T extends TableData>({
   }
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm overflow-hidden border border-gray-100">
-      <div className="overflow-x-auto">
-        <table className="w-full">
-          <thead className="bg-gray-50 border-b border-gray-100">
-            <tr>
-              {columns.map((col) => (
-                <th
-                  key={String(col.key)}
-                  className={`px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider ${
-                    col.align === 'center'
-                      ? 'text-center'
-                      : col.align === 'right'
-                      ? 'text-right'
-                      : ''
-                  }`}
-                  style={col.width ? { width: col.width } : {}}
-                >
-                  {col.header}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-100">
-            {data.map((item) => {
-              const computedKey = typeof rowKey === 'function' ? rowKey(item) : item[rowKey];
-              const key = typeof computedKey === 'string' || typeof computedKey === 'number' ? computedKey : String(item.id);
-              return (
-                <tr key={String(key)} className="hover:bg-gray-50 transition-colors">
-                  {columns.map((col) => (
-                    <td
-                      key={String(col.key)}
-                      className={`px-6 py-4 text-sm whitespace-nowrap ${
-                        col.align === 'center'
-                          ? 'text-center'
-                          : col.align === 'right'
-                          ? 'text-right'
-                          : 'text-left'
-                      }`}
-                    >
-                      {col.render ? col.render(item) : (item[col.key as keyof T] as ReactNode)}
-                    </td>
-                  ))}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+    <>
+      {/* ---------- DESKTOP TABLE ---------- */}
+      <div className="hidden md:block bg-white rounded-2xl border border-gray-100 overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead className="bg-gray-50 border-b border-gray-100">
+              <tr>
+                {columns.map((col) => (
+                  <th
+                    key={String(col.key)}
+                    className={`px-6 py-4 text-xs font-semibold text-gray-700 uppercase tracking-wider
+                      ${col.align === "center" ? "text-center" : col.align === "right" ? "text-right" : "text-left"}
+                    `}
+                  >
+                    {col.header}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+
+            <tbody className="divide-y divide-gray-100">
+              {data.map((item) => {
+                const keyValue =
+                  typeof rowKey === "function" ? rowKey(item) : item[rowKey];
+
+                return (
+                  <tr key={String(keyValue)} className="hover:bg-gray-50">
+                    {columns.map((col) => (
+                      <td
+                        key={String(col.key)}
+                        className={`px-6 py-4 text-sm
+                          ${col.align === "center" ? "text-center" : col.align === "right" ? "text-right" : "text-left"}
+                        `}
+                      >
+                        {col.render
+                          ? col.render(item)
+                          : (item[col.key as keyof T] as ReactNode)}
+                      </td>
+                    ))}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
+
+      {/* ---------- MOBILE CARDS ---------- */}
+      <div className="md:hidden space-y-4">
+        {data.map((item) => {
+          const keyValue =
+            typeof rowKey === "function" ? rowKey(item) : item[rowKey];
+
+          return (
+            <div
+              key={String(keyValue)}
+              className="bg-white rounded-xl border border-gray-200 p-4 space-y-2 shadow-sm"
+            >
+              {columns
+                .filter((c) => !c.hideOnMobile)
+                .map((col) => (
+                  <div
+                    key={String(col.key)}
+                    className="flex justify-between text-sm"
+                  >
+                    <span className="text-gray-500">{col.header}</span>
+                    <span className="font-medium text-gray-900">
+                      {col.render
+                        ? col.render(item)
+                        : (item[col.key as keyof T] as ReactNode)}
+                    </span>
+                  </div>
+                ))}
+            </div>
+          );
+        })}
+      </div>
+    </>
   );
 }

@@ -1,15 +1,11 @@
-export type EmployeeStatus = 'Checked In' | 'Late' | 'Remote' | 'Absent';
+export type EmployeeStatus = "Checked In" | "Late" | "Remote" | "Absent";
 
+// components/hr-dashboard/types/employeeTypes.ts
 export interface Employee {
-  id: string;
-  name: string;
-  department: string;
-  status: EmployeeStatus;
-  checkIn: string;
-  checkOut: string;
-  avatar?: string;
-}
-
-export interface EmployeeStats {
-  departments: string[];
+	id: string;
+	name: string;
+	email: string;
+	department: string;
+	role: string;
+	status: "ACTIVE" | "INACTIVE";
 }

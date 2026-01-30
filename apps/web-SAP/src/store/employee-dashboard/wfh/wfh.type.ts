@@ -1,26 +1,32 @@
+export type WfhRequest = {
+	id: string;
+	userId: string;
 
-export interface WfhRequest {
-  id: string;
-  startDate?: string;
-  endDate?: string;
-  reason: string;
-  type: "FULL_DAY" | "HALF_DAY";
-  status: "PENDING" | "APPROVED" | "REJECTED";
-  createdAt: string;
-  updatedAt: string;
-  comment?: string; // Added for HR feedback if applicable
-}
+	startDate: string;
+	endDate?: string | null;
+
+	reason: string;
+	status: "PENDING" | "APPROVED" | "REJECTED";
+
+	approvedBy?: string | null;
+	approvedAt?: string | null;
+
+	createdAt: string;
+	updatedAt: string;
+	comment?: string;
+	attachments?: string[];
+};
 
 export interface CreateWfhRequest {
-  startDate?: string;
-  endDate?: string;
-  reason: string;
-  type?: "FULL_DAY" | "HALF_DAY";
+	startDate?: string;
+	endDate?: string;
+	reason: string;
+	type?: "FULL_DAY" | "HALF_DAY";
 }
 
 export interface UpdateWfhStatusRequest {
-  status: "APPROVED" | "REJECTED";
-  comment?: string;
+	status: "APPROVED" | "REJECTED";
+	comment?: string;
 }
 
 export type WFHModalOutput = CreateWfhRequest;

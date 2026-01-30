@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 interface InfoItem {
   icon: ReactNode;
   label: string;
-  value: string;
+  value: ReactNode;
 }
 
 interface Props {
@@ -18,7 +18,7 @@ export default function InfoSection({ title, items }: Props) {
       <div className="space-y-4">
         {items.map((item, index) => (
           <div key={index} className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-gray-50 rounded-lg flex items-center justify-center flex-shrink-0">
+            <div className="w-10 h-10 bg-gray-50 rounded-lg flex items-center justify-center shrink-0">
               {item.icon}
             </div>
             <div className="flex-1 min-w-0">

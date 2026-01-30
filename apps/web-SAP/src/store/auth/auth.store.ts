@@ -1,66 +1,55 @@
 import { create } from "zustand";
 import type { AuthUser } from "./auth.type";
 
-type AuthState = {
+interface PersistedAuth {
   user: AuthUser | null;
   accessToken: string | null;
   refreshToken: string | null;
-
-  setSession: (payload: { user: AuthUser; accessToken: string; refreshToken: string | null }) => void;
-  setUser: (user: AuthUser) => void;
-  clearSession: () => void;
-};
+}
 
 const KEY = "webSAP_auth_v1";
 
-function load(): Pick<AuthState, "user" | "accessToken" | "refreshToken"> | null {
+export interface AuthState extends PersistedAuth {
+  setSession: (payload: PersistedAuth) => void;
+  setUser: (user: AuthUser) => void;
+  clearSession: () => void;
+}
+
+function loadFromStorage(): PersistedAuth | null {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return null;
-
-    const parsed: unknown = JSON.parse(raw);
-
-    if (
-      parsed &&
-      typeof parsed === "object" &&
-      "user" in parsed &&
-      "accessToken" in parsed &&
-      "refreshToken" in parsed
-    ) {
-      return parsed as Pick<AuthState, "user" | "accessToken" | "refreshToken">;
-    }
-
-    return null;
+    return JSON.parse(raw) as PersistedAuth;
   } catch {
     return null;
   }
 }
 
 export const useAuthStore = create<AuthState>((set) => {
-  const cached = load();
+  const cached = loadFromStorage();
 
   return {
     user: cached?.user ?? null,
-    accessToken: cached?.accessToken ?? null,
     refreshToken: cached?.refreshToken ?? null,
+    accessToken: cached?.accessToken ?? null,
+    
 
     setSession: ({ user, accessToken, refreshToken }) => {
-      const next = { user, accessToken, refreshToken };
+      const next: PersistedAuth = { user, accessToken, refreshToken };
       localStorage.setItem(KEY, JSON.stringify(next));
-      set(() => next);
+      set(next);
     },
 
-    setUser: (user) => {
+    setUser: (user) =>
       set((state) => {
         const next = { ...state, user };
         localStorage.setItem(KEY, JSON.stringify(next));
         return next;
-      });
-    },
+      }),
 
     clearSession: () => {
       localStorage.removeItem(KEY);
-      set(() => ({ user: null, accessToken: null, refreshToken: null }));
+      set({ user: null, accessToken: null, refreshToken: null });
     },
   };
 });

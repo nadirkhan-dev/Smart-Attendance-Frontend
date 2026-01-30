@@ -1,58 +1,39 @@
-import axios, { AxiosError } from "axios";
-import { ApiError } from "../../auth/auth.api";
-
-export type AttendanceCalendarEvent = {
-  id: string;
-  title: string;
-  start: string;
-  end: string;
-  allDay?: boolean;
-  description?: string;
-};
-
-/* =========================
-   Error handler
-========================= */
-function handleError(err: unknown): never {
-  // Already our custom ApiError
-  if (err instanceof ApiError) throw err;
-
-  // Axios error
-  if (axios.isAxiosError(err)) {
-    const axiosErr = err as AxiosError; // explicitly cast for TS
-    const status = axiosErr.response?.status ?? 500;
-    const data = axiosErr.response?.data ?? axiosErr.message;
-    throw new ApiError(status, data);
-  }
-
-  // Standard JS Error
-  if (err instanceof Error) throw err;
-
-  // fallback unknown
-  throw new Error("Unknown error occurred");
-}
-
-/* =========================
-   Calendar API
-========================= */
+// calendar.api.ts
+import { AxiosError } from "axios";
 import { api } from "../../api/axios";
 
-export const attendanceCalendarApi = {
-  myCalendar: async (): Promise<AttendanceCalendarEvent[]> => {
-    try {
-      const res = await api.get<AttendanceCalendarEvent[]>("/api/attendance/calendar/me");
-      return res.data;
-    } catch (err: unknown) {
-      handleError(err);
-    }
-  },
+export type AttendanceCalendarEvent = {
+	id: string;
+	checkInTime: string;
+	checkOutTime?: string;
+	status: "PRESENT" | "LATE" | "ABSENT";
+	workFromHome: boolean;
+	notes?: string;
+};
 
-  employeeCalendar: async (employeeId: string): Promise<AttendanceCalendarEvent[]> => {
-    try {
-      const res = await api.get<AttendanceCalendarEvent[]>(`/api/attendance/calendar/${employeeId}`);
-      return res.data;
-    } catch (err: unknown) {
-      handleError(err);
-    }
-  },
+function handleError(err: unknown): never {
+	if ((err as AxiosError)?.isAxiosError) {
+		const e = err as AxiosError<{ message?: string }>;
+		throw new Error(e.response?.data?.message || "API error");
+	}
+	throw new Error("Unknown error");
+}
+
+export const attendanceCalendarApi = {
+	myCalendar: async ({
+		year,
+		month,
+	}: {
+		year: number;
+		month: number;
+	}): Promise<AttendanceCalendarEvent[]> => {
+		try {
+			const res = await api.get("/api/attendance/calendar/me", {
+				params: { year, month }, // 🔥 backend must accept this
+			});
+			return res.data.data;
+		} catch (err) {
+			handleError(err);
+		}
+	},
 };

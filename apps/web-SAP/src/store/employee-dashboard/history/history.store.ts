@@ -1,48 +1,74 @@
-
-import { create } from "zustand";
+import { useQuery } from "@tanstack/react-query";
 import { fetchHistoryApi } from "./history.api";
-import type { HistoryItem, HistoryApiItem } from "./history.type";
+import type { HistoryApiItem, HistoryItem } from "./history.type";
 
-interface HistoryState {
-  history: HistoryItem[];
-  loading: boolean;
-  error: string | null;
-  fetchHistory: () => Promise<void>;
-}
+const historyKeys = {
+	all: ["history"] as const,
+};
 
 function calculateDuration(checkIn?: string | null, checkOut?: string | null) {
-  if (!checkIn || !checkOut) return undefined;
-  return `${checkIn} - ${checkOut}`;
+	if (!checkIn || !checkOut) return undefined;
+	const start = new Date(checkIn).getTime();
+	const end = new Date(checkOut).getTime();
+	const diff = Math.floor((end - start) / 60000);
+	const h = Math.floor(diff / 60);
+	const m = diff % 60;
+	return `${h}h ${m}m`;
 }
 
-export const useHistoryStore = create<HistoryState>((set) => ({
-  history: [],
-  loading: false,
-  error: null,
+function normalizeStatus(item: HistoryApiItem): HistoryItem["status"] {
+	if (item.workFromHome) return "wfh";
+	if (item.status === "LATE") return "late";
+	if (item.status === "ABSENT") return "absent";
+	return "on-time";
+}
 
-  fetchHistory: async () => {
-    try {
-      set({ loading: true, error: null });
+function normalize(rows: HistoryApiItem[]): HistoryItem[] {
+	return rows.map((item: any) => {
+		// force guaranteed string
+		const rawDate =
+			item.checkInTime ?? item.createdAt ?? new Date().toISOString();
 
-      const res = await fetchHistoryApi();
+		return {
+			id: item.id,
 
-      const normalized: HistoryItem[] = res.data.map(
-        (item: HistoryApiItem) => ({
-          ...item,
-          duration: calculateDuration(item.checkIn, item.checkOut),
-          hasReport: Boolean(item.reportId),
-        })
-      );
+			// always string now
+			date: rawDate.split("T")[0],
 
-      set({ history: normalized, loading: false });
-    } catch (err: any) {
-      set({
-        loading: false,
-        error:
-          err?.response?.data?.message ||
-          err.message ||
-          "Failed to fetch history",
-      });
-    }
-  },
-}));
+			checkIn: item.checkInTime
+				? new Date(item.checkInTime).toLocaleTimeString([], {
+						hour: "2-digit",
+						minute: "2-digit",
+					})
+				: null,
+
+			checkOut: item.checkOutTime
+				? new Date(item.checkOutTime).toLocaleTimeString([], {
+						hour: "2-digit",
+						minute: "2-digit",
+					})
+				: null,
+
+			location: item.checkInLocation ?? null,
+
+			status: normalizeStatus(item),
+
+			// always string or null
+			duration: calculateDuration(item.checkInTime, item.checkOutTime) ?? null,
+
+			hasReport: Boolean(item.notes),
+		};
+	});
+}
+
+export function useHistory() {
+	return useQuery({
+		queryKey: historyKeys.all,
+		queryFn: fetchHistoryApi,
+		select: normalize,
+		staleTime: 1000 * 60 * 5,
+		gcTime: 1000 * 60 * 30,
+		refetchOnWindowFocus: false,
+		refetchOnMount: false,
+	});
+}

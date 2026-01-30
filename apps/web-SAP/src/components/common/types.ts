@@ -31,6 +31,8 @@ export type ButtonVariant =
   | 'secondary'
   | 'outline'
   | 'dark'
+  | 'red'
+  | 'orange'
   | 'outline-icon';
 
 export type ButtonSize = 'sm' | 'md' | 'lg';

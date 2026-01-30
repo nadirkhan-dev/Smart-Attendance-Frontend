@@ -24,3 +24,23 @@ export interface ProfileResponse {
   message: string;
   data: ProfileUser;
 }
+
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export interface ChangePasswordResponse {
+  success: boolean;
+  message: string;
+}
+export interface UpdateProfileRequest {
+  name: string;
+  contact: string;
+}
+
+export interface UpdateProfileResponse {
+  success: boolean;
+  message: string;
+  data: ProfileUser;
+}

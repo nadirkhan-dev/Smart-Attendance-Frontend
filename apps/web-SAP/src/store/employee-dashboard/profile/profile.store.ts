@@ -1,19 +1,26 @@
-import { create } from "zustand";
-import { api } from "../../api/axios";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { fetchProfileApi, updateProfileApi } from "./profile.api";
+import type { UpdateProfileRequest } from "./profile.types";
 
-interface ProfileState {
-  data: any | null;
-  loading: boolean;
-  fetchProfile: () => Promise<void>;
-}
+export const PROFILE_KEY = ["profile-me"];
 
-export const useProfileStore = create<ProfileState>((set) => ({
-  data: null,
-  loading: false,
+export const useProfileQuery = () =>
+	useQuery({
+		queryKey: PROFILE_KEY,
+		queryFn: fetchProfileApi,
+		staleTime: 1000 * 60 * 5,
+		gcTime: 1000 * 60 * 30,
+		refetchOnWindowFocus: false,
+		refetchOnMount: false,
+	});
 
-  fetchProfile: async () => {
-    set({ loading: true });
-    const res = await api.get("/api/users/me");
-    set({ data: res.data.data, loading: false });
-  },
-}));
+export const useUpdateProfileMutation = () => {
+	const qc = useQueryClient();
+
+	return useMutation({
+		mutationFn: (body: UpdateProfileRequest) => updateProfileApi(body),
+		onSuccess: () => {
+			qc.invalidateQueries({ queryKey: PROFILE_KEY });
+		},
+	});
+};

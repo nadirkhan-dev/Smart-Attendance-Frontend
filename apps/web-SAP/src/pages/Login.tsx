@@ -9,7 +9,7 @@ import {
 	EyeIcon,
 	EyeOffIcon,
 } from '../components/icons/Icons';
-import { useLoginMutation } from '../store/auth/auth.hooks';
+import { useLoginMutation } from '../store/auth/useLoginMutation';
 
 const loginSchema = z.object({
 	email: z.string().email('Invalid email address'),
@@ -77,7 +77,7 @@ const Login = () => {
 									type="button"
 									onClick={() => { setShowPassword((previous) => !previous); }}
 								>
-									{showPassword ? <EyeOffIcon /> : <EyeIcon />}
+									{showPassword ? <EyeIcon /> : <EyeOffIcon />}
 								</button>
 							}
 						/>
@@ -94,7 +94,6 @@ const Login = () => {
 						<button
 							className="w-full cursor-pointer rounded-xl bg-primary py-3 font-medium text-white shadow-lg shadow-primary/30 transition-all duration-200  focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50"
 							type="submit"
-							// ✅ no design change, only safety
 							disabled={loginMutation.isPending}
 							aria-busy={loginMutation.isPending}
 						>
