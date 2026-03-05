@@ -1,19 +1,39 @@
-import { useQuery } from "@tanstack/react-query";
+import {
+	useMutation,
+	useQuery,
+	useQueryClient,
+	UseMutationResult,
+} from "@tanstack/react-query";
 import { api } from "../api/axios";
-import type {
-	AttendanceRecord,
-	UserRaw,
-	AttendanceRecordRaw,
-	MissingCheckoutRaw,
-} from "../../components/hr-dashboard/types/attendanceTypes";
 
+// AttendanceRecord type
+export interface AttendanceRecord {
+	id: string;
+	name: string;
+	department: string;
+	location: string;
+	status: "Present" | "Absent" | "Late" | "Missing Checkout";
+	checkIn?: string;
+	checkOut?: string;
+	duration?: string;
+}
+
+export interface BulkUpdatePayload {
+	updates: {
+		id: string;
+		data: {
+			department?: string;
+			location?: string;
+			status?: string;
+		};
+	}[];
+}
+
+// Attendance query hook
 export const useAttendance = () => {
 	return useQuery<AttendanceRecord[]>({
 		queryKey: ["attendance-table"],
 		staleTime: 1000 * 60 * 5,
-		gcTime: 1000 * 60 * 30,
-		refetchOnWindowFocus: false,
-		refetchOnMount: false,
 		queryFn: async () => {
 			const [usersRes, attendanceRes, missingRes] = await Promise.all([
 				api.get("/api/users"),
@@ -21,14 +41,13 @@ export const useAttendance = () => {
 				api.get("/api/attendance/missing-checkouts"),
 			]);
 
-			const users: UserRaw[] = usersRes.data.data.data;
-			const attendance: AttendanceRecordRaw[] = attendanceRes.data.data.data;
-			const missing: MissingCheckoutRaw[] = missingRes.data.data?.data ?? [];
+			const users = usersRes.data.data.data;
+			const attendance = attendanceRes.data.data.data;
+			const missing = missingRes.data.data?.data ?? [];
 
-			const attendanceMap = new Map<string, AttendanceRecordRaw>();
-			attendance.forEach((a) => attendanceMap.set(a.userId, a));
-
-			const missingSet = new Set<string>(missing.map((m) => m.userId));
+			const attendanceMap = new Map<string, any>();
+			attendance.forEach((a: any) => attendanceMap.set(a.userId, a));
+			const missingSet = new Set<string>(missing.map((m: any) => m.userId));
 
 			const formatTime = (t: string | null) =>
 				t
@@ -46,7 +65,7 @@ export const useAttendance = () => {
 				return `${h}h ${m}m`;
 			};
 
-			return users.map((u): AttendanceRecord => {
+			return users.map((u: any): AttendanceRecord => {
 				const a = attendanceMap.get(u.id);
 
 				if (!a) {
@@ -56,8 +75,6 @@ export const useAttendance = () => {
 						department: u.department,
 						location: "-",
 						status: "Absent",
-						checkInTime: null,
-						checkOutTime: null,
 						checkIn: "—",
 						checkOut: "—",
 						duration: "—",
@@ -71,8 +88,6 @@ export const useAttendance = () => {
 						department: a.user.department,
 						location: a.checkInLocation ?? "HQ",
 						status: "Missing Checkout",
-						checkInTime: a.checkInTime,
-						checkOutTime: null,
 						checkIn: formatTime(a.checkInTime),
 						checkOut: "—",
 						duration: "—",
@@ -85,13 +100,30 @@ export const useAttendance = () => {
 					department: a.user.department,
 					location: a.checkInLocation ?? "HQ",
 					status: a.status === "LATE" ? "Late" : "Present",
-					checkInTime: a.checkInTime,
-					checkOutTime: a.checkOutTime,
 					checkIn: formatTime(a.checkInTime),
 					checkOut: formatTime(a.checkOutTime),
 					duration: calcDuration(a.checkInTime, a.checkOutTime),
 				};
 			});
+		},
+	});
+};
+
+// Bulk update mutation hook
+export const useBulkUpdateAttendance = (): UseMutationResult<
+	any,
+	unknown,
+	BulkUpdatePayload
+> => {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: async (payload: BulkUpdatePayload) => {
+			const res = await api.post("/api/users/bulk-update", payload);
+			return res.data;
+		},
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: ["attendance-table"] });
 		},
 	});
 };

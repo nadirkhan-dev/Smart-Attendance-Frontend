@@ -20,15 +20,12 @@ export default function SearchBar<T>({
 }: SearchBarProps<T>) {
   const [query, setQuery] = useState("");
 
-  // 🔁 Re-run filter when data changes (like after fetch)
   useEffect(() => {
     if (!query) {
       onFilter(data);
-    } else {
-      runFilter(query);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data]);
+  }, [data.length]);
+
 
   const runFilter = (value: string) => {
     const q = value.toLowerCase().trim();

@@ -1,9 +1,5 @@
-import { useState } from 'react';
 import { Settings, Globe, Bell, Shield, Plug, FileText } from 'lucide-react';
-import SettingsForm from '../../components/hr-dashboard/settings/SettingsForm';
 import DangerZone from '../../components/hr-dashboard/settings/DangerZone';
-import type { WorkspaceSettings } from '../../components/hr-dashboard/types/settingsTypes';
-import { initialSettings } from '../../components/hr-dashboard/data/settingsData';
 
 const menuItems = [
     { icon: Settings, label: 'Workspace', active: true },
@@ -15,18 +11,8 @@ const menuItems = [
 ];
 
 export default function HRSettings() {
-    const [settings, setSettings] = useState<WorkspaceSettings>(initialSettings);
-    const [savedSettings, setSavedSettings] = useState<WorkspaceSettings>(initialSettings);
 
-    const handleSave = (data: WorkspaceSettings) => {
-        setSavedSettings(data);
-        setSettings(data);
-        console.log('Settings saved:', data);
-    };
 
-    const handleCancel = () => {
-        setSettings(savedSettings);
-    };
 
     return (
         <div className="flex gap-8">
@@ -56,11 +42,11 @@ export default function HRSettings() {
                         <p className="text-sm text-gray-600">Configure your organization defaults</p>
                     </div>
 
-                    <SettingsForm
+                    {/* <SettingsForm
                         initialData={settings}
                         onSave={handleSave}
                         onCancel={handleCancel}
-                    />
+                    /> */}
 
                     <DangerZone />
                 </div>

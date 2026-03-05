@@ -88,10 +88,7 @@ export default function DailyReportModal({ isOpen, onClose, onSubmit, onSkip }: 
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-4">
           <button
             type="button"
-            onClick={() => {
-              onSkip();
-              handleClose();
-            }}
+            onClick={handleClose}
             className="text-sm text-gray-600 hover:text-gray-800 underline text-left"
           >
             Remind me later
@@ -101,10 +98,13 @@ export default function DailyReportModal({ isOpen, onClose, onSubmit, onSkip }: 
             <Button
               type="button"
               variant="secondary"
-              onClick={handleClose}
+              onClick={() => {
+                onSkip();
+                handleClose();
+              }}
               className="w-full sm:w-auto"
             >
-              Skip
+              Skip & Check out
             </Button>
 
             <Button

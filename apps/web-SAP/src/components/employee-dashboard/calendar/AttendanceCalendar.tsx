@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -6,14 +6,16 @@ import {
   Clock,
   FileText,
   X,
-} from 'lucide-react';
-import Button from '../../common/Button';
-import { useAttendanceCalendar } from '../../../store/employee-dashboard/calendar/calendar.store';
+} from "lucide-react";
+import toast from "react-hot-toast";
+import Button from "../../common/Button";
+import { useAttendanceCalendar } from "../../../store/employee-dashboard/calendar/calendar.store";
+import { useProfileQuery } from "../../../store/employee-dashboard/profile/profile.store";
 
 /* ---------------- Types ---------------- */
 type AttendanceDay = {
   date: string;
-  status: 'on-time' | 'late' | 'wfh' | 'absent';
+  status: "on-time" | "late" | "wfh" | "absent";
   checkIn?: string;
   checkOut?: string;
   dailyReport?: string;
@@ -21,26 +23,26 @@ type AttendanceDay = {
 
 /* ---------------- Status UI ---------------- */
 const statusConfig: Record<
-  AttendanceDay['status'],
+  AttendanceDay["status"],
   { label: string; color: string }
 > = {
-  'on-time': { label: 'Present', color: 'bg-primary' },
-  late: { label: 'Late', color: 'bg-orange-500' },
-  wfh: { label: 'WFH', color: 'bg-blue-500' },
-  absent: { label: 'Absent', color: 'bg-red-500' },
+  "on-time": { label: "Present", color: "bg-primary" },
+  late: { label: "Late", color: "bg-orange-500" },
+  wfh: { label: "WFH", color: "bg-blue-500" },
+  absent: { label: "Absent", color: "bg-red-500" },
 };
 
 /* ---------------- Normalizer ---------------- */
 function normalizeAttendanceCalendar(apiData: any[]): AttendanceDay[] {
   return apiData.map((item) => ({
-    date: item.checkInTime.split('T')[0],
+    date: item.checkInTime.split("T")[0],
     status: item.workFromHome
-      ? 'wfh'
-      : item.status === 'LATE'
-        ? 'late'
-        : item.status === 'ABSENT'
-          ? 'absent'
-          : 'on-time',
+      ? "wfh"
+      : item.status === "LATE"
+        ? "late"
+        : item.status === "ABSENT"
+          ? "absent"
+          : "on-time",
     checkIn: item.checkInTime,
     checkOut: item.checkOutTime,
     dailyReport: item.notes,
@@ -50,17 +52,21 @@ function normalizeAttendanceCalendar(apiData: any[]): AttendanceDay[] {
 /* ---------------- Time Formatter ---------------- */
 const formatTime = (iso: string) =>
   new Date(iso).toLocaleTimeString([], {
-    hour: '2-digit',
-    minute: '2-digit',
+    hour: "2-digit",
+    minute: "2-digit",
   });
 
 export default function AttendanceCalendar() {
   const today = new Date();
   const [currentMonth, setCurrentMonth] = useState(today.getMonth());
   const [currentYear] = useState(today.getFullYear());
-  const [selectedDate, setSelectedDate] = useState('');
+  const [selectedDate, setSelectedDate] = useState("");
 
-  /* ---------------- React Query ---------------- */
+  /* ---------------- Profile ---------------- */
+  const { data: profile } = useProfileQuery();
+  const joinDateUTC = profile ? new Date(profile.createdAt) : today;
+
+  /* ---------------- Attendance ---------------- */
   const { data, isLoading, error } = useAttendanceCalendar(
     currentYear,
     currentMonth + 1
@@ -71,14 +77,49 @@ export default function AttendanceCalendar() {
     [data]
   );
 
+  /* ---------------- Min month logic ---------------- */
+  const twoMonthsAgo = new Date(today);
+  twoMonthsAgo.setMonth(today.getMonth() - 2);
+
+  const earliestAllowedDate =
+    joinDateUTC < twoMonthsAgo ? twoMonthsAgo : joinDateUTC;
+
+  const minMonth = earliestAllowedDate.getMonth();
+  const minYear = earliestAllowedDate.getFullYear();
+
+  const canGoPrev =
+    currentYear > minYear ||
+    (currentYear === minYear && currentMonth > minMonth);
 
   /* ---------------- Month filter ---------------- */
   const monthData = useMemo(() => {
     return normalizedData.filter((d) => {
-      const [y, m] = d.date.split('-').map(Number);
+      const [y, m] = d.date.split("-").map(Number);
       return y === currentYear && m === currentMonth + 1;
     });
   }, [normalizedData, currentMonth, currentYear]);
+
+  /* ---------------- Completion check ---------------- */
+  const isCurrentMonthComplete = useMemo(() => {
+    const realToday = new Date();
+
+    // Only block navigation for real current month
+    if (
+      currentYear !== realToday.getFullYear() ||
+      currentMonth !== realToday.getMonth()
+    ) {
+      return true;
+    }
+
+    const todayDay = realToday.getDate();
+
+    const requiredDays = Array.from({ length: todayDay }, (_, i) => i + 1);
+    const attendedDays = monthData.map(
+      (d) => Number(d.date.split("-")[2])
+    );
+
+    return requiredDays.every((day) => attendedDays.includes(day));
+  }, [monthData, currentMonth, currentYear]);
 
   const selectedDay = useMemo(
     () => monthData.find((d) => d.date === selectedDate) || null,
@@ -87,8 +128,8 @@ export default function AttendanceCalendar() {
 
   /* ---------------- Calendar helpers ---------------- */
   const monthNames = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December',
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
   ];
 
   const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
@@ -98,7 +139,6 @@ export default function AttendanceCalendar() {
     ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
   ];
 
-  /* ---------------- Render ---------------- */
   return (
     <div className="bg-gray-50 p-4 sm:p-6">
       {/* HEADER */}
@@ -125,22 +165,45 @@ export default function AttendanceCalendar() {
         {/* CALENDAR */}
         <div className="lg:col-span-2 bg-white rounded-2xl p-4 sm:p-6 shadow-sm">
           {/* Month Nav */}
-          <div className="flex items-center justify-between sm:justify-center  mb-6">
-            <button onClick={() => setCurrentMonth(m => m === 0 ? 11 : m - 1)}>
+          <div className="flex items-center justify-between sm:justify-center mb-6">
+            <button
+              disabled={!canGoPrev}
+              onClick={() => {
+                if (!canGoPrev) {
+                  toast.error("You cannot go before your joining date");
+                  return;
+                }
+                setCurrentMonth((m) => (m === 0 ? 11 : m - 1));
+              }}
+              className={`${!canGoPrev ? "opacity-30 cursor-not-allowed" : ""}`}
+            >
               <ChevronLeft />
             </button>
+
             <h3 className="text-lg font-semibold min-w-[180px] text-center">
               {monthNames[currentMonth]} {currentYear}
             </h3>
-            <button onClick={() => setCurrentMonth(m => m === 11 ? 0 : m + 1)}>
+
+            <button
+              onClick={() => {
+                if (!isCurrentMonthComplete) {
+                  toast.error("Please complete this month’s attendance first");
+                  return;
+                }
+                setCurrentMonth((m) => (m === 11 ? 0 : m + 1));
+              }}
+            >
               <ChevronRight />
             </button>
           </div>
 
           {/* Week Days */}
           <div className="grid grid-cols-7 gap-1 sm:gap-2 mb-2">
-            {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
-              <div key={d} className="text-center text-xs sm:text-sm text-gray-500">
+            {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
+              <div
+                key={d}
+                className="text-center text-xs sm:text-sm text-gray-500"
+              >
                 {d}
               </div>
             ))}
@@ -153,7 +216,7 @@ export default function AttendanceCalendar() {
 
               const dateString = `${currentYear}-${String(
                 currentMonth + 1
-              ).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+              ).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 
               const dayData = monthData.find((d) => d.date === dateString);
 
@@ -163,10 +226,11 @@ export default function AttendanceCalendar() {
                   onClick={() => dayData && setSelectedDate(dateString)}
                   className={`aspect-square rounded-xl border text-xs sm:text-sm
                     flex flex-col items-center justify-center
-                    ${dayData ? 'hover:bg-gray-50' : 'text-gray-300'}
+                    ${dayData ? "hover:bg-gray-50" : "text-gray-300"}
                     ${selectedDate === dateString
-                      ? 'border-dark bg-teal-50'
-                      : 'border-gray-200'}
+                      ? "border-dark bg-teal-50"
+                      : "border-gray-200"
+                    }
                   `}
                 >
                   <span>{day}</span>
@@ -202,10 +266,8 @@ export default function AttendanceCalendar() {
           {selectedDay ? (
             <>
               <div className="flex justify-between items-center mb-4">
-                <h3 className="text-lg font-semibold">
-                  {selectedDay.date}
-                </h3>
-                <button onClick={() => setSelectedDate('')}>
+                <h3 className="text-lg font-semibold">{selectedDay.date}</h3>
+                <button onClick={() => setSelectedDate("")}>
                   <X />
                 </button>
               </div>
@@ -222,9 +284,17 @@ export default function AttendanceCalendar() {
 
               {selectedDay.checkIn && (
                 <div className="space-y-3">
-                  <Info icon={Clock} label="Check In" value={formatTime(selectedDay.checkIn)} />
+                  <Info
+                    icon={Clock}
+                    label="Check In"
+                    value={formatTime(selectedDay.checkIn)}
+                  />
                   {selectedDay.checkOut && (
-                    <Info icon={Clock} label="Check Out" value={formatTime(selectedDay.checkOut)} />
+                    <Info
+                      icon={Clock}
+                      label="Check Out"
+                      value={formatTime(selectedDay.checkOut)}
+                    />
                   )}
                 </div>
               )}

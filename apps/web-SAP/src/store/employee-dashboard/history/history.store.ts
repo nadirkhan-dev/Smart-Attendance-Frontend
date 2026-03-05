@@ -25,37 +25,26 @@ function normalizeStatus(item: HistoryApiItem): HistoryItem["status"] {
 
 function normalize(rows: HistoryApiItem[]): HistoryItem[] {
 	return rows.map((item: any) => {
-		// force guaranteed string
 		const rawDate =
 			item.checkInTime ?? item.createdAt ?? new Date().toISOString();
-
 		return {
 			id: item.id,
-
-			// always string now
 			date: rawDate.split("T")[0],
-
 			checkIn: item.checkInTime
 				? new Date(item.checkInTime).toLocaleTimeString([], {
 						hour: "2-digit",
 						minute: "2-digit",
 					})
 				: null,
-
 			checkOut: item.checkOutTime
 				? new Date(item.checkOutTime).toLocaleTimeString([], {
 						hour: "2-digit",
 						minute: "2-digit",
 					})
 				: null,
-
 			location: item.checkInLocation ?? null,
-
 			status: normalizeStatus(item),
-
-			// always string or null
 			duration: calculateDuration(item.checkInTime, item.checkOutTime) ?? null,
-
 			hasReport: Boolean(item.notes),
 		};
 	});

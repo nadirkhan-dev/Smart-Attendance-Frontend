@@ -1,13 +1,15 @@
 import type { Employee } from '../types/dashboard';
+
 interface Props {
   employees: Employee[];
   title: string;
   subtitle: string;
+  className?: string; // <-- added optional className for scroll
 }
 
-export default function EmployeeList({ employees, title, subtitle }: Props) {
+export default function EmployeeList({ employees, title, subtitle, className }: Props) {
   return (
-    <div className="bg-white p-4 sm:p-6 rounded-2xl border border-gray-200">
+    <div className={`bg-white p-4 sm:p-6 rounded-2xl border border-gray-200 ${className}`}>
       {/* HEADER */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
         <div>
@@ -68,8 +70,8 @@ export default function EmployeeList({ employees, title, subtitle }: Props) {
             {/* RIGHT */}
             <span
               className={`shrink-0 text-xs sm:text-sm font-medium px-3 py-1 rounded-full ${title.includes('Late')
-                  ? 'text-orange-600 bg-orange-100'
-                  : 'text-primary bg-primary-light'
+                ? 'text-orange-600 bg-orange-100'
+                : 'text-primary bg-primary-light'
                 }`}
             >
               {emp.time}

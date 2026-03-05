@@ -7,6 +7,7 @@ export interface Column<T> {
   width?: string;
   align?: "left" | "center" | "right";
   hideOnMobile?: boolean;
+  accessor?: keyof T;
 }
 
 export interface TableData {
@@ -39,7 +40,7 @@ export default function DataTable<T extends TableData>({
       {/* ---------- DESKTOP TABLE ---------- */}
       <div className="hidden md:block bg-white rounded-2xl border border-gray-100 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <table className="w-full min-w-[600px]">
             <thead className="bg-gray-50 border-b border-gray-100">
               <tr>
                 {columns.map((col) => (
@@ -98,10 +99,10 @@ export default function DataTable<T extends TableData>({
                 .map((col) => (
                   <div
                     key={String(col.key)}
-                    className="flex justify-between text-sm"
+                    className="flex flex-col sm:flex-row justify-between text-sm gap-1 sm:gap-2"
                   >
-                    <span className="text-gray-500">{col.header}</span>
-                    <span className="font-medium text-gray-900">
+                    <span className="text-gray-500 font-medium sm:w-1/3">{col.header}</span>
+                    <span className="text-gray-900 sm:w-2/3">
                       {col.render
                         ? col.render(item)
                         : (item[col.key as keyof T] as ReactNode)}

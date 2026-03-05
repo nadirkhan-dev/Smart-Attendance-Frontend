@@ -13,17 +13,14 @@ import {
   Check,
   X,
 } from "lucide-react";
-
 import StatCard from "../../components/employee-dashboard/profile/StatCard";
 import ProfileHeader from "../../components/employee-dashboard/profile/ProfileHeader";
 import InfoSection from "../../components/employee-dashboard/profile/InfoCard";
 import ChangePasswordModal from "../../components/employee-dashboard/profile/ChangePasswordModal";
-
 import {
   useProfileQuery,
   useUpdateProfileMutation,
 } from "../../store/employee-dashboard/profile/profile.store";
-
 import toast from "react-hot-toast";
 
 export default function Profile() {
@@ -37,6 +34,15 @@ export default function Profile() {
     name: "",
     contact: "",
   });
+
+  const stats = {
+    attendanceRate: data?.monthlyStats?.attendanceRate ?? 0,
+    daysPresent: data?.monthlyStats?.daysPresent ?? 0,
+    workingDays: data?.monthlyStats?.workingDays ?? 0,
+    totalHours: data?.monthlyStats?.totalHours ?? 0,
+    onTimePercentage: data?.monthlyStats?.onTimePercentage ?? 0,
+  };
+
 
   useEffect(() => {
     if (data) {
@@ -219,29 +225,30 @@ export default function Profile() {
                     </div>
                   }
                   label="Attendance Rate"
-                  value={`${data.monthlyStats.attendanceRate}%`}
-                  progress={data.monthlyStats.attendanceRate}
+                  value={`${stats.attendanceRate}%`}
+                  progress={stats.attendanceRate}
                   color="bg-primary"
                 />
 
                 <StatCard
                   icon={<Calendar className="w-5 h-5 text-gray-400" />}
                   label="Days Present"
-                  value={`${data.monthlyStats.daysPresent} / ${data.monthlyStats.workingDays}`}
+                  value={`${stats.daysPresent} / ${stats.workingDays}`}
                 />
 
                 <StatCard
                   icon={<Clock className="w-5 h-5 text-gray-400" />}
                   label="Total Hours"
-                  value={`${data.monthlyStats.totalHours}h`}
+                  value={`${stats.totalHours}h`}
                 />
 
                 <StatCard
                   icon={<TrendingUp className="w-5 h-5 text-primary" />}
                   label="On-time Rate"
-                  value={`${data.monthlyStats.onTimePercentage}%`}
+                  value={`${stats.onTimePercentage}%`}
                 />
               </div>
+
             </div>
 
             <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-100">
