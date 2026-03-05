@@ -3,13 +3,11 @@ import { Download, Calendar, Clock, FileText, Eye, MapPin } from 'lucide-react';
 import { format } from 'date-fns';
 
 import StatsCard from '../../components/employee-dashboard/history/StatsCard';
-import SearchBar from '../../components/common/SearchBar';
 import FilterChips from '../../components/common/FilterChips';
 import Button from '../../components/common/Button';
 import DataTable, { Column } from '../../components/common/Table';
 import { useHistory } from '../../store/employee-dashboard/history/history.store';
 import type { HistoryItem } from '../../store/employee-dashboard/history/history.type';
-import { fetchHistoryApi } from '../../store/employee-dashboard/history/history.api';
 
 const columns: Column<HistoryItem>[] = [
   {
@@ -117,25 +115,49 @@ export default function History() {
 
   const [filteredData, setFilteredData] = useState<HistoryItem[]>([]);
   const [filter, setFilter] = useState('all');
+  const [selectedMonth, setSelectedMonth] = useState("All");
 
-  // keep filteredData in sync
+  const months = [
+    "All",
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ];
+
+
   useEffect(() => {
-    if (!history.length) {
-      fetchHistoryApi();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    setFilteredData(history);
+  }, [history]);
+
 
   const finalData = useMemo(() => {
-    if (filter === 'all') return filteredData;
-    return filteredData.filter((d) => d.status === filter);
-  }, [filteredData, filter]);
+    return filteredData.filter((d) => {
+      const statusMatch = filter === "all" || d.status === filter;
+
+      const monthMatch =
+        selectedMonth === "All" ||
+        new Date(d.date).getMonth() ===
+        months.indexOf(selectedMonth) - 1;
+
+      return statusMatch && monthMatch;
+    });
+  }, [filteredData, filter, selectedMonth]);
+
 
   const stats = {
     totalRecords: history.length,
     attendanceRate: history.length
       ? Math.round(
-        (history.filter((h) => h.status !== 'absent').length /
+        (history.filter((h) => h.status !== 'on-time').length /
           history.length) *
         100
       )
@@ -194,13 +216,18 @@ export default function History() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white flex flex-col gap-4 md:flex-row md:items-center md:justify-between p-4 rounded-xl border border-gray-200">
-        <SearchBar
-          data={history}
-          searchKeys={['date']}
-          placeholder="Search by date..."
-          onFilter={setFilteredData}
-        />
+      <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
+        <select
+          value={selectedMonth}
+          onChange={(e) => setSelectedMonth(e.target.value)}
+          className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
+        >
+          {months.map((m) => (
+            <option key={m} value={m}>
+              {m}
+            </option>
+          ))}
+        </select>
 
         <FilterChips
           chips={[
@@ -212,6 +239,7 @@ export default function History() {
           ]}
         />
       </div>
+
 
       {/* Table */}
       <DataTable columns={columns} data={finalData} rowKey="id" />

@@ -9,13 +9,18 @@ const mapUserToEmployee = (user: any): Employee => ({
 	department: user.department ?? "—",
 	role: user.role ?? "—",
 	status: user.status === "ACTIVE" ? "ACTIVE" : "INACTIVE",
+	createdAt: user.createdAt,
 });
 
 export const useHrEmployeesStore = create<{
 	employees: Employee[];
 	loading: boolean;
+
 	fetchEmployees: () => Promise<void>;
-}>((set) => ({
+	updateUser: (id: string, payload: Partial<Employee>) => Promise<void>;
+	deleteUser: (id: string) => Promise<void>;
+	updateUserRole: (id: string, role: string) => Promise<void>;
+}>((set, get) => ({
 	employees: [],
 	loading: false,
 
@@ -24,13 +29,28 @@ export const useHrEmployeesStore = create<{
 		try {
 			const res = await api.get("/api/users");
 			const users = res.data?.data?.data ?? [];
-
 			const mapped = Array.isArray(users) ? users.map(mapUserToEmployee) : [];
-
 			set({ employees: mapped, loading: false });
 		} catch (err) {
 			console.error("Employees API error:", err);
 			set({ employees: [], loading: false });
 		}
+	},
+
+	updateUser: async (id, payload) => {
+		await api.patch(`/api/users/${id}`, payload);
+		await get().fetchEmployees();
+	},
+
+	deleteUser: async (id) => {
+		await api.delete(`/api/users/${id}`);
+		set({
+			employees: get().employees.filter((e) => e.id !== id),
+		});
+	},
+
+	updateUserRole: async (id, role) => {
+		await api.put(`/api/users/${id}/role`, { role });
+		await get().fetchEmployees();
 	},
 }));

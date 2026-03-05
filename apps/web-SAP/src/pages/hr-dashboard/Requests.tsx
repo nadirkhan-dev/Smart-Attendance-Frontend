@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import HrRequestCard from "../../components/hr-dashboard/requests/HrRequestCard";
 import HrRequestModal from "../../components/hr-dashboard/requests/HrRequestModal";
 import {
@@ -16,6 +16,15 @@ export default function HrRequests() {
     const [filter, setFilter] =
         useState<"ALL" | "PENDING" | "APPROVED" | "REJECTED">("ALL");
 
+    const [page, setPage] = useState(1);
+    const PER_PAGE = 10;
+
+
+
+    useEffect(() => {
+        setPage(1);
+    }, [filter]);
+
     if (isLoading) return <GlobalLoader />;
     if (!requests) return null;
 
@@ -24,9 +33,16 @@ export default function HrRequests() {
             ? requests
             : requests.filter((r) => r.status === filter);
 
+    const totalPages = Math.ceil(filteredRequests.length / PER_PAGE);
+
+    const paginatedRequests = filteredRequests.slice(
+        (page - 1) * PER_PAGE,
+        page * PER_PAGE
+    );
+
+
     return (
         <div className="space-y-6 max-w-7xl mx-auto px-3 sm:px-0">
-
             {/* HEADER */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
@@ -34,7 +50,7 @@ export default function HrRequests() {
                         Employee Requests
                     </h2>
                     <p className="text-sm text-gray-600">
-                        {requests.length} total requests
+                        {filteredRequests.length} total requests
                     </p>
                 </div>
 
@@ -58,7 +74,7 @@ export default function HrRequests() {
 
             {/* REQUEST LIST */}
             <div className="space-y-4">
-                {filteredRequests.map((req) => (
+                {paginatedRequests.map((req) => (
                     <HrRequestCard
                         key={req.id}
                         request={req}
@@ -66,6 +82,33 @@ export default function HrRequests() {
                     />
                 ))}
             </div>
+
+            {/* PAGINATION */}
+            {totalPages > 1 && (
+                <div className="flex justify-between items-center pt-4 text-sm">
+                    <span className="text-gray-500">
+                        Page {page} of {totalPages}
+                    </span>
+
+                    <div className="flex gap-2">
+                        <button
+                            disabled={page === 1}
+                            onClick={() => setPage((p) => p - 1)}
+                            className="px-3 py-1 rounded-lg border disabled:opacity-40"
+                        >
+                            Prev
+                        </button>
+
+                        <button
+                            disabled={page === totalPages}
+                            onClick={() => setPage((p) => p + 1)}
+                            className="px-3 py-1 rounded-lg border disabled:opacity-40"
+                        >
+                            Next
+                        </button>
+                    </div>
+                </div>
+            )}
 
             {/* MODAL */}
             <HrRequestModal

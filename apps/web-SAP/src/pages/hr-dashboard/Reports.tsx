@@ -4,14 +4,19 @@ import WeeklyBreakdownChart from "../../components/hr-dashboard/reports/WeeklyBr
 import DepartmentDistributionChart from "../../components/hr-dashboard/reports/DepartmentDistributionChart";
 import KeyInsights from "../../components/hr-dashboard/reports/KeyInsights";
 import Button from "../../components/common/Button";
-import GlobalLoader from "../../components/common/GlobalLoader";
 import { useReportsStore } from "../../store/hr-dashboard/reportsStore";
 import type { ReportStats } from "../../components/hr-dashboard/types/reportsTypes";
 
 export default function HRReports() {
   const { data, loading } = useReportsStore();
 
-  if (loading || !data) return <GlobalLoader />;
+  if (loading || !data) {
+    return (
+      <div className="min-h-[50vh] flex items-center justify-center">
+        <h1 className="text-gray-500">Loading...</h1>
+      </div>
+    );
+  }
 
   const reportsStatsConfig = [
     {
@@ -45,7 +50,9 @@ export default function HRReports() {
   ];
 
   return (
-    <div className="space-y-6 sm:space-y-8 px-3 sm:px-6">
+    <div className="w-full max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-10 space-y-6">
+
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h2 className="text-lg sm:text-xl font-semibold text-gray-900">
@@ -56,27 +63,36 @@ export default function HRReports() {
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-2">
-          <Button variant="secondary" className="w-full sm:w-auto">
+        <div className="flex flex-wrap gap-2 sm:justify-end">
+          <Button variant="secondary">
             <Calendar className="w-4 h-4" />
             Last 7 days
           </Button>
-          <Button variant="dark" className="w-full sm:w-auto">
+          <Button variant="dark">
             <Download className="w-4 h-4" />
             Download Report
           </Button>
         </div>
       </div>
 
+      {/* Stats */}
       <StatsGrid data={data.stats} config={reportsStatsConfig} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-        <div className="lg:col-span-2">
+      {/* Charts layout */}
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-6">
+
+        {/* Weekly full width until XL */}
+        <div className="xl:col-span-2 w-full">
           <WeeklyBreakdownChart data={data.weeklyBreakdown} />
         </div>
-        <DepartmentDistributionChart
-          data={data.departmentDistribution ?? []}
-        />
+
+        {/* Department always below until XL */}
+        <div className="w-full">
+          <DepartmentDistributionChart
+            data={data.departmentDistribution ?? []}
+          />
+        </div>
+
       </div>
 
       <KeyInsights insights={data.keyInsights} />

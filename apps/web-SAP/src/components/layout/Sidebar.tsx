@@ -62,21 +62,17 @@ export default function Sidebar() {
     w-64
 
     md:translate-x-0
-    md:w-[80px]
-
-    ${isExpanded ? "md:w-64" : ""}
+    md:${isExpanded ? "w-64" : "w-20"}
 
     lg:w-64
   `}
       >
-
-
-
         <div
           onClick={() => {
-            if (window.innerWidth >= 768 && window.innerWidth < 1024) {
+            if (window.innerWidth >= 768 && window.innerWidth < 1280) {
               toggleExpand();
             }
+
           }}
           className="p-4 border-b border-gray-100 cursor-pointer"
         >
@@ -86,9 +82,8 @@ export default function Sidebar() {
             </div>
             <span
               className={`
-    transition-all duration-200
-    ${isOpen ? "inline ml-3" : "hidden"}
-    md:${isExpanded ? "inline ml-3" : "hidden"}
+    ml-3 transition-all duration-200
+    ${isOpen || isExpanded ? "inline" : "hidden"}
     lg:inline
   `}
             >
@@ -116,9 +111,8 @@ export default function Sidebar() {
                 <item.icon className="w-5 h-5" />
                 <span
                   className={`
-    transition-all duration-200
-    ${isOpen ? "inline ml-3" : "hidden"}
-    md:${isExpanded ? "inline ml-3" : "hidden"}
+    ml-3 transition-all duration-200
+    ${isOpen || isExpanded ? "inline" : "hidden"}
     lg:inline
   `}
                 >
@@ -138,12 +132,12 @@ export default function Sidebar() {
               <settingsItem.icon className="w-5 h-5" />
               <span
                 className={`
-    transition-all duration-200
-    ${isOpen ? "inline ml-3" : "hidden"}
-    md:${isExpanded ? "inline ml-3" : "hidden"}
+    ml-3 transition-all duration-200
+    ${isOpen || isExpanded ? "inline" : "hidden"}
     lg:inline
   `}
-              >{settingsItem.label}</span>
+              >
+                {settingsItem.label}</span>
             </Link>
           </div>
         )}
@@ -156,9 +150,8 @@ export default function Sidebar() {
             <LogOut className="w-5 h-5" />
             <span
               className={`
-    transition-all duration-200
-    ${isOpen ? "inline ml-3" : "hidden"}
-    md:${isExpanded ? "inline ml-3" : "hidden"}
+    ml-3 transition-all duration-200
+    ${isOpen || isExpanded ? "inline" : "hidden"}
     lg:inline
   `}
             >Logout</span>
@@ -169,9 +162,10 @@ export default function Sidebar() {
       {isExpanded && (
         <div
           onClick={toggleExpand}
-          className="fixed inset-0 bg-black/30 z-30  md:block lg:hidden"
+          className="fixed inset-0 bg-black/30 z-30 md:block xl:hidden"
         />
       )}
+
 
       {isOpen && (
         <div

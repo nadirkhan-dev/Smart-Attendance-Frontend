@@ -1,20 +1,17 @@
 import { api } from "../../api/axios";
 
 export const attendanceApi = {
-  statusMe: async () => {
-    const res = await api.get("/api/attendance/status/me");
-    return res.data.data;
-  },
+	statusMe: async () => {
+		const res = await api.get("/api/attendance/status/me");
 
-  checkIn: (payload: any) =>
-    api.post("/api/attendance/check-in", payload),
+		return res.data.data;
+	},
 
-  stepIn: () =>
-    api.post("/api/attendance/step-in"),
+	checkIn: (payload: any) => api.post("/api/attendance/check-in", payload),
 
-  stepOut: () =>
-    api.post("/api/attendance/step-out"),
+	stepIn: () => api.post("/api/attendance/step-in"),
 
-  checkOut: () =>
-    api.post("/api/attendance/check-out"),
+	stepOut: () => api.post("/api/attendance/step-out"),
+
+	checkOut: () => api.post("/api/attendance/check-out"),
 };

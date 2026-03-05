@@ -1,6 +1,6 @@
 import type { Column } from "../../common/Table";
 import type { Employee } from "../types/employeeTypes";
-import { MoreVertical } from "lucide-react";
+import EmployeeActions from "./EmployeeActions"; // <-- new component
 
 const statusConfig = {
   ACTIVE: { label: "Active", color: "bg-green-100 text-green-700" },
@@ -44,7 +44,8 @@ export const employeeColumns: Column<Employee>[] = [
     key: "status",
     header: "Status",
     render: (item) => {
-      const cfg = statusConfig[item.status];
+      const status = item.status ?? "INACTIVE";
+      const cfg = statusConfig[status as keyof typeof statusConfig];
       return (
         <span
           className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${cfg.color}`}
@@ -57,10 +58,6 @@ export const employeeColumns: Column<Employee>[] = [
   {
     key: "actions",
     header: "",
-    render: () => (
-      <button className="p-1 hover:bg-gray-100 rounded-lg transition-colors">
-        <MoreVertical className="w-4 h-4 text-gray-500" />
-      </button>
-    ),
+    render: (item) => <EmployeeActions employee={item} />, // <-- fixed
   },
 ];

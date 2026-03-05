@@ -57,7 +57,9 @@ export default function WeeklyBreakdownChart({ data }: Props) {
                         legendPosition: "middle",
                         legendOffset: 32,
                         format: (value) =>
-                            isMobile ? String(value).charAt(0) : value,
+                            isMobile
+                                ? String(value).charAt(0).toUpperCase()
+                                : String(value).split(" ")[0],
                     }}
                     tooltip={({ indexValue, value, id }) => (
                         <div className="bg-black text-white px-3 py-1 rounded text-xs">

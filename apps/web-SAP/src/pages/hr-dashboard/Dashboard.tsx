@@ -47,6 +47,7 @@ export default function HRDashboard() {
       <StatsGrid data={data.stats} config={dashboardStatsConfig} />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Chart */}
         <div className="w-full lg:col-span-2 min-h-[300px]">
           <WeeklyAttendanceChart
             data={data.weeklyAttendance}
@@ -54,13 +55,19 @@ export default function HRDashboard() {
           />
         </div>
 
-        <EmployeeList
-          employees={data.lateArrivals}
-          title="Late Arrivals"
-          subtitle="Today"
-        />
+        {/* Late Arrivals List with inner scroll */}
+        <div className="w-full lg:col-span-1 min-h-[300px]">
+          <EmployeeList
+            employees={data.lateArrivals}
+            title="Late Arrivals"
+            subtitle="Today"
+            className="max-h-[400px] overflow-y-auto"
+          />
+
+        </div>
       </div>
 
+      {/* Recent Check-ins */}
       <div className="w-full overflow-x-auto">
         <EmployeeList
           employees={data.recentCheckIns}
