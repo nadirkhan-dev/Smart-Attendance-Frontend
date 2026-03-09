@@ -1,0 +1,225 @@
+import { useParams } from "react-router-dom";
+import { Building2, Users, TrendingUp, Clock, Trash2 } from "lucide-react";
+import { AdminLayout } from "@/components/layout/AdminLayout";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { StatsCard } from "@/components/shared/StatsCard";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
+import { getOrganizationById, type OrganizationDTO } from "@/api/organization.api";
+import { useEffect, useMemo, useState } from "react";
+import toast from "react-hot-toast";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { deleteUserById } from "@/api/user.api";
+import { Button } from "@/components/ui/button";
+import { ConfirmActionDialog } from "@/components/shared/ConfirmActionDialog";
+
+const chartData = [
+  { month: "Jan", attendance: 92 },
+  { month: "Feb", attendance: 95 },
+  { month: "Mar", attendance: 88 },
+  { month: "Apr", attendance: 96 },
+  { month: "May", attendance: 94 },
+  { month: "Jun", attendance: 97 },
+];
+
+export default function OrganizationDetailPage() {
+  const { id } = useParams();
+  const queryClient = useQueryClient();
+  const [userToDelete, setUserToDelete] = useState<{ id?: string; name?: string } | null>(null);
+  const {
+    data: organization,
+    isLoading,
+    isError,
+  } = useQuery<OrganizationDTO>({
+    queryKey: ["organization", id],
+    queryFn: () => getOrganizationById(id as string),
+    enabled: Boolean(id),
+  });
+
+  const deleteUserMutation = useMutation({
+    mutationFn: (userId: string) => deleteUserById(userId),
+    onSuccess: async () => {
+      if (id) {
+        await queryClient.invalidateQueries({ queryKey: ["organization", id] });
+      }
+      await queryClient.invalidateQueries({ queryKey: ["organizations"] });
+      toast.success("User removed successfully");
+    },
+    onError: (error: any) => {
+      const message = error?.response?.data?.message || "Failed to remove user";
+      toast.error(message);
+    },
+  });
+
+  useEffect(() => {
+    if (isError) {
+      toast.error("Failed to load organization details");
+    }
+  }, [isError]);
+
+  const parsedCreatedDate = useMemo(() => {
+    if (!organization?.createdAt) return "-";
+    return new Date(organization.createdAt).toLocaleDateString();
+  }, [organization?.createdAt]);
+
+  const hrUsers = organization?.hrUsers ?? [];
+
+  const handleDeleteUser = async (userId?: string, userName?: string) => {
+    if (!userId) {
+      toast.error("Cannot remove this user: missing user id");
+      return;
+    }
+    await deleteUserMutation.mutateAsync(userId);
+    setUserToDelete(null);
+  };
+
+  return (
+    <AdminLayout>
+      <PageHeader
+        title={organization?.name ?? "Organization Details"}
+        description={isLoading ? "Loading organization details..." : "Organization details and management"}
+      />
+
+      {/* Info Card */}
+      <Card className="mb-6">
+        <CardContent className="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <p className="text-xs text-muted-foreground">Domain</p>
+            <p className="text-sm font-medium">{organization?.domain ?? "-"}</p>
+          </div>
+          <div>
+            <p className="text-xs text-muted-foreground">Contact Email</p>
+            <p className="text-sm font-medium">{organization?.contactEmail ?? "-"}</p>
+          </div>
+          <div>
+            <p className="text-xs text-muted-foreground">Created</p>
+            <p className="text-sm font-medium">{parsedCreatedDate}</p>
+          </div>
+          <div>
+            <p className="text-xs text-muted-foreground">Status</p>
+            <Badge className="bg-success/10 text-success border-0">{organization?.status ?? "Active"}</Badge>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Stats */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <StatsCard title="Total Employees" value={organization?.employeeCount ?? 0} icon={Users} iconClassName="bg-primary/10 text-primary" />
+        <StatsCard title="HR Users" value={organization?.hrCount ?? hrUsers.length} icon={Building2} iconClassName="bg-info/10 text-info" />
+        <StatsCard title="Attendance Rate" value="96%" icon={TrendingUp} iconClassName="bg-success/10 text-success" />
+        <StatsCard title="Avg Check-in Time" value="9:02 AM" icon={Clock} iconClassName="bg-warning/10 text-warning" />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        {/* HR Users Table */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">HR Users</CardTitle>
+          </CardHeader>
+          <CardContent className="p-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Name</TableHead>
+                  <TableHead className="hidden sm:table-cell">Role</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="w-20 text-right">Action</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {isLoading && (
+                  <TableRow>
+                    <TableCell colSpan={4} className="text-center text-muted-foreground py-8">
+                      Loading HR users...
+                    </TableCell>
+                  </TableRow>
+                )}
+                {!isLoading && hrUsers.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={4} className="text-center text-muted-foreground py-8">
+                      No HR users found
+                    </TableCell>
+                  </TableRow>
+                )}
+                {hrUsers.map((u, index) => (
+                  <TableRow key={u.email ?? u.id ?? `hr-${index}`}>
+                    <TableCell>
+                      <p className="font-medium text-sm">{u.name ?? "-"}</p>
+                      <p className="text-xs text-muted-foreground">{u.email ?? "-"}</p>
+                    </TableCell>
+                    <TableCell className="hidden sm:table-cell text-muted-foreground text-sm">{u.role ?? "-"}</TableCell>
+                    <TableCell>
+                      <Badge variant={u.status === "Active" ? "default" : "secondary"} className={u.status === "Active" ? "bg-success/10 text-success border-0" : ""}>
+                        {u.status ?? "Active"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-destructive"
+                        disabled={deleteUserMutation.isPending}
+                        onClick={() => setUserToDelete({ id: u.id, name: u.name })}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+
+        {/* Attendance Chart */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Attendance Trend</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart data={chartData}>
+                <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                <XAxis dataKey="month" tick={{ fill: 'hsl(220 10% 46%)', fontSize: 12 }} />
+                <YAxis tick={{ fill: 'hsl(220 10% 46%)', fontSize: 12 }} />
+                <Tooltip />
+                <Bar dataKey="attendance" fill="hsl(262 80% 50%)" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+      </div>
+
+      <ConfirmActionDialog
+        open={Boolean(userToDelete)}
+        onOpenChange={(open) => {
+          if (!open) setUserToDelete(null);
+        }}
+        title="Remove User"
+        description={`Are you sure you want to remove "${userToDelete?.name ?? "this user"}" from this organization?`}
+        confirmLabel="Remove"
+        confirmVariant="destructive"
+        isLoading={deleteUserMutation.isPending}
+        onConfirm={() => handleDeleteUser(userToDelete?.id, userToDelete?.name)}
+      />
+    </AdminLayout>
+  );
+}
