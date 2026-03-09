@@ -10,6 +10,15 @@ function isEmployeeRole(role?: string) {
   return r === "EMPLOYEE" || r === "USER";
 }
 
+function isSuperAdminRole(role?: string) {
+  const r = (role ?? "").toUpperCase();
+  return r === "SUPER_ADMIN" || r === "SUPERADMIN";
+}
+
+function getSuperAdminPortalUrl() {
+  return import.meta.env.VITE_SUPER_ADMIN_PORTAL_URL?.trim();
+}
+
 function getRedirectPath(role?: string) {
   return isEmployeeRole(role) ? "/employee-dashboard" : "/hr-dashboard";
 }
@@ -30,8 +39,13 @@ export function useLoginMutation() {
         user: data.user,
         refreshToken: data.refreshToken ?? null,
         accessToken: data.accessToken,
-        
       });
+
+      const superAdminPortalUrl = getSuperAdminPortalUrl();
+      if (isSuperAdminRole(data.user.role) && superAdminPortalUrl) {
+        window.location.assign(superAdminPortalUrl);
+        return;
+      }
 
       router.history.push(getRedirectPath(data.user.role));
     },

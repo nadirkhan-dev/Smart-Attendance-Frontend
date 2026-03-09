@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SetPasswordRouteImport } from './routes/set-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as GetStartedRouteImport } from './routes/get-started'
 import { Route as BasicInfoRouteImport } from './routes/basic-info'
@@ -28,6 +29,11 @@ import { Route as ProtectedEmployeeDashboardProfileRouteImport } from './routes/
 import { Route as ProtectedEmployeeDashboardHistoryRouteImport } from './routes/_protected/employee-dashboard/history'
 import { Route as ProtectedEmployeeDashboardCalendarRouteImport } from './routes/_protected/employee-dashboard/calendar'
 
+const SetPasswordRoute = SetPasswordRouteImport.update({
+  id: '/set-password',
+  path: '/set-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -135,6 +141,7 @@ export interface FileRoutesByFullPath {
   '/basic-info': typeof BasicInfoRoute
   '/get-started': typeof GetStartedRoute
   '/login': typeof LoginRoute
+  '/set-password': typeof SetPasswordRoute
   '/employee-dashboard': typeof ProtectedEmployeeDashboardRouteWithChildren
   '/hr-dashboard': typeof ProtectedHrDashboardRouteWithChildren
   '/employee-dashboard/calendar': typeof ProtectedEmployeeDashboardCalendarRoute
@@ -154,6 +161,7 @@ export interface FileRoutesByTo {
   '/basic-info': typeof BasicInfoRoute
   '/get-started': typeof GetStartedRoute
   '/login': typeof LoginRoute
+  '/set-password': typeof SetPasswordRoute
   '/employee-dashboard/calendar': typeof ProtectedEmployeeDashboardCalendarRoute
   '/employee-dashboard/history': typeof ProtectedEmployeeDashboardHistoryRoute
   '/employee-dashboard/profile': typeof ProtectedEmployeeDashboardProfileRoute
@@ -173,6 +181,7 @@ export interface FileRoutesById {
   '/basic-info': typeof BasicInfoRoute
   '/get-started': typeof GetStartedRoute
   '/login': typeof LoginRoute
+  '/set-password': typeof SetPasswordRoute
   '/_protected/employee-dashboard': typeof ProtectedEmployeeDashboardRouteWithChildren
   '/_protected/hr-dashboard': typeof ProtectedHrDashboardRouteWithChildren
   '/_protected/employee-dashboard/calendar': typeof ProtectedEmployeeDashboardCalendarRoute
@@ -194,6 +203,7 @@ export interface FileRouteTypes {
     | '/basic-info'
     | '/get-started'
     | '/login'
+    | '/set-password'
     | '/employee-dashboard'
     | '/hr-dashboard'
     | '/employee-dashboard/calendar'
@@ -213,6 +223,7 @@ export interface FileRouteTypes {
     | '/basic-info'
     | '/get-started'
     | '/login'
+    | '/set-password'
     | '/employee-dashboard/calendar'
     | '/employee-dashboard/history'
     | '/employee-dashboard/profile'
@@ -231,6 +242,7 @@ export interface FileRouteTypes {
     | '/basic-info'
     | '/get-started'
     | '/login'
+    | '/set-password'
     | '/_protected/employee-dashboard'
     | '/_protected/hr-dashboard'
     | '/_protected/employee-dashboard/calendar'
@@ -252,10 +264,18 @@ export interface RootRouteChildren {
   BasicInfoRoute: typeof BasicInfoRoute
   GetStartedRoute: typeof GetStartedRoute
   LoginRoute: typeof LoginRoute
+  SetPasswordRoute: typeof SetPasswordRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/set-password': {
+      id: '/set-password'
+      path: '/set-password'
+      fullPath: '/set-password'
+      preLoaderRoute: typeof SetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -452,6 +472,7 @@ const rootRouteChildren: RootRouteChildren = {
   BasicInfoRoute: BasicInfoRoute,
   GetStartedRoute: GetStartedRoute,
   LoginRoute: LoginRoute,
+  SetPasswordRoute: SetPasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
