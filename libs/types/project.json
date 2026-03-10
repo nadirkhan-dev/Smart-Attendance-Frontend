@@ -1,0 +1,7 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "@shared/types",
+  "projectType": "library",
+  "sourceRoot": "libs/types/src",
+  "tags": ["type:lib", "scope:shared"]
+}

@@ -6,16 +6,43 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-   "dev:web": "pnpm --filter web-SAP dev",
-    "dev:mobile": "pnpm --filter mobile-SAP dev",
-    "dev:all": "pnpm --filter \"...\" dev",
-    "build": "turbo build"
+    "dev:web": "nx dev web-SAP",
+    "dev:admin": "nx dev admin-portal",
+    "dev:mobile": "nx start mobile-SAP",
+    "dev:all": "nx run-many -t dev",
+    "build": "nx run-many -t build",
+    "build:affected": "nx affected -t build",
+    "test": "nx run-many -t test",
+    "test:affected": "nx affected -t test",
+    "lint": "nx run-many -t lint",
+    "lint:affected": "nx affected -t lint",
+    "graph": "nx graph",
+    "format": "nx format:write"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "packageManager": "pnpm@10.20.0",
   "devDependencies": {
-    "turbo": "^2.6.0"
+    "nx": "22.5.4",
+    "@nx/vite": "22.5.4",
+    "@nx/js": "22.5.4",
+    "@nx/react": "22.5.4",
+    "@nx/react-native": "22.5.4",
+    "@nx/eslint": "22.5.4",
+    "@nx/playwright": "22.5.4",
+    "@nx/jest": "22.5.4"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@firebase/util",
+      "@swc/core",
+      "detox",
+      "dtrace-provider",
+      "esbuild",
+      "nx",
+      "protobufjs",
+      "unrs-resolver"
+    ]
   }
 }

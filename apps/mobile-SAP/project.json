@@ -1,0 +1,55 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "mobile-SAP",
+  "projectType": "application",
+  "sourceRoot": "apps/mobile-SAP",
+  "tags": ["type:app", "platform:mobile"],
+  "targets": {
+    "start": {
+      "executor": "@nx/react-native:start",
+      "options": {}
+    },
+    "run-android": {
+      "executor": "@nx/react-native:run-android",
+      "options": {}
+    },
+    "run-ios": {
+      "executor": "@nx/react-native:run-ios",
+      "options": {}
+    },
+    "build-android": {
+      "executor": "@nx/react-native:build-android",
+      "options": {}
+    },
+    "bundle-android": {
+      "executor": "@nx/react-native:bundle",
+      "options": {
+        "platform": "android",
+        "entryFile": "index.js",
+        "bundleOutput": "dist/main.android.jsbundle"
+      }
+    },
+    "bundle-ios": {
+      "executor": "@nx/react-native:bundle",
+      "options": {
+        "platform": "ios",
+        "entryFile": "index.js",
+        "bundleOutput": "dist/main.ios.jsbundle"
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "apps/mobile-SAP/jest.config.js"
+      },
+      "cache": true
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "lintFilePatterns": ["apps/mobile-SAP/**/*.{ts,tsx}"]
+      },
+      "cache": true
+    }
+  }
+}

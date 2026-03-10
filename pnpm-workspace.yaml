@@ -1,5 +1,3 @@
 packages:
-  - "apps/**"
-  - "apps/web-SAP"
-  - "apps/mobile-SAP"
-  - "apps/shared/*"
+  - "apps/*"
+  - "libs/*"

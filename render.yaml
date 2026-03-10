@@ -1,0 +1,22 @@
+services:
+  # Employee / HR web app
+  - type: web
+    name: web-sap
+    runtime: docker
+    dockerfilePath: ./apps/web-SAP/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+
+  # Super-admin portal
+  - type: web
+    name: admin-portal
+    runtime: docker
+    dockerfilePath: ./apps/admin-portal/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production

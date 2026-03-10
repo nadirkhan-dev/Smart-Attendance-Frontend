@@ -1,0 +1,8 @@
+**/node_modules
+**/.nx/cache
+**/dist
+**/.git
+**/*.log
+**/coverage
+**/storybook-static
+**/.env*

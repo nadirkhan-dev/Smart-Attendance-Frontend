@@ -1,0 +1,29 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "web-SAP",
+  "projectType": "application",
+  "sourceRoot": "apps/web-SAP/src",
+  "tags": ["type:app", "platform:web"],
+  "targets": {
+    "storybook": {
+      "executor": "@storybook/nx:storybook",
+      "options": {
+        "configDir": "apps/web-SAP/.storybook",
+        "port": 6006
+      }
+    },
+    "storybook-build": {
+      "executor": "@storybook/nx:build-storybook",
+      "options": {
+        "configDir": "apps/web-SAP/.storybook",
+        "outputDir": "apps/web-SAP/storybook-static"
+      }
+    },
+    "e2e": {
+      "executor": "@nx/playwright:playwright",
+      "options": {
+        "config": "apps/web-SAP/playwright.config.ts"
+      }
+    }
+  }
+}
