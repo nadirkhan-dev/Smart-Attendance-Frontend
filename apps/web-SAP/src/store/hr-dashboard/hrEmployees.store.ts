@@ -2,6 +2,16 @@ import { create } from "zustand";
 import { api } from "../api/axios";
 import type { Employee } from "../../components/hr-dashboard/types/employeeTypes";
 
+export type InvitePayload = {
+	name: string;
+	email: string;
+	role?: string;
+	department?: string;
+	contact?: string;
+	shiftId?: string;
+	organizationId?: string;
+};
+
 const mapUserToEmployee = (user: any): Employee => ({
 	id: user.id,
 	name: user.name ?? "Unknown",
@@ -20,6 +30,7 @@ export const useHrEmployeesStore = create<{
 	updateUser: (id: string, payload: Partial<Employee>) => Promise<void>;
 	deleteUser: (id: string) => Promise<void>;
 	updateUserRole: (id: string, role: string) => Promise<void>;
+	inviteEmployee: (payload: InvitePayload) => Promise<void>;
 }>((set, get) => ({
 	employees: [],
 	loading: false,
@@ -52,5 +63,16 @@ export const useHrEmployeesStore = create<{
 	updateUserRole: async (id, role) => {
 		await api.put(`/api/users/${id}/role`, { role });
 		await get().fetchEmployees();
+	},
+
+	// ✅ NEW INVITE API
+	inviteEmployee: async (payload) => {
+		try {
+			await api.post("/api/users/invite", payload);
+			await get().fetchEmployees();
+		} catch (err) {
+			console.error("Invite employee error:", err);
+			throw err;
+		}
 	},
 }));
