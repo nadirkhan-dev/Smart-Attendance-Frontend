@@ -9,20 +9,21 @@
     "allowSyntheticDefaultImports": true,
     "forceConsistentCasingInFileNames": true,
     "paths": {
-      "@shared/utils": ["./apps/shared/utils/src"],
-      "@shared/types": ["./apps/shared/types/src"],
-      "@shared/ui": ["./apps/shared/ui/src"],
-      "@shared/config": ["./apps/shared/config/src"],
-      "@shared/hooks": ["./apps/shared/hooks/src"]
+      "@shared/config": ["./libs/config/src"],
+      "@shared/hooks": ["./libs/hooks/src"],
+      "@shared/types": ["./libs/types/src"],
+      "@shared/ui": ["./libs/ui/src"],
+      "@shared/utils": ["./libs/utils/src"]
     }
   },
   "references": [
     { "path": "./apps/web-SAP" },
+    { "path": "./apps/admin-portal" },
     { "path": "./apps/mobile-SAP" },
-    { "path": "./apps/shared/utils" },
-    { "path": "./apps/shared/types" },
-    { "path": "./apps/shared/ui" },
-    { "path": "./apps/shared/config" },
-    { "path": "./apps/shared/hooks" }
+    { "path": "./libs/config" },
+    { "path": "./libs/hooks" },
+    { "path": "./libs/types" },
+    { "path": "./libs/ui" },
+    { "path": "./libs/utils" }
   ]
 }

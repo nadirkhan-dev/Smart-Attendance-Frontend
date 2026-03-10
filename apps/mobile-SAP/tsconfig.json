@@ -1,27 +1,18 @@
 {
-  "extends": "../../tsconfig.json",
+  "extends": "@react-native/typescript-config/tsconfig.json",
   "compilerOptions": {
     "composite": true,
     "declaration": true,
     "outDir": "dist",
     "rootDir": ".",
     "baseUrl": ".",
-    "jsx": "react-native",
-    "lib": ["es2020"],
-    "target": "es2020",
-    "types": ["react-native", "jest"],
     "skipLibCheck": true,
-    "strict": true,
-    "moduleResolution": "node",
-    "esModuleInterop": true,
-    "allowSyntheticDefaultImports": true,
-
     "paths": {
-      "@shared/ui": ["../shared/ui/src"],
-      "@shared/hooks": ["../shared/hooks/src"],
-      "@shared/utils": ["../shared/utils/src"],
-      "@shared/types": ["../shared/types/src"],
-      "@shared/config": ["../shared/config/src"]
+      "@shared/ui": ["../../libs/ui/src"],
+      "@shared/hooks": ["../../libs/hooks/src"],
+      "@shared/utils": ["../../libs/utils/src"],
+      "@shared/types": ["../../libs/types/src"],
+      "@shared/config": ["../../libs/config/src"]
     }
   },
   "include": ["**/*.ts", "**/*.tsx"],
