@@ -1,5 +1,5 @@
 import { Calendar } from 'lucide-react';
-import type { AttendanceLog } from '../types/dashboard';
+import type { AttendanceLog } from '../types/attendanceStatus';
 
 interface Props {
   logs: Array<AttendanceLog>;

@@ -35,7 +35,7 @@ export interface AttendanceRecord {
 	name: string;
 	department: string | null;
 	location: string;
-	status: "Present" | "Late" | "Absent" | "Missing Checkout";
+	status: "Present" | "Late" | "Absent" | "Missing Checkout" | "Remote";
 	checkInTime: string | null;
 	checkOutTime: string | null;
 	checkIn: string;

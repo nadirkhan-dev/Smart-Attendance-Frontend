@@ -23,7 +23,7 @@ export const attendanceColumns: Column<AttendanceRecord>[] = [
         </div>
         <div>
           <p className="font-medium text-gray-900">{item.name}</p>
-          <p className="text-xs text-gray-500">{item.employeeCode}</p>
+          <p className="text-xs text-gray-500">{item.id}</p>
         </div>
       </div>
     ),
