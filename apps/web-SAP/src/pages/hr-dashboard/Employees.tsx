@@ -4,7 +4,6 @@ import FilterChips from "../../components/common/FilterChips";
 import Button from "../../components/common/Button";
 import SearchBar from "../../components/common/SearchBar";
 import { useHrEmployeesStore } from "../../store/hr-dashboard/hrEmployees.store";
-import type { Employee } from "../../components/hr-dashboard/types/employeeTypes";
 import GlobalLoader from "../../components/common/GlobalLoader";
 import { useLoaderStore } from "../../store/ui/loader.store";
 import PaginatedTable from "../../components/common/PaginatedTable";
@@ -67,7 +66,7 @@ export default function HREmployees() {
         onClick: () => setSelectedDept(dept),
     }));
 
-    const handleFilter = (filtered: Employee[]) => { };
+    const handleFilter = () => { };
 
     if (loading) return <GlobalLoader />;
 

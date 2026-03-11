@@ -1,10 +1,17 @@
 import { useState, useRef, useEffect } from "react";
 import { MoreVertical } from "lucide-react";
 import { useHrEmployeesStore } from "../../../store/hr-dashboard/hrEmployees.store";
+import { useAuthStore } from "../../../store/auth/auth.store";
 import type { Employee } from "../types/employeeTypes";
 
 export default function EmployeeActions({ employee }: { employee: Employee }) {
     const { deleteUser, updateUser, updateUserRole } = useHrEmployeesStore();
+    const currentRole = useAuthStore((s) => s.user?.role ?? "USER");
+    const canAssignPrivilegedRoles = currentRole === "SUPER_ADMIN";
+
+    const roleOptions = canAssignPrivilegedRoles
+        ? ["USER", "HR", "MANAGER", "ADMIN"]
+        : ["USER"];
     const [open, setOpen] = useState(false);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [showUpdateNameModal, setShowUpdateNameModal] = useState(false);
@@ -85,7 +92,10 @@ export default function EmployeeActions({ employee }: { employee: Employee }) {
                         <button
                             className="w-full text-left px-3 py-2 hover:bg-gray-100 text-sm"
                             onClick={() => {
-                                setNewRole(employee.role);
+                                const nextRole = roleOptions.includes(employee.role)
+                                    ? employee.role
+                                    : roleOptions[0];
+                                setNewRole(nextRole);
                                 setShowUpdateRoleModal(true);
                                 setOpen(false);
                             }}
@@ -166,12 +176,17 @@ export default function EmployeeActions({ employee }: { employee: Employee }) {
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
                     <div ref={updateRoleModalRef} className="bg-white rounded-xl shadow-lg p-6 w-full max-w-md text-center">
                         <h3 className="text-lg font-semibold text-gray-900 mb-4">Update Role</h3>
-                        <input
-                            type="text"
+                        <select
                             className="w-full border border-gray-300 rounded-lg px-3 py-2 mb-4 text-sm"
                             value={newRole}
                             onChange={(e) => setNewRole(e.target.value)}
-                        />
+                        >
+                            {roleOptions.map((role) => (
+                                <option key={role} value={role}>
+                                    {role}
+                                </option>
+                            ))}
+                        </select>
                         <div className="flex flex-col sm:flex-row justify-center gap-4">
                             <button
                                 onClick={handleUpdateRole}
