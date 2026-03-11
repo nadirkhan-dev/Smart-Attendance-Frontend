@@ -17,7 +17,6 @@ export const messaging = getMessaging(app);
 
 export const generateToken = async (): Promise<string | null> => {
     const permission = await Notification.requestPermission();
-    console.log(permission);
 
     if (permission !== "granted") return null;
 
@@ -27,8 +26,6 @@ export const generateToken = async (): Promise<string | null> => {
         vapidKey: "BElbJD2aex852cOyGEnILgNBCz9SIZ_Q65UC86M7A8ykxWVSH_2NiTEs8cbJbYH4auYHiXlJlu_pXgyAHQAOCj8",
         serviceWorkerRegistration: registration
     });
-
-    console.log("FCM Token:", token);
     return token;
 };
 
