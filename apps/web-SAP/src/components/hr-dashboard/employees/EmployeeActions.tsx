@@ -7,7 +7,7 @@ import type { Employee } from "../types/employeeTypes";
 export default function EmployeeActions({ employee }: { employee: Employee }) {
     const { deleteUser, updateUser, updateUserRole } = useHrEmployeesStore();
     const currentRole = useAuthStore((s) => s.user?.role ?? "USER");
-    const canAssignPrivilegedRoles = currentRole === "SUPER_ADMIN";
+    const canAssignPrivilegedRoles = currentRole === "ADMIN";
 
     const roleOptions = canAssignPrivilegedRoles
         ? ["USER", "HR", "MANAGER", "ADMIN"]
@@ -94,7 +94,7 @@ export default function EmployeeActions({ employee }: { employee: Employee }) {
                             onClick={() => {
                                 const nextRole = roleOptions.includes(employee.role)
                                     ? employee.role
-                                    : roleOptions[0];
+                                    : roleOptions[0] ?? "USER";
                                 setNewRole(nextRole);
                                 setShowUpdateRoleModal(true);
                                 setOpen(false);
