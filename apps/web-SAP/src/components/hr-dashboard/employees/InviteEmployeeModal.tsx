@@ -1,154 +1,213 @@
-import { useState } from "react";
+
+import { useEffect, useMemo, useState } from "react";
 import Button from "../../common/Button";
 import { useHrEmployeesStore } from "../../../store/hr-dashboard/hrEmployees.store";
 
 export default function InviteEmployeeModal({ open, onClose }: any) {
-    const { inviteEmployee } = useHrEmployeesStore();
+	const { inviteEmployee } = useHrEmployeesStore();
 
-    const [form, setForm] = useState({
-        name: "",
-        email: "",
-        department: "",
-        role: "USER",
-        contact: "",
-    });
+	const [form, setForm] = useState({
+		name: "",
+		email: "",
+		department: "",
+		role: "USER",
+		contact: "",
+	});
 
-    if (!open) return null;
+	// Keep mounted long enough to play exit animation
+	const [mounted, setMounted] = useState(false);
 
-    const handleChange = (e: any) => {
-        setForm({ ...form, [e.target.name]: e.target.value });
-    };
+	useEffect(() => {
+		if (open) setMounted(true);
+	}, [open]);
 
-    const handleSubmit = async (e: any) => {
-        e.preventDefault();
+	useEffect(() => {
+		if (!mounted) return;
 
-        try {
-            await inviteEmployee(form);
-            onClose();
-        } catch (err) {
-            console.error(err);
-        }
-    };
+		const onKeyDown = (e: KeyboardEvent) => {
+			if (e.key === "Escape") onClose?.();
+		};
 
-    return (
-        // Overlay
-        <div
-            className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4"
-            onClick={onClose} // ✅ outside click closes modal
-        >
-            {/* Modal Card */}
-            <div
-                className="bg-white border border-gray-200 rounded-2xl shadow-xl w-full max-w-2xl"
-                onClick={(e) => e.stopPropagation()} // ✅ prevent closing when clicking inside
-            >
-                {/* Header */}
-                <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-                    <h2 className="text-xl font-semibold text-gray-900">
-                        Invite Employee
-                    </h2>
+		window.addEventListener("keydown", onKeyDown);
 
-                    <button
-                        onClick={onClose}
-                        className="text-gray-500 hover:text-gray-800 text-lg"
-                    >
-                        ✕
-                    </button>
-                </div>
+		// lock scroll while modal open
+		const prevOverflow = document.body.style.overflow;
+		document.body.style.overflow = "hidden";
 
-                {/* Body */}
-                <form onSubmit={handleSubmit} className="p-6 space-y-5">
+		return () => {
+			window.removeEventListener("keydown", onKeyDown);
+			document.body.style.overflow = prevOverflow;
+		};
+	}, [mounted, onClose]);
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+	const ui = useMemo(() => {
+		const overlay =
+			"fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6";
+		const overlayBg =
+			"absolute inset-0 bg-slate-900/50 backdrop-blur-[3px] transition-opacity duration-200";
+		const cardBase =
+			"relative w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_25px_60px_-20px_rgba(0,0,0,0.35)] transition-all duration-200 will-change-[transform,opacity]";
+		const glow =
+			"pointer-events-none absolute -inset-24 opacity-70 blur-3xl bg-[radial-gradient(circle_at_top,rgba(59,130,246,0.22),transparent_55%),radial-gradient(circle_at_bottom,rgba(168,85,247,0.18),transparent_55%)]";
 
-                        <div>
-                            <label className="text-sm font-medium text-gray-700">
-                                Employee Name
-                            </label>
-                            <input
-                                name="name"
-                                placeholder="Ali Khan"
-                                className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-gray-900 focus:outline-none"
-                                onChange={handleChange}
-                                required
-                            />
-                        </div>
+		return { overlay, overlayBg, cardBase, glow };
+	}, []);
 
-                        <div>
-                            <label className="text-sm font-medium text-gray-700">
-                                Email Address
-                            </label>
-                            <input
-                                name="email"
-                                type="email"
-                                placeholder="ali@company.com"
-                                className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-gray-900 focus:outline-none"
-                                onChange={handleChange}
-                                required
-                            />
-                        </div>
+	const handleChange = (e: any) => {
+		setForm((p) => ({ ...p, [e.target.name]: e.target.value }));
+	};
 
-                        <div>
-                            <label className="text-sm font-medium text-gray-700">
-                                Department
-                            </label>
-                            <input
-                                name="department"
-                                placeholder="Engineering"
-                                className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-gray-900 focus:outline-none"
-                                onChange={handleChange}
-                            />
-                        </div>
+	const handleSubmit = async (e: any) => {
+		e.preventDefault();
+		try {
+			await inviteEmployee(form);
+			onClose?.();
+		} catch (err) {
+			console.error(err);
+		}
+	};
 
-                        <div>
-                            <label className="text-sm font-medium text-gray-700">
-                                Contact Number
-                            </label>
-                            <input
-                                name="contact"
-                                placeholder="03001234567"
-                                className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-gray-900 focus:outline-none"
-                                onChange={handleChange}
-                            />
-                        </div>
+	const handleOverlayClick = () => onClose?.();
 
-                        <div className="sm:col-span-2">
-                            <label className="text-sm font-medium text-gray-700">
-                                Role
-                            </label>
-                            <select
-                                name="role"
-                                className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-gray-900 focus:outline-none"
-                                onChange={handleChange}
-                            >
-                                <option value="USER">Employee</option>
-                                <option value="HR">HR</option>
-                            </select>
-                        </div>
+	const handleCardTransitionEnd = () => {
+		if (!open) setMounted(false);
+	};
 
-                    </div>
+	if (!mounted) return null;
 
-                    {/* Footer */}
-                    <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
+	const overlayState = open ? "opacity-100" : "opacity-0";
+	const cardState = open
+		? "opacity-100 translate-y-0 scale-100"
+		: "opacity-0 translate-y-3 scale-[0.98]";
 
-                        <Button
-                            variant="secondary"
-                            type="button"
-                            onClick={onClose}
-                        >
-                            Cancel
-                        </Button>
+	return (
+		<div className={ui.overlay} role="dialog" aria-modal="true">
+			<div
+				className={`${ui.overlayBg} ${overlayState}`}
+				onClick={handleOverlayClick}
+			/>
 
-                        <Button
-                            variant="dark"
-                            type="submit"
-                        >
-                            Send Invitation
-                        </Button>
+			<div
+				className={`${ui.cardBase} ${cardState}`}
+				onClick={(e) => e.stopPropagation()}
+				onTransitionEnd={handleCardTransitionEnd}
+			>
+				<div className={ui.glow} />
 
-                    </div>
+				{/* Header */}
+				<div className="relative border-b border-slate-200 px-6 py-5">
+					<div className="flex items-start justify-between gap-4">
+						<div>
+							<h2 className="text-xl font-semibold tracking-tight text-slate-900">
+								Invite Employee
+							</h2>
+							<p className="mt-1 text-sm text-slate-600">
+								Send an invitation email to onboard a new employee.
+							</p>
+						</div>
 
-                </form>
-            </div>
-        </div>
-    );
+						<button
+							onClick={onClose}
+							className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-600 focus:outline-none focus:ring-2 focus:ring-black-500"
+							aria-label="Close"
+							type="button"
+						>
+							✕
+						</button>
+					</div>
+				</div>
+
+				{/* Body */}
+				<form onSubmit={handleSubmit} className="relative p-6 space-y-5">
+					<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+						<Field label="Employee Name">
+							<Input
+								name="name"
+								placeholder="Ali Khan"
+								onChange={handleChange}
+								required
+							/>
+						</Field>
+
+						<Field label="Email Address">
+							<Input
+								name="email"
+								type="email"
+								placeholder="ali@company.com"
+								onChange={handleChange}
+								required
+							/>
+						</Field>
+
+						<Field label="Department">
+							<Input
+								name="department"
+								placeholder="Engineering"
+								onChange={handleChange}
+							/>
+						</Field>
+
+						<Field label="Contact Number">
+							<Input
+								name="contact"
+								placeholder="03001234567"
+								onChange={handleChange}
+							/>
+						</Field>
+
+						<div className="sm:col-span-2">
+							<label className="text-sm font-medium text-slate-700">Role</label>
+							<select
+								name="role"
+								className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm transition
+                           focus:border-black-500  focus:ring-2 focus:black-blue-500 focus:outline-none"
+								onChange={handleChange}
+								defaultValue="USER"
+							>
+								<option
+									className="text-slate-900 bg-white border-rounded"
+									value="USER"
+								>
+									Employee
+								</option>
+								<option className="text-slate-900 bg-white" value="HR">
+									HR
+								</option>
+							</select>
+						</div>
+					</div>
+
+					{/* Footer */}
+					<div className="flex flex-col-reverse gap-3 pt-5 border-t border-slate-200 sm:flex-row sm:justify-end">
+						<Button variant="secondary" type="button" onClick={onClose}>
+							Cancel
+						</Button>
+
+						<Button variant="dark" type="submit">
+							Send Invitation
+						</Button>
+					</div>
+				</form>
+			</div>
+		</div>
+	);
+}
+
+function Field({ label, children }: any) {
+	return (
+		<div>
+			<label className="text-sm font-medium text-slate-700">{label}</label>
+			{children}
+		</div>
+	);
+}
+
+function Input(props: any) {
+	return (
+		<input
+			{...props}
+			className={`mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm transition
+                  placeholder:text-slate-400 focus:border-black-500 focus:ring-2 focus:ring-black-500 focus:outline-none ${props.className ?? ""}`}
+		/>
+	);
 }

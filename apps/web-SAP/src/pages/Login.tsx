@@ -1,28 +1,29 @@
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
-import Input from '../components/common/Input';
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import Input from "../components/common/Input";
 import {
 	EmailIcon,
 	PasswordIcon,
 	EyeIcon,
 	EyeOffIcon,
-} from '../components/icons/Icons';
-import { useLoginMutation } from '../store/auth/useLoginMutation';
-import ForgotPasswordModal from '../components/modal/ForgotPasswordModal';
-import OtpVerificationModal from '../components/modal/OtpVerificationModal';
-import ResetPasswordModal from '../components/modal/ResetPasswordModal';
+} from "../components/icons/Icons";
+import { useLoginMutation } from "../store/auth/useLoginMutation";
+import ForgotPasswordModal from "../components/modal/ForgotPasswordModal";
+import OtpVerificationModal from "../components/modal/OtpVerificationModal";
+import ResetPasswordModal from "../components/modal/ResetPasswordModal";
 
 const loginSchema = z.object({
-	email: z.string('Invalid email address'),
-	password: z.string().min(6, 'Password must be at least 6 characters'),
+	email: z.string().email("Invalid email address"),
+	password: z.string().min(6, "Password must be at least 6 characters"),
 });
 
 type LoginFormData = z.infer<typeof loginSchema>;
 
 const Login = () => {
 	const [showPassword, setShowPassword] = useState(false);
+	const [submitError, setSubmitError] = useState("");
 
 	const loginMutation = useLoginMutation();
 
@@ -35,7 +36,13 @@ const Login = () => {
 	});
 
 	const onSubmit = (data: LoginFormData) => {
-		loginMutation.mutate(data);
+		setSubmitError("");
+
+		loginMutation.mutate(data, {
+			onError: (error: any) => {
+				setSubmitError(error?.message || "Login Failed");
+			},
+		});
 	};
 
 	/** Forgot Password Flow States */
@@ -43,8 +50,8 @@ const Login = () => {
 	const [otpVisible, setOtpVisible] = useState(false);
 	const [resetVisible, setResetVisible] = useState(false);
 
-	const [forgotEmail, setForgotEmail] = useState('');
-	const [otp, setOtp] = useState('');
+	const [forgotEmail, setForgotEmail] = useState("");
+	const [otp, setOtp] = useState("");
 
 	return (
 		<div className="min-h-screen flex items-center justify-center bg-primary p-4 relative overflow-hidden">
@@ -68,7 +75,7 @@ const Login = () => {
 							iconLeft={<EmailIcon />}
 							label="Email"
 							placeholder="your.email@company.com"
-							{...register('email')}
+							{...register("email")}
 							type="email"
 						/>
 
@@ -77,11 +84,11 @@ const Login = () => {
 							iconLeft={<PasswordIcon />}
 							label="Password"
 							placeholder="Enter your password"
-							{...register('password')}
-							type={showPassword ? 'text' : 'password'}
+							{...register("password")}
+							type={showPassword ? "text" : "password"}
 							iconRight={
 								<button
-									aria-label={showPassword ? 'Hide password' : 'Show password'}
+									aria-label={showPassword ? "Hide password" : "Show password"}
 									className="text-medium hover:text-primary transition-colors"
 									type="button"
 									onClick={() => setShowPassword((prev) => !prev)}
@@ -104,20 +111,27 @@ const Login = () => {
 							</a>
 						</div>
 
+						{submitError && (
+							<p className="text-sm text-red-500">{submitError}</p>
+						)}
+
 						<button
-							className="w-full cursor-pointer rounded-xl bg-primary py-3 font-medium text-white shadow-lg shadow-primary/30 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50"
 							type="submit"
 							disabled={loginMutation.isPending}
 							aria-busy={loginMutation.isPending}
+							className="w-full cursor-pointer rounded-xl bg-primary py-3 font-medium text-white shadow-lg shadow-primary/30
+                            transition-all duration-200
+                            hover:bg-primary/90 hover:shadow-xl
+                            active:scale-95
+                            focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50
+                           disabled:opacity-70 disabled:cursor-not-allowed"
 						>
-							Log in
+							{loginMutation.isPending ? "Loging in..." : "Log in"}{" "}
 						</button>
 					</form>
 				</div>
 
-				<p className="mt-8 text-center text-xs text-white/70">
-					CheckPoint v1.2.4 · © 2025 Acme Corporation
-				</p>
+
 			</div>
 
 			{/* MODALS */}
@@ -151,7 +165,7 @@ const Login = () => {
 				onResetSuccess={() => {
 					setResetVisible(false);
 
-					alert('Password reset successfully! Please login.');
+					alert("Password reset successfully! Please login.");
 				}}
 			/>
 		</div>
