@@ -12,7 +12,7 @@ const menuItems = [
 
 export default function HRSettings() {
 	return (
-		<div className="flex gap-8">
+		<div className="flex gap-8 animate-[fadeSlideDown_.25s_ease-out]">
 			<aside className="w-64 border-r border-gray-200 pr-4">
 				<h2 className="text-lg font-semibold text-gray-900 mb-2">Settings</h2>
 				<p className="text-sm text-gray-600 mb-6">

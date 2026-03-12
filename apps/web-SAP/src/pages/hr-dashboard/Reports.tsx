@@ -50,7 +50,7 @@ export default function HRReports() {
 	];
 
 	return (
-		<div className="w-full max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-10 space-y-6">
+		<div className="w-full max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-10 space-y-6 animate-[fadeSlideDown_.25s_ease-out]">
 			{/* Header */}
 			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 				<div>

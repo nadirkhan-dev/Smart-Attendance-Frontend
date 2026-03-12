@@ -38,7 +38,7 @@ const BasicInfo = () => {
 	};
 
 	return (
-		<div className="min-h-screen bg-gray-50 flex flex-col">
+		<div className="min-h-screen bg-gray-50 flex flex-col animate-[fadeSlideDown_.25s_ease-out]">
 			<div className="w-full pt-16 pb-4 px-4">
 				<div className="flex justify-center gap-2">
 					<div className="h-1 w-28 bg-primary rounded-full" />

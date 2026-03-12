@@ -95,7 +95,7 @@ const SetPassword = () => {
 	};
 
 	return (
-		<div className="min-h-screen flex items-center justify-center bg-primary p-4 relative overflow-hidden">
+		<div className="min-h-screen flex items-center justify-center bg-primary p-4 relative overflow-hidden animate-[fadeSlideDown_.25s_ease-out]">
 			<div className="relative z-10 w-full max-w-md">
 				<div className="text-center mb-10">
 					<div className="mx-auto mb-4 flex h-16 w-18 items-center justify-center rounded-2xl bg-primary shadow-xl">
