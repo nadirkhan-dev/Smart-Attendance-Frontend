@@ -24,7 +24,7 @@ export function AdminNavbar() {
   };
 
   return (
-    <header className="h-14 border-b border-border bg-card flex items-center justify-between px-4 gap-4">
+    <header className="h-16 border-b border-border bg-card flex items-center justify-between px-4 gap-4">
       <div className="flex items-center gap-2">
         <SidebarTrigger />
       </div>

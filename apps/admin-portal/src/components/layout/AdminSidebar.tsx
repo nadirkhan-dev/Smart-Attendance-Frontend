@@ -43,7 +43,11 @@ export function AdminSidebar() {
 
   return (
     <Sidebar collapsible="icon" className="border-r border-border">
-      <div className="p-4 flex items-center gap-3">
+      <div
+        className={`h-16 px-3 flex items-center border-b border-border ${
+          collapsed ? "justify-center" : "gap-3"
+        }`}
+      >
         <div className="h-9 w-9 rounded-lg bg-primary flex items-center justify-center shrink-0">
           <CheckCircle className="h-5 w-5 text-primary-foreground" />
         </div>
@@ -56,7 +60,6 @@ export function AdminSidebar() {
           </div>
         )}
       </div>
-      <Separator />
       <SidebarContent className="pt-2">
         <SidebarGroup>
           <SidebarGroupContent>
@@ -88,18 +91,24 @@ export function AdminSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="p-4">
+      <SidebarFooter className={`p-4 ${collapsed ? "px-2" : ""}`}>
         <Separator className="mb-3" />
         <NavLink
           to="/settings"
-          className="flex items-center gap-2 rounded-md px-2 py-2 text-sm hover:bg-accent"
+          className={`flex items-center rounded-md px-2 py-2 text-sm hover:bg-accent ${
+            collapsed ? "justify-center" : "gap-2"
+          }`}
           activeClassName="bg-primary text-primary-foreground hover:bg-primary/90"
         >
           <Settings className="h-4 w-4" />
           {!collapsed && <span>System Settings</span>}
         </NavLink>
         <Separator className="my-3" />
-        <div className="flex items-center gap-3">
+        <div
+          className={`flex items-center ${
+            collapsed ? "justify-center" : "gap-3"
+          }`}
+        >
           <Avatar className="h-8 w-8">
             <AvatarFallback className="bg-primary text-primary-foreground text-xs">
               SA
@@ -116,15 +125,15 @@ export function AdminSidebar() {
             </div>
           )}
         </div>
-        {!collapsed && (
-          <button
-            onClick={handleLogout}
-            className="mt-2 bg-gray-200 p-2 rounded-md flex items-center gap-2 text-sm text-destructive hover:bg-red-600 hover:text-white w-full "
-          >
-            <LogOut className=" h-5 w-5" />
-            <p className="text-[16px]">Logout</p>
-          </button>
-        )}
+        <button
+          onClick={handleLogout}
+          className={`mt-2 bg-gray-100 p-2 rounded-sm flex items-center text-sm text-destructive hover:bg-red-500 hover:text-white w-full ${
+            collapsed ? "justify-center" : "pl-3 gap-2"
+          }`}
+        >
+          <LogOut className="h-5 w-5" />
+          {!collapsed && <p className="text-[16px]">Logout</p>}
+        </button>
       </SidebarFooter>
     </Sidebar>
   );
