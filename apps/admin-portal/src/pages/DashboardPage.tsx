@@ -3,7 +3,6 @@ import {
   Users,
   Activity,
   TrendingUp,
-  Home,
   Clock,
   CheckCircle,
 } from "lucide-react";
@@ -11,6 +10,9 @@ import { AdminLayout } from "@/components/layout/AdminLayout";
 import { StatsCard } from "@/components/shared/StatsCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { getOrganizations } from "@/api/organization.api";
 import {
   AreaChart,
   Area,
@@ -30,19 +32,6 @@ const activityData = [
   { month: "Jun", users: 2847, checkins: 22100 },
 ];
 
-const recentOrgs = [
-  { name: "Organization 1", employees: 60, letter: "B", color: "bg-primary" },
-  { name: "Organization 2", employees: 70, letter: "C", color: "bg-info" },
-  { name: "Organization 3", employees: 80, letter: "D", color: "bg-success" },
-  { name: "Organization 4", employees: 90, letter: "E", color: "bg-warning" },
-  {
-    name: "Organization 5",
-    employees: 100,
-    letter: "F",
-    color: "bg-destructive",
-  },
-];
-
 const systemActivity = [
   { label: "Active Users Today", value: "2,341", icon: Users },
   { label: "Check-ins Today", value: "1,847", icon: Clock },
@@ -51,6 +40,62 @@ const systemActivity = [
 ];
 
 export default function DashboardPage() {
+  const { data: organizations = [], isLoading } = useQuery({
+    queryKey: ["organizations"],
+    queryFn: getOrganizations,
+  });
+
+  const { totalOrganizations, totalUsers, recentOrganizations } =
+    useMemo(() => {
+      const totalOrganizations = organizations.length;
+
+      const totalUsers = organizations.reduce((sum, org) => {
+        if (typeof org.employeeCount === "number" && org.employeeCount > 0) {
+          return sum + org.employeeCount;
+        }
+
+        if (typeof org.hrCount === "number") {
+          return sum + org.hrCount;
+        }
+
+        return sum + (org.hrUsers?.length ?? 0);
+      }, 0);
+
+      const colorPalette = [
+        "bg-primary",
+        "bg-info",
+        "bg-success",
+        "bg-warning",
+        "bg-destructive",
+      ];
+
+      const recentOrganizations = [...organizations]
+        .sort((a, b) => {
+          const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+          const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+          return bTime - aTime;
+        })
+        .slice(0, 5)
+        .map((org, index) => {
+          const name = org.name || "Unnamed Org";
+          const employees =
+            typeof org.employeeCount === "number"
+              ? org.employeeCount
+              : typeof org.hrCount === "number"
+                ? org.hrCount
+                : (org.hrUsers?.length ?? 0);
+
+          return {
+            name,
+            employees,
+            letter: name.trim().charAt(0).toUpperCase() || "O",
+            color: colorPalette[index % colorPalette.length],
+          };
+        });
+
+      return { totalOrganizations, totalUsers, recentOrganizations };
+    }, [organizations]);
+
   return (
     <AdminLayout>
       {/* Capabilities Banner
@@ -76,7 +121,7 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <StatsCard
           title="Organizations"
-          value={24}
+          value={isLoading ? 0 : totalOrganizations}
           icon={Building2}
           trend="+12% vs last month"
           trendUp
@@ -84,7 +129,7 @@ export default function DashboardPage() {
         />
         <StatsCard
           title="Total Users"
-          value="2,847"
+          value={isLoading ? 0 : totalUsers}
           icon={Users}
           trend="+8% vs last month"
           trendUp
@@ -118,31 +163,42 @@ export default function DashboardPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-1">
-            {recentOrgs.map((org) => (
-              <div
-                key={org.name}
-                className="flex items-center justify-between py-3 border-b border-border last:border-0"
-              >
-                <div className="flex items-center gap-3">
-                  <Avatar className="h-9 w-9">
-                    <AvatarFallback
-                      className={`${org.color} text-primary-foreground text-xs`}
-                    >
-                      {org.letter}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <p className="text-sm font-medium text-foreground">
-                      {org.name}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {org.employees} employees
-                    </p>
+            {isLoading && (
+              <p className="text-sm text-muted-foreground py-6 text-center">
+                Loading organizations...
+              </p>
+            )}
+            {!isLoading && recentOrganizations.length === 0 && (
+              <p className="text-sm text-muted-foreground py-6 text-center">
+                No organizations yet
+              </p>
+            )}
+            {!isLoading &&
+              recentOrganizations.map((org) => (
+                <div
+                  key={org.name}
+                  className="flex items-center justify-between py-3 border-b border-border last:border-0"
+                >
+                  <div className="flex items-center gap-3">
+                    <Avatar className="h-9 w-9">
+                      <AvatarFallback
+                        className={`${org.color} text-primary-foreground text-xs`}
+                      >
+                        {org.letter}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <p className="text-sm font-medium text-foreground">
+                        {org.name}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {org.employees} employees
+                      </p>
+                    </div>
                   </div>
+                  <CheckCircle className="h-5 w-5 text-success" />
                 </div>
-                <CheckCircle className="h-5 w-5 text-success" />
-              </div>
-            ))}
+              ))}
           </CardContent>
         </Card>
 

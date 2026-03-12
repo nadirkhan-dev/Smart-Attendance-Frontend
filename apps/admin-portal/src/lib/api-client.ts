@@ -1,4 +1,5 @@
 import axios from "axios";
+import toast from "react-hot-toast";
 import {
   clearAuthStorage,
   getStoredRefreshToken,
@@ -60,7 +61,28 @@ async function refreshTokenIfPossible() {
 }
 
 apiClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    const contentType = String(response.headers?.["content-type"] ?? "");
+    const data = response.data;
+    const looksLikeHtml =
+      contentType.includes("text/html") ||
+      (typeof data === "string" &&
+        (data.toLowerCase().includes("<!doctype html") ||
+          data.toLowerCase().includes("<html")));
+
+    if (looksLikeHtml) {
+      const error = new Error(
+        "API request returned HTML (likely hitting the Vite dev server). Check VITE_API_BASE_URL or proxy config.",
+      ) as Error & { response?: any };
+      error.response = response;
+      toast.error(
+        "API error: backend not reached. Check VITE_API_BASE_URL or proxy.",
+      );
+      return Promise.reject(error);
+    }
+
+    return response;
+  },
   async (error) => {
     const originalRequest = error.config ?? {};
     const status = error?.response?.status;

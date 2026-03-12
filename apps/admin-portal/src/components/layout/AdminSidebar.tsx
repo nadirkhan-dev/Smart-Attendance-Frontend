@@ -1,7 +1,6 @@
 import {
   LayoutDashboard,
   Building2,
-  BarChart3,
   Settings,
   CheckCircle,
   LogOut,
@@ -27,8 +26,6 @@ import toast from "react-hot-toast";
 const menuItems = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
   { title: "Organizations", url: "/organizations", icon: Building2 },
-  { title: "Reports", url: "/reports", icon: BarChart3 },
-  { title: "System Settings", url: "/settings", icon: Settings },
 ];
 
 export function AdminSidebar() {
@@ -93,6 +90,15 @@ export function AdminSidebar() {
       </SidebarContent>
       <SidebarFooter className="p-4">
         <Separator className="mb-3" />
+        <NavLink
+          to="/settings"
+          className="flex items-center gap-2 rounded-md px-2 py-2 text-sm hover:bg-accent"
+          activeClassName="bg-primary text-primary-foreground hover:bg-primary/90"
+        >
+          <Settings className="h-4 w-4" />
+          {!collapsed && <span>System Settings</span>}
+        </NavLink>
+        <Separator className="my-3" />
         <div className="flex items-center gap-3">
           <Avatar className="h-8 w-8">
             <AvatarFallback className="bg-primary text-primary-foreground text-xs">
@@ -113,10 +119,10 @@ export function AdminSidebar() {
         {!collapsed && (
           <button
             onClick={handleLogout}
-            className="mt-2 flex items-center gap-2 text-sm text-destructive hover:underline"
+            className="mt-2 bg-gray-200 p-2 rounded-md flex items-center gap-2 text-sm text-destructive hover:bg-red-600 hover:text-white w-full "
           >
-            <LogOut className="h-4 w-4" />
-            Logout
+            <LogOut className=" h-5 w-5" />
+            <p className="text-[16px]">Logout</p>
           </button>
         )}
       </SidebarFooter>
