@@ -1,10 +1,15 @@
-import { Outlet } from "@tanstack/react-router";
+import { Outlet, useRouterState } from "@tanstack/react-router";
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
 import { useSidebarStore } from "../../store/sidebar.store";
+import { Suspense } from "react";
+import Loader from "../common/Loader";
 
 export default function Layout() {
 	const { isExpanded } = useSidebarStore();
+	const isNavigating = useRouterState({
+		select: (s) => s.status === "pending",
+	});
 
 	return (
 		<div className="flex">
@@ -21,7 +26,13 @@ export default function Layout() {
 			>
 				<Navbar />
 				<main className="p-4 sm:p-6 bg-gray-50 min-h-screen">
-					<Outlet />
+					{isNavigating ? (
+						<Loader />
+					) : (
+						<Suspense fallback={<Loader />}>
+							<Outlet />
+						</Suspense>
+					)}
 				</main>
 			</div>
 		</div>

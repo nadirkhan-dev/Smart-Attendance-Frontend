@@ -8,6 +8,7 @@ import Button from "../../components/common/Button";
 import DataTable, { Column } from "../../components/common/Table";
 import { useHistory } from "../../store/employee-dashboard/history/history.store";
 import type { HistoryItem } from "../../store/employee-dashboard/history/history.type";
+import Loader from "../../components/common/Loader";
 
 const columns: Column<HistoryItem>[] = [
 	{
@@ -165,9 +166,7 @@ export default function History() {
 	};
 
 	if (loading) {
-		return (
-			<div className="py-20 text-center text-gray-500">Loading history…</div>
-		);
+		return <Loader />;
 	}
 
 	return (

@@ -9,6 +9,7 @@ import {
 	useMyWfhRequests,
 	useCreateWfh,
 } from "../../store/employee-dashboard/wfh/wfh.store";
+import Loader from "../../components/common/Loader";
 
 export default function WFHRequests() {
 	const [isWFHModalOpen, setIsWFHModalOpen] = useState(false);
@@ -58,7 +59,11 @@ export default function WFHRequests() {
 				</Button>
 			</div>
 
-			{isLoading && <p>Loading...</p>}
+			{isLoading && (
+				<p>
+					<Loader />
+				</p>
+			)}
 
 			{!isLoading && requests.length === 0 && (
 				<div className="bg-white rounded-2xl p-12 text-center">
