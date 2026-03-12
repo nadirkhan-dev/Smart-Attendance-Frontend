@@ -78,7 +78,7 @@ export default function Profile() {
 	};
 
 	return (
-		<div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
+		<div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8 animate-[fadeSlideDown_.25s_ease-out]">
 			<div className="mx-auto space-y-6 max-w-7xl">
 				{/* HEADER */}
 				<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

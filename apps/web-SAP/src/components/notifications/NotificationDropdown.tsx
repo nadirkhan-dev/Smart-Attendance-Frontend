@@ -28,7 +28,7 @@ export default function NotificationDropdown({ onClose }: Props) {
 	return (
 		<div
 			ref={ref}
-			className="absolute right-2 top-15 w-96 bg-white rounded-2xl shadow-xl border border-gray-100 animate-slideDown z-50"
+			className="absolute right-2 top-15 w-96 bg-white rounded-2xl shadow-xl border border-gray-100 animate-[fadeSlideDown_.25s_ease-out] z-50"
 		>
 			{/* Header */}
 			<div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
@@ -38,7 +38,7 @@ export default function NotificationDropdown({ onClose }: Props) {
 						<p className="text-sm text-gray-500">{unread} unread</p>
 					)}
 				</div>
-				<button onClick={onClose}>
+				<button className="cursor-pointer" onClick={onClose}>
 					<X className="w-5 h-5 text-gray-500" />
 				</button>
 			</div>

@@ -1,11 +1,20 @@
-import { Calendar } from "lucide-react";
+import { useState } from "react";
+import { Calendar, ChevronDown, ChevronUp } from "lucide-react";
 import type { AttendanceLog } from "../types/attendanceStatus";
 
 interface Props {
 	logs: Array<AttendanceLog>;
 }
+// set initail attendance log
+const INITIAL_VISIBLE = 4;
 
+// function to show  all Attendance log
 export default function RecentActivity({ logs }: Props) {
+	const [showAll, setShowAll] = useState(false);
+
+	const visibleLogs = showAll ? logs : logs.slice(0, INITIAL_VISIBLE);
+	const hasMore = logs.length > INITIAL_VISIBLE;
+
 	return (
 		<div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm">
 			<div className="flex items-start sm:items-center justify-between mb-4 gap-2">
@@ -15,13 +24,27 @@ export default function RecentActivity({ logs }: Props) {
 						Your attendance log
 					</p>
 				</div>
-				<a href="#" className="text-sm text-primary hover:underline">
-					View all
-				</a>
+
+				{hasMore && (
+					<button
+						onClick={() => setShowAll((prev) => !prev)}
+						className="text-sm text-primary hover:scale-105 flex items-center gap-1 shrink-0 cursor-pointer"
+					>
+						{showAll ? (
+							<>
+								Show less <ChevronUp className="w-4 h-4" />
+							</>
+						) : (
+							<>
+								View all <ChevronDown className="w-4 h-4" />
+							</>
+						)}
+					</button>
+				)}
 			</div>
 
-			<div className="space-y-3">
-				{logs.map((log) => {
+			<div className="space-y-3 ">
+				{visibleLogs.map((log) => {
 					const status =
 						log.status === "Late"
 							? {
@@ -38,7 +61,7 @@ export default function RecentActivity({ logs }: Props) {
 					return (
 						<div
 							key={log.id}
-							className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3 bg-gray-50 rounded-lg border border-gray-200"
+							className="animate-[fadeSlideDown_.25s_ease-out] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3 bg-gray-50 rounded-lg border border-gray-200"
 						>
 							{/* LEFT */}
 							<div className="flex items-center gap-3">
@@ -64,6 +87,16 @@ export default function RecentActivity({ logs }: Props) {
 					);
 				})}
 			</div>
+
+			{/* Bottom toggle for easy access when expanded */}
+			{showAll && hasMore && (
+				<button
+					onClick={() => setShowAll(false)}
+					className="mt-4 w-full text-sm text-gray-500 hover:text-primary flex items-center justify-center gap-1 py-2 border border-gray-200 rounded-lg hover:border-primary transition-colors"
+				>
+					Show less <ChevronUp className="w-4 h-4" />
+				</button>
+			)}
 		</div>
 	);
 }
