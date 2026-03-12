@@ -1,1 +1,2 @@
-export const getTimezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+export const getTimezone = () =>
+	Intl.DateTimeFormat().resolvedOptions().timeZone;

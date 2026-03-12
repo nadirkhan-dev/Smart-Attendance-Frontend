@@ -1,22 +1,22 @@
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
-import Input from '../components/common/Input';
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import Input from "../components/common/Input";
 import {
 	EmailIcon,
 	PasswordIcon,
 	EyeIcon,
 	EyeOffIcon,
-} from '../components/icons/Icons';
-import { useLoginMutation } from '../store/auth/useLoginMutation';
-import ForgotPasswordModal from '../components/modal/ForgotPasswordModal';
-import OtpVerificationModal from '../components/modal/OtpVerificationModal';
-import ResetPasswordModal from '../components/modal/ResetPasswordModal';
+} from "../components/icons/Icons";
+import { useLoginMutation } from "../store/auth/useLoginMutation";
+import ForgotPasswordModal from "../components/modal/ForgotPasswordModal";
+import OtpVerificationModal from "../components/modal/OtpVerificationModal";
+import ResetPasswordModal from "../components/modal/ResetPasswordModal";
 
 const loginSchema = z.object({
-	email: z.string('Invalid email address'),
-	password: z.string().min(6, 'Password must be at least 6 characters'),
+	email: z.string("Invalid email address"),
+	password: z.string().min(6, "Password must be at least 6 characters"),
 });
 
 type LoginFormData = z.infer<typeof loginSchema>;
@@ -43,8 +43,8 @@ const Login = () => {
 	const [otpVisible, setOtpVisible] = useState(false);
 	const [resetVisible, setResetVisible] = useState(false);
 
-	const [forgotEmail, setForgotEmail] = useState('');
-	const [otp, setOtp] = useState('');
+	const [forgotEmail, setForgotEmail] = useState("");
+	const [otp, setOtp] = useState("");
 
 	return (
 		<div className="min-h-screen flex items-center justify-center bg-primary p-4 relative overflow-hidden">
@@ -68,7 +68,7 @@ const Login = () => {
 							iconLeft={<EmailIcon />}
 							label="Email"
 							placeholder="your.email@company.com"
-							{...register('email')}
+							{...register("email")}
 							type="email"
 						/>
 
@@ -77,11 +77,11 @@ const Login = () => {
 							iconLeft={<PasswordIcon />}
 							label="Password"
 							placeholder="Enter your password"
-							{...register('password')}
-							type={showPassword ? 'text' : 'password'}
+							{...register("password")}
+							type={showPassword ? "text" : "password"}
 							iconRight={
 								<button
-									aria-label={showPassword ? 'Hide password' : 'Show password'}
+									aria-label={showPassword ? "Hide password" : "Show password"}
 									className="text-medium hover:text-primary transition-colors"
 									type="button"
 									onClick={() => setShowPassword((prev) => !prev)}
@@ -151,7 +151,7 @@ const Login = () => {
 				onResetSuccess={() => {
 					setResetVisible(false);
 
-					alert('Password reset successfully! Please login.');
+					alert("Password reset successfully! Please login.");
 				}}
 			/>
 		</div>

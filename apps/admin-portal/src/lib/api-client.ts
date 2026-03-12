@@ -26,7 +26,15 @@ apiClient.interceptors.request.use((config) => {
 let refreshPromise: Promise<string | null> | null = null;
 
 function parseAccessTokenFromResponse(data: any): string {
-  return data?.accessToken || data?.token || data?.jwt || data?.data?.accessToken || data?.data?.token || data?.data?.jwt || "";
+  return (
+    data?.accessToken ||
+    data?.token ||
+    data?.jwt ||
+    data?.data?.accessToken ||
+    data?.data?.token ||
+    data?.data?.jwt ||
+    ""
+  );
 }
 
 function parseRefreshTokenFromResponse(data: any): string {
@@ -37,7 +45,8 @@ async function refreshTokenIfPossible() {
   const refreshToken = getStoredRefreshToken();
   if (!refreshToken) return null;
 
-  const refreshPath = import.meta.env.VITE_AUTH_REFRESH_PATH || "/api/auth/refresh";
+  const refreshPath =
+    import.meta.env.VITE_AUTH_REFRESH_PATH || "/api/auth/refresh";
   const { data } = await rawClient.post(refreshPath, { refreshToken });
   const nextAccessToken = parseAccessTokenFromResponse(data);
   if (!nextAccessToken) return null;
@@ -58,8 +67,12 @@ apiClient.interceptors.response.use(
     const message = String(error?.response?.data?.message ?? "").toLowerCase();
     const isAuthFailure = status === 401 || message.includes("invalid token");
     const isLoginOrRefreshCall =
-      String(originalRequest?.url ?? "").includes(import.meta.env.VITE_AUTH_LOGIN_PATH || "/api/auth/login") ||
-      String(originalRequest?.url ?? "").includes(import.meta.env.VITE_AUTH_REFRESH_PATH || "/api/auth/refresh");
+      String(originalRequest?.url ?? "").includes(
+        import.meta.env.VITE_AUTH_LOGIN_PATH || "/api/auth/login",
+      ) ||
+      String(originalRequest?.url ?? "").includes(
+        import.meta.env.VITE_AUTH_REFRESH_PATH || "/api/auth/refresh",
+      );
 
     if (!isAuthFailure || originalRequest._retry || isLoginOrRefreshCall) {
       return Promise.reject(error);

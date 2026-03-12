@@ -59,7 +59,11 @@ export function clearStoredToken() {
 }
 
 export function getStoredRefreshToken() {
-  return localStorage.getItem(AUTH_REFRESH_TOKEN_KEY) || readLegacyStore()?.refreshToken || null;
+  return (
+    localStorage.getItem(AUTH_REFRESH_TOKEN_KEY) ||
+    readLegacyStore()?.refreshToken ||
+    null
+  );
 }
 
 export function setStoredRefreshToken(token: string) {

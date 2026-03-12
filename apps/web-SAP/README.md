@@ -99,6 +99,7 @@ rm -rf .git &&\
 pnpm install &&\
 pnpm run setup
 ```
+
 ## Testing
 
 Unit testing is handled by React Testing Library and Vitest while End-to-End (E2E) Testing is conducted by Playwright.
@@ -189,8 +190,6 @@ A Dockerfile with an [NGINX](https://www.nginx.com) base image is also provided 
 
 Due to the vast array of tools, opinions, requirements and preferences a CI template is not included in this project.
 
-
-
 ## Installed Packages
 
 A simplified list can be found in the [Overview](#overview) section.
@@ -234,18 +233,3 @@ A simplified list can be found in the [Overview](#overview) section.
 
 - [React Hook Form](https://react-hook-form.com)
 - [Zod](https://zod.dev)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

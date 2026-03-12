@@ -37,7 +37,13 @@ export interface OrganizationDTO {
   contactEmail?: string;
   contactPhone?: string;
   companyAddress?: string;
-  hrUsers?: Array<{ id?: string; name?: string; email?: string; role?: string; status?: string }>;
+  hrUsers?: Array<{
+    id?: string;
+    name?: string;
+    email?: string;
+    role?: string;
+    status?: string;
+  }>;
   employeeCount?: number;
   hrCount?: number;
 }
@@ -64,7 +70,11 @@ function normalizeOrganization(raw: any): OrganizationDTO {
     domain: raw?.domain ?? "",
     status:
       raw?.status ??
-      (typeof raw?.active === "boolean" ? (raw.active ? "Active" : "Inactive") : "Active"),
+      (typeof raw?.active === "boolean"
+        ? raw.active
+          ? "Active"
+          : "Inactive"
+        : "Active"),
     createdAt: raw?.createdAt ?? raw?.created_at,
     updatedAt: raw?.updatedAt ?? raw?.updated_at,
     contactEmail: raw?.contactEmail ?? raw?.contact_email,
@@ -84,7 +94,7 @@ function normalizeOrganization(raw: any): OrganizationDTO {
           ? raw.empCount
           : typeof raw?._count?.users === "number"
             ? raw._count.users
-          : 0,
+            : 0,
     hrCount:
       typeof raw?.hrCount === "number"
         ? raw.hrCount
@@ -92,7 +102,7 @@ function normalizeOrganization(raw: any): OrganizationDTO {
           ? raw._count.users
           : users.length
             ? users.length
-          : 0,
+            : 0,
   };
 }
 
@@ -118,7 +128,10 @@ export async function getOrganizationById(id: string) {
   return normalizeOrganization(extractSinglePayload(data));
 }
 
-export async function updateOrganization(id: string, payload: UpdateOrganizationPayload) {
+export async function updateOrganization(
+  id: string,
+  payload: UpdateOrganizationPayload,
+) {
   const { data } = await apiClient.patch(`/api/organizations/${id}`, payload);
   return normalizeOrganization(extractSinglePayload(data));
 }

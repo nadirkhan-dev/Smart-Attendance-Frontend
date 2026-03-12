@@ -10,11 +10,16 @@ import { Separator } from "@/components/ui/separator";
 export default function SystemSettingsPage() {
   return (
     <AdminLayout>
-      <PageHeader title="System Settings" description="Configure system-wide preferences" />
+      <PageHeader
+        title="System Settings"
+        description="Configure system-wide preferences"
+      />
       <div className="max-w-2xl space-y-6">
         {/* General */}
         <Card>
-          <CardHeader><CardTitle className="text-base">General</CardTitle></CardHeader>
+          <CardHeader>
+            <CardTitle className="text-base">General</CardTitle>
+          </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label>System Name</Label>
@@ -29,7 +34,9 @@ export default function SystemSettingsPage() {
 
         {/* Email */}
         <Card>
-          <CardHeader><CardTitle className="text-base">Email Configuration</CardTitle></CardHeader>
+          <CardHeader>
+            <CardTitle className="text-base">Email Configuration</CardTitle>
+          </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label>SMTP Host</Label>
@@ -50,16 +57,35 @@ export default function SystemSettingsPage() {
 
         {/* Notifications */}
         <Card>
-          <CardHeader><CardTitle className="text-base">Notification Settings</CardTitle></CardHeader>
+          <CardHeader>
+            <CardTitle className="text-base">Notification Settings</CardTitle>
+          </CardHeader>
           <CardContent className="space-y-4">
             {[
-              { label: "Email Notifications", desc: "Send email alerts for system events", defaultOn: true },
-              { label: "New Organization Alerts", desc: "Notify when a new organization registers", defaultOn: true },
-              { label: "System Health Alerts", desc: "Get notified when system health degrades", defaultOn: false },
+              {
+                label: "Email Notifications",
+                desc: "Send email alerts for system events",
+                defaultOn: true,
+              },
+              {
+                label: "New Organization Alerts",
+                desc: "Notify when a new organization registers",
+                defaultOn: true,
+              },
+              {
+                label: "System Health Alerts",
+                desc: "Get notified when system health degrades",
+                defaultOn: false,
+              },
             ].map((item) => (
-              <div key={item.label} className="flex items-center justify-between">
+              <div
+                key={item.label}
+                className="flex items-center justify-between"
+              >
                 <div>
-                  <p className="text-sm font-medium text-foreground">{item.label}</p>
+                  <p className="text-sm font-medium text-foreground">
+                    {item.label}
+                  </p>
                   <p className="text-xs text-muted-foreground">{item.desc}</p>
                 </div>
                 <Switch defaultChecked={item.defaultOn} />
@@ -70,16 +96,35 @@ export default function SystemSettingsPage() {
 
         {/* Security */}
         <Card>
-          <CardHeader><CardTitle className="text-base">Security Settings</CardTitle></CardHeader>
+          <CardHeader>
+            <CardTitle className="text-base">Security Settings</CardTitle>
+          </CardHeader>
           <CardContent className="space-y-4">
             {[
-              { label: "Two-Factor Authentication", desc: "Require 2FA for all admin users", defaultOn: true },
-              { label: "Session Timeout", desc: "Automatically logout inactive users after 30 min", defaultOn: true },
-              { label: "IP Whitelisting", desc: "Restrict access to specific IP addresses", defaultOn: false },
+              {
+                label: "Two-Factor Authentication",
+                desc: "Require 2FA for all admin users",
+                defaultOn: true,
+              },
+              {
+                label: "Session Timeout",
+                desc: "Automatically logout inactive users after 30 min",
+                defaultOn: true,
+              },
+              {
+                label: "IP Whitelisting",
+                desc: "Restrict access to specific IP addresses",
+                defaultOn: false,
+              },
             ].map((item) => (
-              <div key={item.label} className="flex items-center justify-between">
+              <div
+                key={item.label}
+                className="flex items-center justify-between"
+              >
                 <div>
-                  <p className="text-sm font-medium text-foreground">{item.label}</p>
+                  <p className="text-sm font-medium text-foreground">
+                    {item.label}
+                  </p>
                   <p className="text-xs text-muted-foreground">{item.desc}</p>
                 </div>
                 <Switch defaultChecked={item.defaultOn} />
