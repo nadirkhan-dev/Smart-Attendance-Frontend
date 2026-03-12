@@ -144,7 +144,7 @@ export default function EmployeeActions({ employee }: { employee: Employee }) {
 						event.stopPropagation();
 						setOpen((previous) => !previous);
 					}}
-					className="p-1 hover:bg-gray-100 rounded-lg transition-colors"
+					className="cursor-pointer p-1 hover:bg-gray-100 rounded-lg transition-colors"
 				>
 					<MoreVertical className="w-4 h-4 text-gray-500" />
 				</button>
@@ -158,13 +158,13 @@ export default function EmployeeActions({ employee }: { employee: Employee }) {
 								top: menuPosition?.top ?? -9999,
 								left: menuPosition?.left ?? -9999,
 							}}
-							className="w-40 bg-white border border-gray-300 rounded-lg shadow-lg z-[9999] overflow-hidden"
+							className=" w-40 bg-white border border-gray-300 rounded-lg shadow-lg z-[9999] overflow-hidden"
 							role="menu"
 							aria-label="Employee actions"
 							data-placement={menuPosition?.placement}
 						>
 							<button
-								className="w-full text-left px-3 py-2 hover:bg-gray-100 text-sm"
+								className="cursor-pointer w-full text-left px-3 py-2 hover:bg-gray-100 text-sm"
 								onClick={() => {
 									setNewName(employee.name);
 									setShowUpdateNameModal(true);
@@ -175,7 +175,7 @@ export default function EmployeeActions({ employee }: { employee: Employee }) {
 							</button>
 
 							<button
-								className="w-full text-left px-3 py-2 hover:bg-gray-100 text-sm"
+								className="cursor-pointer w-full text-left px-3 py-2 hover:bg-gray-100 text-sm"
 								onClick={() => {
 									const nextRole = roleOptions.includes(employee.role)
 										? employee.role
@@ -189,7 +189,7 @@ export default function EmployeeActions({ employee }: { employee: Employee }) {
 							</button>
 
 							<button
-								className="w-full text-left px-3 py-2 text-red-600 hover:bg-red-50 text-sm"
+								className="cursor-pointer w-full text-left px-3 py-2 text-red-600 hover:bg-red-50 text-sm"
 								onClick={() => {
 									setShowDeleteModal(true);
 									setOpen(false);

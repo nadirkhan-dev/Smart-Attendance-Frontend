@@ -124,9 +124,9 @@ const Login = () => {
                             hover:bg-primary/90 hover:shadow-xl
                             active:scale-95
                             focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50
-                           disabled:opacity-70 disabled:cursor-not-allowed"
+                           disabled:opacity-70 disabled:cursor-n-allowed"
 						>
-							{loginMutation.isPending ? "Loging in..." : "Log in"}{" "}
+							{loginMutation.isPending ? "Logging in..." : "Log in"}{" "}
 						</button>
 					</form>
 				</div>

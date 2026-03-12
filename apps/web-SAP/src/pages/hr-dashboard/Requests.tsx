@@ -38,7 +38,7 @@ export default function HrRequests() {
 	);
 
 	return (
-		<div className="space-y-6 max-w-7xl mx-auto px-3 sm:px-0">
+		<div className="space-y-6 max-w-7xl mx-auto px-3 sm:px-0 animate-[fadeSlideDown_.25s_ease-out]">
 			{/* HEADER */}
 			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 				<div>

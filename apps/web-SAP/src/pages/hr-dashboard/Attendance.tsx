@@ -13,6 +13,7 @@ import GlobalLoader from "../../components/common/GlobalLoader";
 import PaginatedTable from "../../components/common/PaginatedTable";
 import BulkEditModal from "../../components/hr-dashboard/attendance/BulkEditModal";
 import { Column } from "../../components/common/Table";
+import { Dropdown } from "../../components/common/Dropdown";
 
 export default function HRAttendance() {
 	const { data: allRecords = [], isLoading } = useAttendance();
@@ -49,6 +50,34 @@ export default function HRAttendance() {
 		[filteredData, statusFilter]
 	);
 
+	const departmentOptions = useMemo(
+		() => [
+			"All Departments",
+			...Array.from(
+				new Set(
+					allRecords
+						.map((r) => r.department)
+						.filter((d): d is string => Boolean(d))
+				)
+			),
+		],
+		[allRecords]
+	);
+
+	const locationOptions = useMemo(
+		() => [
+			"All Locations",
+			...Array.from(
+				new Set(
+					allRecords
+						.map((r) => r.location)
+						.filter((l): l is string => Boolean(l))
+				)
+			),
+		],
+		[allRecords]
+	);
+
 	// Missing checkouts count
 	const missingCount = useMemo(
 		() => allRecords.filter((r) => r.status === "Missing Checkout").length,
@@ -81,7 +110,7 @@ export default function HRAttendance() {
 	if (isLoading) return <GlobalLoader />;
 
 	return (
-		<div className="space-y-6 px-2 sm:px-6">
+		<div className="space-y-6 px-2 sm:px-6 animate-[fadeSlideDown_.25s_ease-out]">
 			<AttendanceAlertBanner count={missingCount} />
 
 			{/* HEADER */}
@@ -121,27 +150,17 @@ export default function HRAttendance() {
 						className="w-full lg:max-w-md"
 					/>
 
-					<select
-						value={selectedDepartment}
-						onChange={(e) => setSelectedDepartment(e.target.value)}
-						className="border border-gray-300 rounded-lg px-3 py-2 w-full lg:w-auto"
-					>
-						<option>All Departments</option>
-						{[...new Set(allRecords.map((r) => r.department))].map((d) => (
-							<option key={d}>{d}</option>
-						))}
-					</select>
+					<Dropdown
+						months={departmentOptions}
+						selectedMonth={selectedDepartment}
+						setSelectedMonth={setSelectedDepartment}
+					/>
 
-					<select
-						value={selectedLocation}
-						onChange={(e) => setSelectedLocation(e.target.value)}
-						className="border border-gray-300 rounded-lg px-3 py-2 w-full lg:w-auto"
-					>
-						<option>All Locations</option>
-						{[...new Set(allRecords.map((r) => r.location))].map((l) => (
-							<option key={l}>{l}</option>
-						))}
-					</select>
+					<Dropdown
+						months={locationOptions}
+						selectedMonth={selectedLocation}
+						setSelectedMonth={setSelectedLocation}
+					/>
 
 					<Button onClick={applyFilters} className="w-full lg:w-auto">
 						<Save className="w-4 h-4 mr-1" /> Apply

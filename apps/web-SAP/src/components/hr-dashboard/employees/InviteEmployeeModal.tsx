@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Button from "../../common/Button";
 import { useHrEmployeesStore } from "../../../store/hr-dashboard/hrEmployees.store";
 
@@ -15,13 +15,36 @@ export default function InviteEmployeeModal({ open, onClose }: any) {
 
 	// Keep mounted long enough to play exit animation
 	const [mounted, setMounted] = useState(false);
+	const closeTimeoutRef = useRef<number | null>(null);
 
 	useEffect(() => {
-		if (open) setMounted(true);
-	}, [open]);
+		if (open) {
+			if (closeTimeoutRef.current !== null) {
+				window.clearTimeout(closeTimeoutRef.current);
+				closeTimeoutRef.current = null;
+			}
+			setMounted(true);
+			return;
+		}
 
-	useEffect(() => {
 		if (!mounted) return;
+
+		// Fallback unmount in case transitionend doesn't fire
+		closeTimeoutRef.current = window.setTimeout(() => {
+			setMounted(false);
+			closeTimeoutRef.current = null;
+		}, 220);
+
+		return () => {
+			if (closeTimeoutRef.current !== null) {
+				window.clearTimeout(closeTimeoutRef.current);
+				closeTimeoutRef.current = null;
+			}
+		};
+	}, [open, mounted]);
+
+	useEffect(() => {
+		if (!open) return;
 
 		const onKeyDown = (e: KeyboardEvent) => {
 			if (e.key === "Escape") onClose?.();
@@ -37,7 +60,7 @@ export default function InviteEmployeeModal({ open, onClose }: any) {
 			window.removeEventListener("keydown", onKeyDown);
 			document.body.style.overflow = prevOverflow;
 		};
-	}, [mounted, onClose]);
+	}, [open, onClose]);
 
 	const ui = useMemo(() => {
 		const overlay =
@@ -68,19 +91,22 @@ export default function InviteEmployeeModal({ open, onClose }: any) {
 
 	const handleOverlayClick = () => onClose?.();
 
-	const handleCardTransitionEnd = () => {
-		if (!open) setMounted(false);
-	};
-
 	if (!mounted) return null;
 
-	const overlayState = open ? "opacity-100" : "opacity-0";
+	const overlayState = open
+		? "opacity-100 pointer-events-auto"
+		: "opacity-0 pointer-events-none";
 	const cardState = open
 		? "opacity-100 translate-y-0 scale-100"
 		: "opacity-0 translate-y-3 scale-[0.98]";
+	const wrapperState = open ? "pointer-events-auto" : "pointer-events-none";
 
 	return (
-		<div className={ui.overlay} role="dialog" aria-modal="true">
+		<div
+			className={`${ui.overlay} ${wrapperState}`}
+			role="dialog"
+			aria-modal="true"
+		>
 			<div
 				className={`${ui.overlayBg} ${overlayState}`}
 				onClick={handleOverlayClick}
@@ -89,7 +115,6 @@ export default function InviteEmployeeModal({ open, onClose }: any) {
 			<div
 				className={`${ui.cardBase} ${cardState}`}
 				onClick={(e) => e.stopPropagation()}
-				onTransitionEnd={handleCardTransitionEnd}
 			>
 				<div className={ui.glow} />
 

@@ -9,6 +9,7 @@ import { useLoaderStore } from "../../store/ui/loader.store";
 import PaginatedTable from "../../components/common/PaginatedTable";
 import { employeeColumns } from "../../components/hr-dashboard/employees/EmployeesTable";
 import InviteEmployeeModal from "../../components/hr-dashboard/employees/InviteEmployeeModal";
+import { Dropdown } from "../../components/common/Dropdown";
 
 const MONTHS = [
 	"All",
@@ -74,7 +75,7 @@ export default function HREmployees() {
 	if (loading) return <GlobalLoader />;
 
 	return (
-		<div className="w-full min-h-screen bg-gray-50 p-6 flex flex-col gap-6">
+		<div className="w-full min-h-screen bg-gray-50 p-6 flex flex-col gap-6 animate-[fadeSlideDown_.25s_ease-out]">
 			{/* HEADER */}
 			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 				<div>
@@ -114,18 +115,12 @@ export default function HREmployees() {
 						className="w-full sm:max-w-md"
 					/>
 
-					<div className="flex gap-2 flex-wrap">
-						<select
-							value={selectedMonth}
-							onChange={(event) => setSelectedMonth(event.target.value)}
-							className=" bg-gray-200 border border-gray-300 rounded-lg px-3 py-2 text-sm"
-						>
-							{MONTHS.map((month) => (
-								<option key={month} value={month}>
-									{month}
-								</option>
-							))}
-						</select>
+					<div className="flex gap-2 flex-wrap ">
+						<Dropdown
+							months={MONTHS}
+							selectedMonth={selectedMonth}
+							setSelectedMonth={setSelectedMonth}
+						/>
 
 						<Button
 							variant="secondary"

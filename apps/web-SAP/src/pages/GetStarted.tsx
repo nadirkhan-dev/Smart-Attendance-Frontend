@@ -25,7 +25,7 @@ const GetStarted = () => {
 	];
 
 	return (
-		<div className="min-h-screen bg-primary flex flex-col">
+		<div className="min-h-screen bg-primary flex flex-col animate-[fadeSlideDown_.25s_ease-out]">
 			<div className="w-full pt-8 pb-4 px-4">
 				<div className="flex justify-center gap-2">
 					<div className="h-1 w-32 bg-white rounded-full" />
