@@ -2,7 +2,6 @@
   "name": "smart-attendance-portal",
   "version": "1.0.0",
   "private": true,
- 
   "description": "",
   "main": "index.js",
   "scripts": {
@@ -17,21 +16,31 @@
     "lint": "nx run-many -t lint",
     "lint:affected": "nx affected -t lint",
     "graph": "nx graph",
-    "format": "nx format:write"
+    "format": "nx format:write",
+    "prepare": "husky install"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "packageManager": "pnpm@10.20.0",
   "devDependencies": {
-    "nx": "22.5.4",
-    "@nx/vite": "22.5.4",
+    "@nx/eslint": "22.5.4",
+    "@nx/jest": "22.5.4",
     "@nx/js": "22.5.4",
+    "@nx/playwright": "22.5.4",
     "@nx/react": "22.5.4",
     "@nx/react-native": "22.5.4",
-    "@nx/eslint": "22.5.4",
-    "@nx/playwright": "22.5.4",
-    "@nx/jest": "22.5.4"
+    "@nx/vite": "22.5.4",
+    "husky": "^9.1.7",
+    "lint-staged": "^15.4.3",
+    "nx": "22.5.4",
+    "prettier": "^3.8.1",
+    "typescript": "^5.9.3"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx,json,css,scss,md,yml,yaml}": [
+      "prettier --write"
+    ]
   },
   "pnpm": {
     "onlyBuiltDependencies": [
