@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { MoreVertical } from "lucide-react";
 import { useHrEmployeesStore } from "../../../store/hr-dashboard/hrEmployees.store";
 import { useAuthStore } from "../../../store/auth/auth.store";
@@ -20,15 +21,60 @@ export default function EmployeeActions({ employee }: { employee: Employee }) {
 	const [newRole, setNewRole] = useState(employee.role);
 
 	const dropdownRef = useRef<HTMLDivElement>(null);
+	const menuRef = useRef<HTMLDivElement>(null);
+	const buttonRef = useRef<HTMLButtonElement>(null);
 	const deleteModalRef = useRef<HTMLDivElement>(null);
 	const updateNameModalRef = useRef<HTMLDivElement>(null);
 	const updateRoleModalRef = useRef<HTMLDivElement>(null);
+	const [menuPosition, setMenuPosition] = useState<{
+		top: number;
+		left: number;
+		placement: "top" | "bottom";
+	} | null>(null);
+
+	const updateMenuPosition = useCallback(() => {
+		const anchor = buttonRef.current;
+		const menu = menuRef.current;
+		if (!anchor || !menu) return;
+
+		const rect = anchor.getBoundingClientRect();
+
+		// Measure after render to support dynamic menu height.
+		const menuRect = menu.getBoundingClientRect();
+		const menuWidth = menuRect.width || 160;
+		const menuHeight = menuRect.height || 140;
+		const gap = 8;
+		const viewportPadding = 8;
+
+		const spaceBelow = window.innerHeight - rect.bottom;
+		const placement: "top" | "bottom" =
+			spaceBelow >= menuHeight + gap ? "bottom" : "top";
+
+		const desiredTop =
+			placement === "bottom" ? rect.bottom + gap : rect.top - menuHeight - gap;
+		const desiredLeft = rect.right - menuWidth;
+
+		const clampedTop = Math.max(
+			viewportPadding,
+			Math.min(desiredTop, window.innerHeight - menuHeight - viewportPadding)
+		);
+		const clampedLeft = Math.max(
+			viewportPadding,
+			Math.min(desiredLeft, window.innerWidth - menuWidth - viewportPadding)
+		);
+
+		setMenuPosition({ top: clampedTop, left: clampedLeft, placement });
+	}, []);
 
 	useEffect(() => {
 		const handleClickOutside = (event: MouseEvent) => {
 			const target = event.target as Node;
 
-			if (dropdownRef.current && !dropdownRef.current.contains(target)) {
+			const clickedInsideTrigger =
+				dropdownRef.current?.contains(target) ?? false;
+			const clickedInsideMenu = menuRef.current?.contains(target) ?? false;
+
+			if (!clickedInsideTrigger && !clickedInsideMenu) {
 				setOpen(false);
 			}
 			if (deleteModalRef.current && !deleteModalRef.current.contains(target)) {
@@ -47,26 +93,41 @@ export default function EmployeeActions({ employee }: { employee: Employee }) {
 				setShowUpdateRoleModal(false);
 			}
 		};
-
 		document.addEventListener("mousedown", handleClickOutside);
 		return () => document.removeEventListener("mousedown", handleClickOutside);
 	}, []);
+	useEffect(() => {
+		if (!open) return;
+
+		// Position after menu mounts.
+		queueMicrotask(() => updateMenuPosition());
+
+		const handleReposition = () => updateMenuPosition();
+		window.addEventListener("resize", handleReposition);
+		// Capture scrolls from any scroll container (table body, etc.).
+		window.addEventListener("scroll", handleReposition, true);
+
+		return () => {
+			window.removeEventListener("resize", handleReposition);
+			window.removeEventListener("scroll", handleReposition, true);
+		};
+	}, [open, updateMenuPosition]);
 
 	const handleDelete = () => {
-		deleteUser(employee.id);
+		void deleteUser(employee.id);
 		setShowDeleteModal(false);
 	};
 
 	const handleUpdateName = () => {
 		if (newName.trim()) {
-			updateUser(employee.id, { name: newName });
+			void updateUser(employee.id, { name: newName });
 			setShowUpdateNameModal(false);
 		}
 	};
 
 	const handleUpdateRole = () => {
 		if (newRole.trim()) {
-			updateUserRole(employee.id, newRole);
+			void updateUserRole(employee.id, newRole);
 			setShowUpdateRoleModal(false);
 		}
 	};
@@ -74,52 +135,71 @@ export default function EmployeeActions({ employee }: { employee: Employee }) {
 	return (
 		<>
 			{/* ---------- ACTION DROPDOWN ---------- */}
-			<div className="relative" ref={dropdownRef}>
+			<div className="relative w-full" ref={dropdownRef}>
 				<button
-					onClick={() => setOpen(!open)}
+					type="button"
+					ref={buttonRef}
+					onClick={(event) => {
+						event.preventDefault();
+						event.stopPropagation();
+						setOpen((previous) => !previous);
+					}}
 					className="p-1 hover:bg-gray-100 rounded-lg transition-colors"
 				>
 					<MoreVertical className="w-4 h-4 text-gray-500" />
 				</button>
 
-				{open && (
-					<div className="absolute right-0 mt-2 w-40 bg-white border border-gray-300 rounded-lg shadow-lg z-50">
-						<button
-							className="w-full text-left px-3 py-2 hover:bg-gray-100 text-sm"
-							onClick={() => {
-								setNewName(employee.name);
-								setShowUpdateNameModal(true);
-								setOpen(false);
+				{open &&
+					createPortal(
+						<div
+							ref={menuRef}
+							style={{
+								position: "fixed",
+								top: menuPosition?.top ?? -9999,
+								left: menuPosition?.left ?? -9999,
 							}}
+							className="w-40 bg-white border border-gray-300 rounded-lg shadow-lg z-[9999] overflow-hidden"
+							role="menu"
+							aria-label="Employee actions"
+							data-placement={menuPosition?.placement}
 						>
-							Update User
-						</button>
+							<button
+								className="w-full text-left px-3 py-2 hover:bg-gray-100 text-sm"
+								onClick={() => {
+									setNewName(employee.name);
+									setShowUpdateNameModal(true);
+									setOpen(false);
+								}}
+							>
+								Update User
+							</button>
 
-						<button
-							className="w-full text-left px-3 py-2 hover:bg-gray-100 text-sm"
-							onClick={() => {
-								const nextRole = roleOptions.includes(employee.role)
-									? employee.role
-									: (roleOptions[0] ?? "USER");
-								setNewRole(nextRole);
-								setShowUpdateRoleModal(true);
-								setOpen(false);
-							}}
-						>
-							Update Role
-						</button>
+							<button
+								className="w-full text-left px-3 py-2 hover:bg-gray-100 text-sm"
+								onClick={() => {
+									const nextRole = roleOptions.includes(employee.role)
+										? employee.role
+										: (roleOptions[0] ?? "USER");
+									setNewRole(nextRole);
+									setShowUpdateRoleModal(true);
+									setOpen(false);
+								}}
+							>
+								Update Role
+							</button>
 
-						<button
-							className="w-full text-left px-3 py-2 text-red-600 hover:bg-red-50 text-sm"
-							onClick={() => {
-								setShowDeleteModal(true);
-								setOpen(false);
-							}}
-						>
-							Delete
-						</button>
-					</div>
-				)}
+							<button
+								className="w-full text-left px-3 py-2 text-red-600 hover:bg-red-50 text-sm"
+								onClick={() => {
+									setShowDeleteModal(true);
+									setOpen(false);
+								}}
+							>
+								Delete
+							</button>
+						</div>,
+						document.body
+					)}
 			</div>
 
 			{/* ---------- DELETE CONFIRMATION MODAL ---------- */}
@@ -168,7 +248,7 @@ export default function EmployeeActions({ employee }: { employee: Employee }) {
 							type="text"
 							className="w-full border border-gray-300 rounded-lg px-3 py-2 mb-4 text-sm"
 							value={newName}
-							onChange={(e) => setNewName(e.target.value)}
+							onChange={(event) => setNewName(event.target.value)}
 						/>
 						<div className="flex flex-col sm:flex-row justify-center gap-4">
 							<button

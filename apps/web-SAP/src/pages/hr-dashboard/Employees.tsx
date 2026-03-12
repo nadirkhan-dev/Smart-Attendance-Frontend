@@ -10,6 +10,22 @@ import PaginatedTable from "../../components/common/PaginatedTable";
 import { employeeColumns } from "../../components/hr-dashboard/employees/EmployeesTable";
 import InviteEmployeeModal from "../../components/hr-dashboard/employees/InviteEmployeeModal";
 
+const MONTHS = [
+	"All",
+	"January",
+	"February",
+	"March",
+	"April",
+	"May",
+	"June",
+	"July",
+	"August",
+	"September",
+	"October",
+	"November",
+	"December",
+];
+
 export default function HREmployees() {
 	const { employees, fetchEmployees } = useHrEmployeesStore();
 	const { loading } = useLoaderStore();
@@ -17,38 +33,22 @@ export default function HREmployees() {
 	const [selectedDept, setSelectedDept] = useState("All Departments");
 	const [showFilters, setShowFilters] = useState(false);
 	const [selectedMonth, setSelectedMonth] = useState("All");
-
-	// ✅ NEW STATE
 	const [openInvite, setOpenInvite] = useState(false);
 
-	const months = [
-		"All",
-		"January",
-		"February",
-		"March",
-		"April",
-		"May",
-		"June",
-		"July",
-		"August",
-		"September",
-		"October",
-		"November",
-		"December",
-	];
-
 	useEffect(() => {
-		fetchEmployees();
-	}, []);
+		void fetchEmployees();
+	}, [fetchEmployees]);
 
 	const finalFiltered = useMemo(() => {
-		return employees.filter((e) => {
+		return employees.filter((employee) => {
 			const deptMatch =
-				selectedDept === "All Departments" || e.department === selectedDept;
+				selectedDept === "All Departments" ||
+				employee.department === selectedDept;
 
 			const monthMatch =
 				selectedMonth === "All" ||
-				new Date(e.createdAt).getMonth() === months.indexOf(selectedMonth) - 1;
+				new Date(employee.createdAt).getMonth() ===
+					MONTHS.indexOf(selectedMonth) - 1;
 
 			return deptMatch && monthMatch;
 		});
@@ -57,7 +57,7 @@ export default function HREmployees() {
 	const uniqueDepartments = useMemo(
 		() => [
 			"All Departments",
-			...Array.from(new Set(employees.map((e) => e.department))),
+			...Array.from(new Set(employees.map((employee) => employee.department))),
 		],
 		[employees]
 	);
@@ -74,7 +74,7 @@ export default function HREmployees() {
 	if (loading) return <GlobalLoader />;
 
 	return (
-		<div className="space-y-6">
+		<div className="w-full min-h-screen bg-gray-50 p-6 flex flex-col gap-6">
 			{/* HEADER */}
 			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 				<div>
@@ -86,8 +86,7 @@ export default function HREmployees() {
 					</p>
 				</div>
 
-				<div className="flex gap-2">
-					{/* ✅ INVITE BUTTON */}
+				<div className="flex gap-2 flex-wrap">
 					<Button
 						variant="dark"
 						className="w-full sm:w-auto"
@@ -115,15 +114,15 @@ export default function HREmployees() {
 						className="w-full sm:max-w-md"
 					/>
 
-					<div className="flex gap-2">
+					<div className="flex gap-2 flex-wrap">
 						<select
 							value={selectedMonth}
-							onChange={(e) => setSelectedMonth(e.target.value)}
+							onChange={(event) => setSelectedMonth(event.target.value)}
 							className=" bg-gray-200 border border-gray-300 rounded-lg px-3 py-2 text-sm"
 						>
-							{months.map((m) => (
-								<option key={m} value={m}>
-									{m}
+							{MONTHS.map((month) => (
+								<option key={month} value={month}>
+									{month}
 								</option>
 							))}
 						</select>
@@ -155,7 +154,7 @@ export default function HREmployees() {
 			</div>
 
 			{/* TABLE */}
-			<div className="overflow-x-auto">
+			<div className="w-full flex-1 min-h-0 rounded-xl shadow bg-white border border-gray-200 overflow-hidden">
 				<PaginatedTable
 					columns={employeeColumns}
 					data={finalFiltered}
@@ -164,7 +163,7 @@ export default function HREmployees() {
 				/>
 			</div>
 
-			{/* ✅ INVITE MODAL */}
+			{/* INVITE MODAL */}
 			<InviteEmployeeModal
 				open={openInvite}
 				onClose={() => setOpenInvite(false)}

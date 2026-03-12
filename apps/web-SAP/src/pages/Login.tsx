@@ -15,7 +15,7 @@ import OtpVerificationModal from "../components/modal/OtpVerificationModal";
 import ResetPasswordModal from "../components/modal/ResetPasswordModal";
 
 const loginSchema = z.object({
-	email: z.string("Invalid email address"),
+	email: z.string().email("Invalid email address"),
 	password: z.string().min(6, "Password must be at least 6 characters"),
 });
 
@@ -23,6 +23,7 @@ type LoginFormData = z.infer<typeof loginSchema>;
 
 const Login = () => {
 	const [showPassword, setShowPassword] = useState(false);
+	const [submitError, setSubmitError] = useState("");
 
 	const loginMutation = useLoginMutation();
 
@@ -35,7 +36,13 @@ const Login = () => {
 	});
 
 	const onSubmit = (data: LoginFormData) => {
-		loginMutation.mutate(data);
+		setSubmitError("");
+
+		loginMutation.mutate(data, {
+			onError: (error: any) => {
+				setSubmitError(error?.message || "Login Failed");
+			},
+		});
 	};
 
 	/** Forgot Password Flow States */
@@ -104,20 +111,25 @@ const Login = () => {
 							</a>
 						</div>
 
+						{submitError && (
+							<p className="text-sm text-red-500">{submitError}</p>
+						)}
+
 						<button
-							className="w-full cursor-pointer rounded-xl bg-primary py-3 font-medium text-white shadow-lg shadow-primary/30 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50"
 							type="submit"
 							disabled={loginMutation.isPending}
 							aria-busy={loginMutation.isPending}
+							className="w-full cursor-pointer rounded-xl bg-primary py-3 font-medium text-white shadow-lg shadow-primary/30
+                            transition-all duration-200
+                            hover:bg-primary/90 hover:shadow-xl
+                            active:scale-95
+                            focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50
+                           disabled:opacity-70 disabled:cursor-not-allowed"
 						>
-							Log in
+							{loginMutation.isPending ? "Loging in..." : "Log in"}{" "}
 						</button>
 					</form>
 				</div>
-
-				<p className="mt-8 text-center text-xs text-white/70">
-					CheckPoint v1.2.4 · © 2025 Acme Corporation
-				</p>
 			</div>
 
 			{/* MODALS */}
