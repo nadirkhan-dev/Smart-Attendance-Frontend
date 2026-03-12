@@ -6,56 +6,56 @@ import type { LoginRequest, NormalizedLoginResponse } from "./auth.type";
 import type { AxiosError } from "axios";
 
 function isEmployeeRole(role?: string) {
-  const r = (role ?? "").toUpperCase();
-  return r === "EMPLOYEE" || r === "USER";
+	const r = (role ?? "").toUpperCase();
+	return r === "EMPLOYEE" || r === "USER";
 }
 
 function isSuperAdminRole(role?: string) {
-  const r = (role ?? "").toUpperCase();
-  return r === "SUPER_ADMIN" || r === "SUPERADMIN";
+	const r = (role ?? "").toUpperCase();
+	return r === "SUPER_ADMIN" || r === "SUPERADMIN";
 }
 
 function getSuperAdminPortalUrl() {
-  return import.meta.env.VITE_SUPER_ADMIN_PORTAL_URL?.trim();
+	return import.meta.env.VITE_SUPER_ADMIN_PORTAL_URL?.trim();
 }
 
 function getRedirectPath(role?: string) {
-  return isEmployeeRole(role) ? "/employee-dashboard" : "/hr-dashboard";
+	return isEmployeeRole(role) ? "/employee-dashboard" : "/hr-dashboard";
 }
 
 export function useLoginMutation() {
-  const router = useRouter();
-  const setSession = useAuthStore((s) => s.setSession);
+	const router = useRouter();
+	const setSession = useAuthStore((s) => s.setSession);
 
-  return useMutation<
-    NormalizedLoginResponse,
-    AxiosError<{ message: string }>,
-    LoginRequest
-  >({
-    mutationFn: authApi.login,
+	return useMutation<
+		NormalizedLoginResponse,
+		AxiosError<{ message: string }>,
+		LoginRequest
+	>({
+		mutationFn: authApi.login,
 
-    onSuccess: (data) => {
-      setSession({
-        user: data.user,
-        refreshToken: data.refreshToken ?? null,
-        accessToken: data.accessToken,
-      });
+		onSuccess: (data) => {
+			setSession({
+				user: data.user,
+				refreshToken: data.refreshToken ?? null,
+				accessToken: data.accessToken,
+			});
 
-      const superAdminPortalUrl = getSuperAdminPortalUrl();
-      if (isSuperAdminRole(data.user.role) && superAdminPortalUrl) {
-        window.location.assign(superAdminPortalUrl);
-        return;
-      }
+			const superAdminPortalUrl = getSuperAdminPortalUrl();
+			if (isSuperAdminRole(data.user.role) && superAdminPortalUrl) {
+				window.location.assign(superAdminPortalUrl);
+				return;
+			}
 
-      router.history.push(getRedirectPath(data.user.role));
-    },
+			router.history.push(getRedirectPath(data.user.role));
+		},
 
-    onError: (err) => {
-      console.error(
-        "Login failed:",
-        err.response?.status,
-        err.response?.data?.message ?? err.message
-      );
-    },
-  });
+		onError: (err) => {
+			console.error(
+				"Login failed:",
+				err.response?.status,
+				err.response?.data?.message ?? err.message
+			);
+		},
+	});
 }

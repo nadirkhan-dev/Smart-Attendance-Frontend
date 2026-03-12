@@ -38,7 +38,9 @@ const createOrganizationSchema = z.object({
     }),
   contactPhone: z.string().optional(),
   companyAddress: z.string().optional(),
-  hrUsers: z.array(hrUserSchema).min(1, "At least one HR administrator is required"),
+  hrUsers: z
+    .array(hrUserSchema)
+    .min(1, "At least one HR administrator is required"),
 });
 
 type CreateOrganizationFormValues = z.infer<typeof createOrganizationSchema>;
@@ -69,7 +71,9 @@ export default function CreateOrganizationPage() {
       contactEmail: "",
       contactPhone: "",
       companyAddress: "",
-      hrUsers: [{ firstName: "", lastName: "", email: "", phone: "", designation: "" }],
+      hrUsers: [
+        { firstName: "", lastName: "", email: "", phone: "", designation: "" },
+      ],
     },
   });
 
@@ -80,7 +84,10 @@ export default function CreateOrganizationPage() {
 
   const mapBackendFieldToFormField = (field: string) => {
     const normalized = field.replace(/\[(\d+)\]/g, ".$1");
-    const fieldMap: Record<string, keyof CreateOrganizationFormValues | string> = {
+    const fieldMap: Record<
+      string,
+      keyof CreateOrganizationFormValues | string
+    > = {
       "organization.name": "organizationName",
       "organization.domain": "domain",
       "organization.contactEmail": "contactEmail",
@@ -110,13 +117,22 @@ export default function CreateOrganizationPage() {
 
       const lowered = fallbackMessage.toLowerCase();
       if (lowered.includes("domain") && lowered.includes("exist")) {
-        setError("domain", { type: "server", message: "Domain already exists" });
+        setError("domain", {
+          type: "server",
+          message: "Domain already exists",
+        });
       }
       if (lowered.includes("invalid email domain")) {
-        setError("contactEmail", { type: "server", message: "Invalid email domain" });
+        setError("contactEmail", {
+          type: "server",
+          message: "Invalid email domain",
+        });
       }
       if (lowered.includes("hr email") && lowered.includes("exist")) {
-        setError("hrUsers.0.email", { type: "server", message: "HR email already exists" });
+        setError("hrUsers.0.email", {
+          type: "server",
+          message: "HR email already exists",
+        });
       }
     }
 
@@ -155,7 +171,10 @@ export default function CreateOrganizationPage() {
 
   return (
     <AdminLayout>
-      <PageHeader title="Create Organization" description="Add a new organization along with HR administrator(s)" />
+      <PageHeader
+        title="Create Organization"
+        description="Add a new organization along with HR administrator(s)"
+      />
 
       <div className="space-y-6 max-w-3xl">
         {/* Company Details */}
@@ -169,40 +188,66 @@ export default function CreateOrganizationPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Organization Name *</Label>
-                <Input placeholder="Enter organization name" {...register("organizationName")} />
+                <Input
+                  placeholder="Enter organization name"
+                  {...register("organizationName")}
+                />
                 {errors.organizationName && (
-                  <p className="text-sm text-destructive">{errors.organizationName.message}</p>
+                  <p className="text-sm text-destructive">
+                    {errors.organizationName.message}
+                  </p>
                 )}
               </div>
               <div className="space-y-2">
                 <Label>Domain *</Label>
                 <Input placeholder="e.g. company.com" {...register("domain")} />
                 {errors.domain && (
-                  <p className="text-sm text-destructive">{errors.domain.message}</p>
+                  <p className="text-sm text-destructive">
+                    {errors.domain.message}
+                  </p>
                 )}
               </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Contact Email</Label>
-                <Input type="email" placeholder="admin@company.com" {...register("contactEmail")} />
+                <Input
+                  type="email"
+                  placeholder="admin@company.com"
+                  {...register("contactEmail")}
+                />
                 {errors.contactEmail && (
-                  <p className="text-sm text-destructive">{errors.contactEmail.message}</p>
+                  <p className="text-sm text-destructive">
+                    {errors.contactEmail.message}
+                  </p>
                 )}
               </div>
               <div className="space-y-2">
                 <Label>Contact Phone</Label>
-                <Input type="tel" placeholder="+1 (555) 000-0000" {...register("contactPhone")} />
+                <Input
+                  type="tel"
+                  placeholder="+1 (555) 000-0000"
+                  {...register("contactPhone")}
+                />
                 {errors.contactPhone && (
-                  <p className="text-sm text-destructive">{errors.contactPhone.message}</p>
+                  <p className="text-sm text-destructive">
+                    {errors.contactPhone.message}
+                  </p>
                 )}
               </div>
             </div>
             <div className="space-y-2">
               <Label>Company Address</Label>
-              <Textarea placeholder="Enter full company address" className="resize-none" rows={2} {...register("companyAddress")} />
+              <Textarea
+                placeholder="Enter full company address"
+                className="resize-none"
+                rows={2}
+                {...register("companyAddress")}
+              />
               {errors.companyAddress && (
-                <p className="text-sm text-destructive">{errors.companyAddress.message}</p>
+                <p className="text-sm text-destructive">
+                  {errors.companyAddress.message}
+                </p>
               )}
             </div>
           </CardContent>
@@ -220,17 +265,26 @@ export default function CreateOrganizationPage() {
                 variant="outline"
                 size="sm"
                 onClick={() =>
-                  append({ firstName: "", lastName: "", email: "", phone: "", designation: "" })
+                  append({
+                    firstName: "",
+                    lastName: "",
+                    email: "",
+                    phone: "",
+                    designation: "",
+                  })
                 }
               >
                 <Plus className="h-4 w-4 mr-1" /> Add HR
               </Button>
             </div>
             <p className="text-sm text-muted-foreground">
-              At least one HR administrator is required. They will receive login credentials via email.
+              At least one HR administrator is required. They will receive login
+              credentials via email.
             </p>
             {errors.hrUsers?.message && (
-              <p className="text-sm text-destructive">{errors.hrUsers.message}</p>
+              <p className="text-sm text-destructive">
+                {errors.hrUsers.message}
+              </p>
             )}
           </CardHeader>
           <CardContent className="space-y-6">
@@ -239,7 +293,9 @@ export default function CreateOrganizationPage() {
                 key={field.id}
                 className={cn(
                   "rounded-md",
-                  errors.hrUsers?.[index] ? "border border-destructive/50 p-3" : "",
+                  errors.hrUsers?.[index]
+                    ? "border border-destructive/50 p-3"
+                    : "",
                 )}
               >
                 {index > 0 && <Separator className="mb-6" />}
@@ -360,10 +416,11 @@ export default function CreateOrganizationPage() {
           <Button onClick={handleSubmit(onSubmit)} disabled={isSubmitting}>
             {isSubmitting ? "Creating Organization..." : "Create Organization"}
           </Button>
-          <Button variant="outline" onClick={() => navigate("/organizations")}>Cancel</Button>
+          <Button variant="outline" onClick={() => navigate("/organizations")}>
+            Cancel
+          </Button>
         </div>
       </div>
     </AdminLayout>
   );
 }
-

@@ -4,26 +4,26 @@ import Navbar from "./Navbar";
 import { useSidebarStore } from "../../store/sidebar.store";
 
 export default function Layout() {
-  const { isExpanded } = useSidebarStore();
+	const { isExpanded } = useSidebarStore();
 
-  return (
-    <div className="flex">
-      <Sidebar />
+	return (
+		<div className="flex">
+			<Sidebar />
 
-      <div
-        className={`
+			<div
+				className={`
           flex-1 transition-all duration-300
           ml-0
           md:ml-20
           ${isExpanded ? "md:ml-64" : ""}
           lg:ml-64
         `}
-      >
-        <Navbar />
-        <main className="p-4 sm:p-6 bg-gray-50 min-h-screen">
-          <Outlet />
-        </main>
-      </div>
-    </div>
-  );
+			>
+				<Navbar />
+				<main className="p-4 sm:p-6 bg-gray-50 min-h-screen">
+					<Outlet />
+				</main>
+			</div>
+		</div>
+	);
 }

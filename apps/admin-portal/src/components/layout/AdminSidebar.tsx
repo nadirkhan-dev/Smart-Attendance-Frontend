@@ -52,7 +52,9 @@ export function AdminSidebar() {
         </div>
         {!collapsed && (
           <div>
-            <h2 className="text-sm font-semibold text-foreground">CheckPoint</h2>
+            <h2 className="text-sm font-semibold text-foreground">
+              CheckPoint
+            </h2>
             <p className="text-xs text-muted-foreground">Attendance System</p>
           </div>
         )}
@@ -93,12 +95,18 @@ export function AdminSidebar() {
         <Separator className="mb-3" />
         <div className="flex items-center gap-3">
           <Avatar className="h-8 w-8">
-            <AvatarFallback className="bg-primary text-primary-foreground text-xs">SA</AvatarFallback>
+            <AvatarFallback className="bg-primary text-primary-foreground text-xs">
+              SA
+            </AvatarFallback>
           </Avatar>
           {!collapsed && (
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-foreground truncate">{user?.name || "Super Admin"}</p>
-              <p className="text-xs text-muted-foreground truncate">{user?.email || "Super Admin"}</p>
+              <p className="text-sm font-medium text-foreground truncate">
+                {user?.name || "Super Admin"}
+              </p>
+              <p className="text-xs text-muted-foreground truncate">
+                {user?.email || "Super Admin"}
+              </p>
             </div>
           )}
         </div>

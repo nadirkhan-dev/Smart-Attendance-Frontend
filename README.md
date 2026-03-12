@@ -20,13 +20,14 @@ smart-attendance-portal/
 
 ## Prerequisites
 
-| Tool | Version | Notes |
-|------|---------|-------|
-| Node.js | 18 or later | |
-| pnpm | 10.20.0 | `npm install -g pnpm@10.20.0` |
-| Nx CLI (optional) | 22.x | `npm install -g nx` — enables running `nx` directly instead of `pnpm exec nx` |
+| Tool              | Version     | Notes                                                                         |
+| ----------------- | ----------- | ----------------------------------------------------------------------------- |
+| Node.js           | 18 or later |                                                                               |
+| pnpm              | 10.20.0     | `npm install -g pnpm@10.20.0`                                                 |
+| Nx CLI (optional) | 22.x        | `npm install -g nx` — enables running `nx` directly instead of `pnpm exec nx` |
 
 For mobile development you also need:
+
 - **iOS**: Xcode 14+, CocoaPods (`sudo gem install cocoapods`)
 - **Android**: Android Studio, Java 17
 
@@ -167,9 +168,9 @@ The build context is always the **repo root** (`.`), which is why the `dockerCon
 
 ## Troubleshooting
 
-| Problem | Fix |
-|---------|-----|
-| `nx: command not found` | Use `pnpm exec nx` or install the global CLI: `npm i -g nx` |
+| Problem                                         | Fix                                                                                                                                 |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `nx: command not found`                         | Use `pnpm exec nx` or install the global CLI: `npm i -g nx`                                                                         |
 | Fresh install warns about ignored build scripts | Run `pnpm approve-builds` and select all, or the `pnpm.onlyBuiltDependencies` list in `package.json` already covers the common ones |
-| iOS build fails after pulling | Run `pod install` again inside `apps/mobile-SAP/ios` |
-| Nx complains about outdated cache | Run `pnpm exec nx reset` |
+| iOS build fails after pulling                   | Run `pod install` again inside `apps/mobile-SAP/ios`                                                                                |
+| Nx complains about outdated cache               | Run `pnpm exec nx reset`                                                                                                            |

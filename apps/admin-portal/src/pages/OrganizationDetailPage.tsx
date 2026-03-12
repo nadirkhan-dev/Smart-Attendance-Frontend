@@ -24,7 +24,10 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import { getOrganizationById, type OrganizationDTO } from "@/api/organization.api";
+import {
+  getOrganizationById,
+  type OrganizationDTO,
+} from "@/api/organization.api";
 import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -67,7 +70,10 @@ type AddHrFormValues = z.infer<typeof addHrSchema>;
 export default function OrganizationDetailPage() {
   const { id } = useParams();
   const queryClient = useQueryClient();
-  const [userToDelete, setUserToDelete] = useState<{ id?: string; name?: string } | null>(null);
+  const [userToDelete, setUserToDelete] = useState<{
+    id?: string;
+    name?: string;
+  } | null>(null);
   const [isAddHrOpen, setIsAddHrOpen] = useState(false);
   const {
     data: organization,
@@ -135,7 +141,8 @@ export default function OrganizationDetailPage() {
     },
     onError: (error: unknown) => {
       if (isAxiosError(error)) {
-        const message = error.response?.data?.message || "Failed to add HR user";
+        const message =
+          error.response?.data?.message || "Failed to add HR user";
         toast.error(message);
         return;
       }
@@ -173,7 +180,11 @@ export default function OrganizationDetailPage() {
     <AdminLayout>
       <PageHeader
         title={organization?.name ?? "Organization Details"}
-        description={isLoading ? "Loading organization details..." : "Organization details and management"}
+        description={
+          isLoading
+            ? "Loading organization details..."
+            : "Organization details and management"
+        }
       />
 
       {/* Info Card */}
@@ -185,7 +196,9 @@ export default function OrganizationDetailPage() {
           </div>
           <div>
             <p className="text-xs text-muted-foreground">Contact Email</p>
-            <p className="text-sm font-medium">{organization?.contactEmail ?? "-"}</p>
+            <p className="text-sm font-medium">
+              {organization?.contactEmail ?? "-"}
+            </p>
           </div>
           <div>
             <p className="text-xs text-muted-foreground">Created</p>
@@ -193,17 +206,39 @@ export default function OrganizationDetailPage() {
           </div>
           <div>
             <p className="text-xs text-muted-foreground">Status</p>
-            <Badge className="bg-success/10 text-success border-0">{organization?.status ?? "Active"}</Badge>
+            <Badge className="bg-success/10 text-success border-0">
+              {organization?.status ?? "Active"}
+            </Badge>
           </div>
         </CardContent>
       </Card>
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <StatsCard title="Total Employees" value={organization?.employeeCount ?? 0} icon={Users} iconClassName="bg-primary/10 text-primary" />
-        <StatsCard title="HR Users" value={organization?.hrCount ?? hrUsers.length} icon={Building2} iconClassName="bg-info/10 text-info" />
-        <StatsCard title="Attendance Rate" value="96%" icon={TrendingUp} iconClassName="bg-success/10 text-success" />
-        <StatsCard title="Avg Check-in Time" value="9:02 AM" icon={Clock} iconClassName="bg-warning/10 text-warning" />
+        <StatsCard
+          title="Total Employees"
+          value={organization?.employeeCount ?? 0}
+          icon={Users}
+          iconClassName="bg-primary/10 text-primary"
+        />
+        <StatsCard
+          title="HR Users"
+          value={organization?.hrCount ?? hrUsers.length}
+          icon={Building2}
+          iconClassName="bg-info/10 text-info"
+        />
+        <StatsCard
+          title="Attendance Rate"
+          value="96%"
+          icon={TrendingUp}
+          iconClassName="bg-success/10 text-success"
+        />
+        <StatsCard
+          title="Avg Check-in Time"
+          value="9:02 AM"
+          icon={Clock}
+          iconClassName="bg-warning/10 text-warning"
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
@@ -235,14 +270,20 @@ export default function OrganizationDetailPage() {
               <TableBody>
                 {isLoading && (
                   <TableRow>
-                    <TableCell colSpan={4} className="text-center text-muted-foreground py-8">
+                    <TableCell
+                      colSpan={4}
+                      className="text-center text-muted-foreground py-8"
+                    >
                       Loading HR users...
                     </TableCell>
                   </TableRow>
                 )}
                 {!isLoading && hrUsers.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={4} className="text-center text-muted-foreground py-8">
+                    <TableCell
+                      colSpan={4}
+                      className="text-center text-muted-foreground py-8"
+                    >
                       No HR users found
                     </TableCell>
                   </TableRow>
@@ -251,11 +292,24 @@ export default function OrganizationDetailPage() {
                   <TableRow key={u.email ?? u.id ?? `hr-${index}`}>
                     <TableCell>
                       <p className="font-medium text-sm">{u.name ?? "-"}</p>
-                      <p className="text-xs text-muted-foreground">{u.email ?? "-"}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {u.email ?? "-"}
+                      </p>
                     </TableCell>
-                    <TableCell className="hidden sm:table-cell text-muted-foreground text-sm">{u.role ?? "-"}</TableCell>
+                    <TableCell className="hidden sm:table-cell text-muted-foreground text-sm">
+                      {u.role ?? "-"}
+                    </TableCell>
                     <TableCell>
-                      <Badge variant={u.status === "Active" ? "default" : "secondary"} className={u.status === "Active" ? "bg-success/10 text-success border-0" : ""}>
+                      <Badge
+                        variant={
+                          u.status === "Active" ? "default" : "secondary"
+                        }
+                        className={
+                          u.status === "Active"
+                            ? "bg-success/10 text-success border-0"
+                            : ""
+                        }
+                      >
                         {u.status ?? "Active"}
                       </Badge>
                     </TableCell>
@@ -266,7 +320,9 @@ export default function OrganizationDetailPage() {
                         size="icon"
                         className="h-8 w-8 text-destructive"
                         disabled={deleteUserMutation.isPending}
-                        onClick={() => setUserToDelete({ id: u.id, name: u.name })}
+                        onClick={() =>
+                          setUserToDelete({ id: u.id, name: u.name })
+                        }
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -286,11 +342,21 @@ export default function OrganizationDetailPage() {
           <CardContent>
             <ResponsiveContainer width="100%" height={220}>
               <BarChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-                <XAxis dataKey="month" tick={{ fill: 'hsl(220 10% 46%)', fontSize: 12 }} />
-                <YAxis tick={{ fill: 'hsl(220 10% 46%)', fontSize: 12 }} />
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  className="stroke-border"
+                />
+                <XAxis
+                  dataKey="month"
+                  tick={{ fill: "hsl(220 10% 46%)", fontSize: 12 }}
+                />
+                <YAxis tick={{ fill: "hsl(220 10% 46%)", fontSize: 12 }} />
                 <Tooltip />
-                <Bar dataKey="attendance" fill="hsl(262 80% 50%)" radius={[4, 4, 0, 0]} />
+                <Bar
+                  dataKey="attendance"
+                  fill="hsl(262 80% 50%)"
+                  radius={[4, 4, 0, 0]}
+                />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -315,7 +381,8 @@ export default function OrganizationDetailPage() {
           <DialogHeader>
             <DialogTitle>Add HR User</DialogTitle>
             <DialogDescription>
-              Enter HR administrator details. They will receive login credentials via email.
+              Enter HR administrator details. They will receive login
+              credentials via email.
             </DialogDescription>
           </DialogHeader>
           <form className="space-y-4" onSubmit={handleSubmit(onSubmitAddHr)}>
@@ -324,30 +391,46 @@ export default function OrganizationDetailPage() {
                 <Label>First Name *</Label>
                 <Input placeholder="First name" {...register("firstName")} />
                 {errors.firstName && (
-                  <p className="text-sm text-destructive">{errors.firstName.message}</p>
+                  <p className="text-sm text-destructive">
+                    {errors.firstName.message}
+                  </p>
                 )}
               </div>
               <div className="space-y-2">
                 <Label>Last Name *</Label>
                 <Input placeholder="Last name" {...register("lastName")} />
                 {errors.lastName && (
-                  <p className="text-sm text-destructive">{errors.lastName.message}</p>
+                  <p className="text-sm text-destructive">
+                    {errors.lastName.message}
+                  </p>
                 )}
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Email *</Label>
-                <Input type="email" placeholder="hr@company.com" {...register("email")} />
+                <Input
+                  type="email"
+                  placeholder="hr@company.com"
+                  {...register("email")}
+                />
                 {errors.email && (
-                  <p className="text-sm text-destructive">{errors.email.message}</p>
+                  <p className="text-sm text-destructive">
+                    {errors.email.message}
+                  </p>
                 )}
               </div>
               <div className="space-y-2">
                 <Label>Phone</Label>
-                <Input type="tel" placeholder="+1 (555) 000-0000" {...register("phone")} />
+                <Input
+                  type="tel"
+                  placeholder="+1 (555) 000-0000"
+                  {...register("phone")}
+                />
                 {errors.phone && (
-                  <p className="text-sm text-destructive">{errors.phone.message}</p>
+                  <p className="text-sm text-destructive">
+                    {errors.phone.message}
+                  </p>
                 )}
               </div>
             </div>
@@ -355,7 +438,9 @@ export default function OrganizationDetailPage() {
               <Label>Department</Label>
               <Input placeholder="e.g. HR" {...register("department")} />
               {errors.department && (
-                <p className="text-sm text-destructive">{errors.department.message}</p>
+                <p className="text-sm text-destructive">
+                  {errors.department.message}
+                </p>
               )}
             </div>
             <DialogFooter>
@@ -367,7 +452,10 @@ export default function OrganizationDetailPage() {
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={isSubmitting || addHrMutation.isPending}>
+              <Button
+                type="submit"
+                disabled={isSubmitting || addHrMutation.isPending}
+              >
                 {addHrMutation.isPending ? "Adding..." : "Add HR"}
               </Button>
             </DialogFooter>
@@ -377,4 +465,3 @@ export default function OrganizationDetailPage() {
     </AdminLayout>
   );
 }
-

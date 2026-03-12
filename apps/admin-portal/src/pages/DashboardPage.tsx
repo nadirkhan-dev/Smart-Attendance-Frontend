@@ -35,7 +35,12 @@ const recentOrgs = [
   { name: "Organization 2", employees: 70, letter: "C", color: "bg-info" },
   { name: "Organization 3", employees: 80, letter: "D", color: "bg-success" },
   { name: "Organization 4", employees: 90, letter: "E", color: "bg-warning" },
-  { name: "Organization 5", employees: 100, letter: "F", color: "bg-destructive" },
+  {
+    name: "Organization 5",
+    employees: 100,
+    letter: "F",
+    color: "bg-destructive",
+  },
 ];
 
 const systemActivity = [
@@ -69,10 +74,38 @@ export default function DashboardPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <StatsCard title="Organizations" value={24} icon={Building2} trend="+12% vs last month" trendUp iconClassName="bg-primary/10 text-primary" />
-        <StatsCard title="Total Users" value="2,847" icon={Users} trend="+8% vs last month" trendUp iconClassName="bg-info/10 text-info" />
-        <StatsCard title="System Uptime" value="98.5%" icon={Activity} trend="Active" trendUp iconClassName="bg-success/10 text-success" />
-        <StatsCard title="Total Check-ins" value="1.2M" icon={TrendingUp} trend="+15%" trendUp iconClassName="bg-warning/10 text-warning" />
+        <StatsCard
+          title="Organizations"
+          value={24}
+          icon={Building2}
+          trend="+12% vs last month"
+          trendUp
+          iconClassName="bg-primary/10 text-primary"
+        />
+        <StatsCard
+          title="Total Users"
+          value="2,847"
+          icon={Users}
+          trend="+8% vs last month"
+          trendUp
+          iconClassName="bg-info/10 text-info"
+        />
+        <StatsCard
+          title="System Uptime"
+          value="98.5%"
+          icon={Activity}
+          trend="Active"
+          trendUp
+          iconClassName="bg-success/10 text-success"
+        />
+        <StatsCard
+          title="Total Check-ins"
+          value="1.2M"
+          icon={TrendingUp}
+          trend="+15%"
+          trendUp
+          iconClassName="bg-warning/10 text-warning"
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
@@ -86,16 +119,25 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent className="space-y-1">
             {recentOrgs.map((org) => (
-              <div key={org.name} className="flex items-center justify-between py-3 border-b border-border last:border-0">
+              <div
+                key={org.name}
+                className="flex items-center justify-between py-3 border-b border-border last:border-0"
+              >
                 <div className="flex items-center gap-3">
                   <Avatar className="h-9 w-9">
-                    <AvatarFallback className={`${org.color} text-primary-foreground text-xs`}>
+                    <AvatarFallback
+                      className={`${org.color} text-primary-foreground text-xs`}
+                    >
                       {org.letter}
                     </AvatarFallback>
                   </Avatar>
                   <div>
-                    <p className="text-sm font-medium text-foreground">{org.name}</p>
-                    <p className="text-xs text-muted-foreground">{org.employees} employees</p>
+                    <p className="text-sm font-medium text-foreground">
+                      {org.name}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {org.employees} employees
+                    </p>
                   </div>
                 </div>
                 <CheckCircle className="h-5 w-5 text-success" />
@@ -114,12 +156,17 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent className="space-y-1">
             {systemActivity.map((item) => (
-              <div key={item.label} className="flex items-center justify-between py-3.5 border-b border-border last:border-0">
+              <div
+                key={item.label}
+                className="flex items-center justify-between py-3.5 border-b border-border last:border-0"
+              >
                 <div className="flex items-center gap-3">
                   <item.icon className="h-5 w-5 text-muted-foreground" />
                   <span className="text-sm text-foreground">{item.label}</span>
                 </div>
-                <span className="text-sm font-semibold text-foreground">{item.value}</span>
+                <span className="text-sm font-semibold text-foreground">
+                  {item.value}
+                </span>
               </div>
             ))}
           </CardContent>
@@ -136,20 +183,52 @@ export default function DashboardPage() {
             <AreaChart data={activityData}>
               <defs>
                 <linearGradient id="colorUsers" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="hsl(262 80% 50%)" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="hsl(262 80% 50%)" stopOpacity={0} />
+                  <stop
+                    offset="5%"
+                    stopColor="hsl(262 80% 50%)"
+                    stopOpacity={0.3}
+                  />
+                  <stop
+                    offset="95%"
+                    stopColor="hsl(262 80% 50%)"
+                    stopOpacity={0}
+                  />
                 </linearGradient>
                 <linearGradient id="colorCheckins" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="hsl(160 84% 39%)" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="hsl(160 84% 39%)" stopOpacity={0} />
+                  <stop
+                    offset="5%"
+                    stopColor="hsl(160 84% 39%)"
+                    stopOpacity={0.3}
+                  />
+                  <stop
+                    offset="95%"
+                    stopColor="hsl(160 84% 39%)"
+                    stopOpacity={0}
+                  />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-              <XAxis dataKey="month" className="text-xs" tick={{ fill: 'hsl(220 10% 46%)' }} />
-              <YAxis className="text-xs" tick={{ fill: 'hsl(220 10% 46%)' }} />
+              <XAxis
+                dataKey="month"
+                className="text-xs"
+                tick={{ fill: "hsl(220 10% 46%)" }}
+              />
+              <YAxis className="text-xs" tick={{ fill: "hsl(220 10% 46%)" }} />
               <Tooltip />
-              <Area type="monotone" dataKey="users" stroke="hsl(262 80% 50%)" fillOpacity={1} fill="url(#colorUsers)" />
-              <Area type="monotone" dataKey="checkins" stroke="hsl(160 84% 39%)" fillOpacity={1} fill="url(#colorCheckins)" />
+              <Area
+                type="monotone"
+                dataKey="users"
+                stroke="hsl(262 80% 50%)"
+                fillOpacity={1}
+                fill="url(#colorUsers)"
+              />
+              <Area
+                type="monotone"
+                dataKey="checkins"
+                stroke="hsl(160 84% 39%)"
+                fillOpacity={1}
+                fill="url(#colorCheckins)"
+              />
             </AreaChart>
           </ResponsiveContainer>
         </CardContent>

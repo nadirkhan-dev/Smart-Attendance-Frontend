@@ -1,12 +1,11 @@
-import AttendanceCalendar from "../../components/employee-dashboard/calendar/AttendanceCalendar"
-
+import AttendanceCalendar from "../../components/employee-dashboard/calendar/AttendanceCalendar";
 
 const Calendar = () => {
-  return (
-    <div>
-      <AttendanceCalendar />
-    </div>
-  )
-}
+	return (
+		<div>
+			<AttendanceCalendar />
+		</div>
+	);
+};
 
-export default Calendar
+export default Calendar;

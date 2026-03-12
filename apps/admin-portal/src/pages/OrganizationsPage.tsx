@@ -1,4 +1,11 @@
-import { Plus, MoreHorizontal, Eye, Pencil, Trash2, Filter } from "lucide-react";
+import {
+  Plus,
+  MoreHorizontal,
+  Eye,
+  Pencil,
+  Trash2,
+  Filter,
+} from "lucide-react";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Card, CardContent } from "@/components/ui/card";
@@ -35,7 +42,8 @@ export default function OrganizationsPage() {
   const navigate = useNavigate();
   const [isUpdatingId, setIsUpdatingId] = useState<string | null>(null);
   const [isDeletingId, setIsDeletingId] = useState<string | null>(null);
-  const [organizationToDelete, setOrganizationToDelete] = useState<OrganizationDTO | null>(null);
+  const [organizationToDelete, setOrganizationToDelete] =
+    useState<OrganizationDTO | null>(null);
   const queryClient = useQueryClient();
 
   const {
@@ -49,8 +57,13 @@ export default function OrganizationsPage() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: { name: string; domain: string } }) =>
-      updateOrganization(id, payload),
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: string;
+      payload: { name: string; domain: string };
+    }) => updateOrganization(id, payload),
   });
 
   const deleteMutation = useMutation({
@@ -72,8 +85,9 @@ export default function OrganizationsPage() {
     try {
       setIsDeletingId(id);
       await deleteMutation.mutateAsync(id);
-      queryClient.setQueryData<OrganizationDTO[]>(["organizations"], (prev = []) =>
-        prev.filter((org) => org.id !== id),
+      queryClient.setQueryData<OrganizationDTO[]>(
+        ["organizations"],
+        (prev = []) => prev.filter((org) => org.id !== id),
       );
       toast.success("Organization deleted successfully");
     } catch (error) {
@@ -88,10 +102,14 @@ export default function OrganizationsPage() {
   };
 
   const handleQuickEdit = async (org: OrganizationDTO) => {
-    const nextName = window.prompt("Update organization name", org.name)?.trim();
+    const nextName = window
+      .prompt("Update organization name", org.name)
+      ?.trim();
     if (!nextName) return;
 
-    const nextDomain = window.prompt("Update organization domain", org.domain)?.trim();
+    const nextDomain = window
+      .prompt("Update organization domain", org.domain)
+      ?.trim();
     if (!nextDomain) return;
 
     try {
@@ -100,8 +118,10 @@ export default function OrganizationsPage() {
         id: org.id,
         payload: { name: nextName, domain: nextDomain },
       });
-      queryClient.setQueryData<OrganizationDTO[]>(["organizations"], (prev = []) =>
-        prev.map((item) => (item.id === org.id ? updated : item)),
+      queryClient.setQueryData<OrganizationDTO[]>(
+        ["organizations"],
+        (prev = []) =>
+          prev.map((item) => (item.id === org.id ? updated : item)),
       );
       queryClient.setQueryData(["organization", org.id], updated);
       toast.success("Organization updated successfully");
@@ -141,48 +161,89 @@ export default function OrganizationsPage() {
                 <TableHead className="hidden lg:table-cell">Created</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="hidden sm:table-cell">HR Users</TableHead>
-                <TableHead className="hidden sm:table-cell">Employees</TableHead>
+                <TableHead className="hidden sm:table-cell">
+                  Employees
+                </TableHead>
                 <TableHead className="w-10"></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading && (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
+                  <TableCell
+                    colSpan={7}
+                    className="text-center text-muted-foreground py-8"
+                  >
                     Loading organizations...
                   </TableCell>
                 </TableRow>
               )}
               {!isLoading && organizations.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
+                  <TableCell
+                    colSpan={7}
+                    className="text-center text-muted-foreground py-8"
+                  >
                     No organizations found
                   </TableCell>
                 </TableRow>
               )}
               {organizations.map((org) => (
-                <TableRow key={org.id} className="cursor-pointer hover:bg-muted/50" onClick={() => navigate(`/organizations/${org.id}`)}>
+                <TableRow
+                  key={org.id}
+                  className="cursor-pointer hover:bg-muted/50"
+                  onClick={() => navigate(`/organizations/${org.id}`)}
+                >
                   <TableCell className="font-medium">{org.name}</TableCell>
-                  <TableCell className="hidden md:table-cell text-muted-foreground">{org.domain}</TableCell>
+                  <TableCell className="hidden md:table-cell text-muted-foreground">
+                    {org.domain}
+                  </TableCell>
                   <TableCell className="hidden lg:table-cell text-muted-foreground">
-                    {org.createdAt ? new Date(org.createdAt).toLocaleDateString() : "-"}
+                    {org.createdAt
+                      ? new Date(org.createdAt).toLocaleDateString()
+                      : "-"}
                   </TableCell>
                   <TableCell>
-                    <Badge variant={org.status === "Active" ? "default" : org.status === "Pending" ? "secondary" : "destructive"} className={org.status === "Active" ? "bg-success/10 text-success border-0" : ""}>
+                    <Badge
+                      variant={
+                        org.status === "Active"
+                          ? "default"
+                          : org.status === "Pending"
+                            ? "secondary"
+                            : "destructive"
+                      }
+                      className={
+                        org.status === "Active"
+                          ? "bg-success/10 text-success border-0"
+                          : ""
+                      }
+                    >
                       {org.status ?? "Active"}
                     </Badge>
                   </TableCell>
-                  <TableCell className="hidden sm:table-cell">{org.hrCount ?? 0}</TableCell>
-                  <TableCell className="hidden sm:table-cell">{org.employeeCount ?? 0}</TableCell>
+                  <TableCell className="hidden sm:table-cell">
+                    {org.hrCount ?? 0}
+                  </TableCell>
+                  <TableCell className="hidden sm:table-cell">
+                    {org.employeeCount ?? 0}
+                  </TableCell>
                   <TableCell>
                     <DropdownMenu>
-                      <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+                      <DropdownMenuTrigger
+                        asChild
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         <Button variant="ghost" size="icon" className="h-8 w-8">
                           <MoreHorizontal className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={(e) => { e.stopPropagation(); navigate(`/organizations/${org.id}`); }}>
+                        <DropdownMenuItem
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(`/organizations/${org.id}`);
+                          }}
+                        >
                           <Eye className="mr-2 h-4 w-4" /> View
                         </DropdownMenuItem>
                         <DropdownMenuItem
@@ -192,7 +253,8 @@ export default function OrganizationsPage() {
                             handleQuickEdit(org);
                           }}
                         >
-                          <Pencil className="mr-2 h-4 w-4" /> {isUpdatingId === org.id ? "Updating..." : "Edit"}
+                          <Pencil className="mr-2 h-4 w-4" />{" "}
+                          {isUpdatingId === org.id ? "Updating..." : "Edit"}
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           className="text-destructive"
@@ -202,7 +264,8 @@ export default function OrganizationsPage() {
                             setOrganizationToDelete(org);
                           }}
                         >
-                          <Trash2 className="mr-2 h-4 w-4" /> {isDeletingId === org.id ? "Deleting..." : "Delete"}
+                          <Trash2 className="mr-2 h-4 w-4" />{" "}
+                          {isDeletingId === org.id ? "Deleting..." : "Delete"}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -218,8 +281,12 @@ export default function OrganizationsPage() {
       <div className="flex items-center justify-between mt-4">
         <p className="text-sm text-muted-foreground">{rowsLabel}</p>
         <div className="flex gap-1">
-          <Button variant="outline" size="sm" disabled>Previous</Button>
-          <Button variant="outline" size="sm" onClick={() => refetch()}>Refresh</Button>
+          <Button variant="outline" size="sm" disabled>
+            Previous
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => refetch()}>
+            Refresh
+          </Button>
         </div>
       </div>
 

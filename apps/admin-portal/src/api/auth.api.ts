@@ -76,12 +76,17 @@ export async function login(payload: LoginPayload): Promise<LoginResult> {
 }
 
 export async function refreshAccessToken(refreshToken: string) {
-  const refreshPath = import.meta.env.VITE_AUTH_REFRESH_PATH || "/api/auth/refresh";
-  const { data } = await apiClient.post<LoginResponse>(refreshPath, { refreshToken });
+  const refreshPath =
+    import.meta.env.VITE_AUTH_REFRESH_PATH || "/api/auth/refresh";
+  const { data } = await apiClient.post<LoginResponse>(refreshPath, {
+    refreshToken,
+  });
 
   const token = extractToken(data);
   if (!token) {
-    throw new Error(data?.message || "Refresh succeeded but no access token returned");
+    throw new Error(
+      data?.message || "Refresh succeeded but no access token returned",
+    );
   }
 
   return {

@@ -49,9 +49,13 @@ export function AdminNavbar() {
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="gap-2 px-2">
               <Avatar className="h-7 w-7">
-                <AvatarFallback className="bg-primary text-primary-foreground text-xs">SA</AvatarFallback>
+                <AvatarFallback className="bg-primary text-primary-foreground text-xs">
+                  SA
+                </AvatarFallback>
               </Avatar>
-              <span className="text-sm font-medium hidden md:inline">{user?.name || "Super Admin"}</span>
+              <span className="text-sm font-medium hidden md:inline">
+                {user?.name || "Super Admin"}
+              </span>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
