@@ -3,10 +3,16 @@ import { Building2, Users, TrendingUp, Clock, Trash2 } from "lucide-react";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { StatsCard } from "@/components/shared/StatsCard";
+import {
+  ChartSkeleton,
+  StatsCardSkeleton,
+  TableSkeleton,
+} from "@/components/shared/Skeletons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -158,7 +164,11 @@ export default function OrganizationDetailPage() {
 
   const parsedCreatedDate = useMemo(() => {
     if (!organization?.createdAt) return "-";
-    return new Date(organization.createdAt).toLocaleDateString();
+    return new Date(organization.createdAt).toLocaleDateString("en-US", {
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+    });
   }, [organization?.createdAt]);
 
   const hrUsers = organization?.hrUsers ?? [];
@@ -190,55 +200,76 @@ export default function OrganizationDetailPage() {
       {/* Info Card */}
       <Card className="mb-6">
         <CardContent className="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div>
-            <p className="text-xs text-muted-foreground">Domain</p>
-            <p className="text-sm font-medium">{organization?.domain ?? "-"}</p>
-          </div>
-          <div>
-            <p className="text-xs text-muted-foreground">Contact Email</p>
-            <p className="text-sm font-medium">
-              {organization?.contactEmail ?? "-"}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-muted-foreground">Created</p>
-            <p className="text-sm font-medium">{parsedCreatedDate}</p>
-          </div>
-          <div>
-            <p className="text-xs text-muted-foreground">Status</p>
-            <Badge className="bg-success/10 text-success border-0">
-              {organization?.status ?? "Active"}
-            </Badge>
-          </div>
+          {isLoading ? (
+            Array.from({ length: 4 }).map((_, index) => (
+              <div key={index} className="space-y-2">
+                <Skeleton className="h-3 w-24" />
+                <Skeleton className="h-5 w-32" />
+              </div>
+            ))
+          ) : (
+            <>
+              <div>
+                <p className="text-xs text-muted-foreground">Domain</p>
+                <p className="text-sm font-medium">
+                  {organization?.domain ?? "-"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Contact Email</p>
+                <p className="text-sm font-medium">
+                  {organization?.contactEmail ?? "-"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Created</p>
+                <p className="text-sm font-medium">{parsedCreatedDate}</p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Status</p>
+                <Badge className="bg-success/10 text-success border-0">
+                  {organization?.status ?? "Active"}
+                </Badge>
+              </div>
+            </>
+          )}
         </CardContent>
       </Card>
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <StatsCard
-          title="Total Employees"
-          value={organization?.employeeCount ?? 0}
-          icon={Users}
-          iconClassName="bg-primary/10 text-primary"
-        />
-        <StatsCard
-          title="HR Users"
-          value={organization?.hrCount ?? hrUsers.length}
-          icon={Building2}
-          iconClassName="bg-info/10 text-info"
-        />
-        <StatsCard
-          title="Attendance Rate"
-          value="96%"
-          icon={TrendingUp}
-          iconClassName="bg-success/10 text-success"
-        />
-        <StatsCard
-          title="Avg Check-in Time"
-          value="9:02 AM"
-          icon={Clock}
-          iconClassName="bg-warning/10 text-warning"
-        />
+        {isLoading ? (
+          Array.from({ length: 4 }).map((_, index) => (
+            <StatsCardSkeleton key={index} />
+          ))
+        ) : (
+          <>
+            <StatsCard
+              title="Total Employees"
+              value={organization?.employeeCount ?? 0}
+              icon={Users}
+              iconClassName="bg-primary/10 text-primary"
+            />
+            <StatsCard
+              title="HR Users"
+              value={organization?.hrCount ?? hrUsers.length}
+              icon={Building2}
+              iconClassName="bg-info/10 text-info"
+            />
+            <StatsCard
+              title="Attendance Rate"
+              value="96%"
+              icon={TrendingUp}
+              iconClassName="bg-success/10 text-success"
+            />
+            <StatsCard
+              title="Avg Check-in Time"
+              value="9:02 AM"
+              icon={Clock}
+              iconClassName="bg-warning/10 text-warning"
+            />
+          </>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
@@ -258,109 +289,109 @@ export default function OrganizationDetailPage() {
             </div>
           </CardHeader>
           <CardContent className="p-0">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead className="hidden sm:table-cell">Role</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="w-20 text-right">Action</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {isLoading && (
+            {isLoading ? (
+              <div className="p-6">
+                <TableSkeleton rows={5} />
+              </div>
+            ) : (
+              <Table>
+                <TableHeader>
                   <TableRow>
-                    <TableCell
-                      colSpan={4}
-                      className="text-center text-muted-foreground py-8"
-                    >
-                      Loading HR users...
-                    </TableCell>
+                    <TableHead>Name</TableHead>
+                    <TableHead className="hidden sm:table-cell">Role</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="w-20 text-right">Action</TableHead>
                   </TableRow>
-                )}
-                {!isLoading && hrUsers.length === 0 && (
-                  <TableRow>
-                    <TableCell
-                      colSpan={4}
-                      className="text-center text-muted-foreground py-8"
-                    >
-                      No HR users found
-                    </TableCell>
-                  </TableRow>
-                )}
-                {hrUsers.map((u, index) => (
-                  <TableRow key={u.email ?? u.id ?? `hr-${index}`}>
-                    <TableCell>
-                      <p className="font-medium text-sm">{u.name ?? "-"}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {u.email ?? "-"}
-                      </p>
-                    </TableCell>
-                    <TableCell className="hidden sm:table-cell text-muted-foreground text-sm">
-                      {u.role ?? "-"}
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={
-                          u.status === "Active" ? "default" : "secondary"
-                        }
-                        className={
-                          u.status === "Active"
-                            ? "bg-success/10 text-success border-0"
-                            : ""
-                        }
+                </TableHeader>
+                <TableBody>
+                  {hrUsers.length === 0 && (
+                    <TableRow>
+                      <TableCell
+                        colSpan={4}
+                        className="text-center text-muted-foreground py-8"
                       >
-                        {u.status ?? "Active"}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-destructive"
-                        disabled={deleteUserMutation.isPending}
-                        onClick={() =>
-                          setUserToDelete({ id: u.id, name: u.name })
-                        }
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                        No HR users found
+                      </TableCell>
+                    </TableRow>
+                  )}
+                  {hrUsers.map((u, index) => (
+                    <TableRow key={u.email ?? u.id ?? `hr-${index}`}>
+                      <TableCell>
+                        <p className="font-medium text-sm">{u.name ?? "-"}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {u.email ?? "-"}
+                        </p>
+                      </TableCell>
+                      <TableCell className="hidden sm:table-cell text-muted-foreground text-sm">
+                        {u.role ?? "-"}
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={
+                            u.status === "Active" ? "default" : "secondary"
+                          }
+                          className={
+                            u.status === "Active"
+                              ? "bg-success/10 text-success border-0"
+                              : ""
+                          }
+                        >
+                          {u.status ?? "Active"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-destructive"
+                          disabled={deleteUserMutation.isPending}
+                          onClick={() =>
+                            setUserToDelete({ id: u.id, name: u.name })
+                          }
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
           </CardContent>
         </Card>
 
         {/* Attendance Chart */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Attendance Trend</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ResponsiveContainer width="100%" height={220}>
-              <BarChart data={chartData}>
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  className="stroke-border"
-                />
-                <XAxis
-                  dataKey="month"
-                  tick={{ fill: "hsl(220 10% 46%)", fontSize: 12 }}
-                />
-                <YAxis tick={{ fill: "hsl(220 10% 46%)", fontSize: 12 }} />
-                <Tooltip />
-                <Bar
-                  dataKey="attendance"
-                  fill="hsl(262 80% 50%)"
-                  radius={[4, 4, 0, 0]}
-                />
-              </BarChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
+        {isLoading ? (
+          <ChartSkeleton />
+        ) : (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Attendance Trend</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={220}>
+                <BarChart data={chartData}>
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    className="stroke-border"
+                  />
+                  <XAxis
+                    dataKey="month"
+                    tick={{ fill: "hsl(220 10% 46%)", fontSize: 12 }}
+                  />
+                  <YAxis tick={{ fill: "hsl(220 10% 46%)", fontSize: 12 }} />
+                  <Tooltip />
+                  <Bar
+                    dataKey="attendance"
+                    fill="hsl(262 80% 50%)"
+                    radius={[4, 4, 0, 0]}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+        )}
       </div>
 
       <ConfirmActionDialog

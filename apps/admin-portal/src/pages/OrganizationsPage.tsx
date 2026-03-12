@@ -37,6 +37,7 @@ import toast from "react-hot-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { ConfirmActionDialog } from "@/components/shared/ConfirmActionDialog";
+import { TableSkeleton } from "@/components/shared/Skeletons";
 
 export default function OrganizationsPage() {
   const navigate = useNavigate();
@@ -153,127 +154,131 @@ export default function OrganizationsPage() {
 
       <Card>
         <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Organization</TableHead>
-                <TableHead className="hidden md:table-cell">Domain</TableHead>
-                <TableHead className="hidden lg:table-cell">Created</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="hidden sm:table-cell">HR Users</TableHead>
-                <TableHead className="hidden sm:table-cell">
-                  Employees
-                </TableHead>
-                <TableHead className="w-10"></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {isLoading && (
+          {isLoading ? (
+            <div className="p-6">
+              <TableSkeleton rows={6} />
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
                 <TableRow>
-                  <TableCell
-                    colSpan={7}
-                    className="text-center text-muted-foreground py-8"
-                  >
-                    Loading organizations...
-                  </TableCell>
+                  <TableHead>Organization</TableHead>
+                  <TableHead className="hidden md:table-cell">Domain</TableHead>
+                  <TableHead className="hidden lg:table-cell">
+                    Created
+                  </TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="hidden sm:table-cell">
+                    HR Users
+                  </TableHead>
+                  <TableHead className="hidden sm:table-cell">
+                    Employees
+                  </TableHead>
+                  <TableHead className="w-10"></TableHead>
                 </TableRow>
-              )}
-              {!isLoading && organizations.length === 0 && (
-                <TableRow>
-                  <TableCell
-                    colSpan={7}
-                    className="text-center text-muted-foreground py-8"
-                  >
-                    No organizations found
-                  </TableCell>
-                </TableRow>
-              )}
-              {organizations.map((org) => (
-                <TableRow
-                  key={org.id}
-                  className="cursor-pointer hover:bg-muted/50"
-                  onClick={() => navigate(`/organizations/${org.id}`)}
-                >
-                  <TableCell className="font-medium">{org.name}</TableCell>
-                  <TableCell className="hidden md:table-cell text-muted-foreground">
-                    {org.domain}
-                  </TableCell>
-                  <TableCell className="hidden lg:table-cell text-muted-foreground">
-                    {org.createdAt
-                      ? new Date(org.createdAt).toLocaleDateString()
-                      : "-"}
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant={
-                        org.status === "Active"
-                          ? "default"
-                          : org.status === "Pending"
-                            ? "secondary"
-                            : "destructive"
-                      }
-                      className={
-                        org.status === "Active"
-                          ? "bg-success/10 text-success border-0"
-                          : ""
-                      }
+              </TableHeader>
+              <TableBody>
+                {organizations.length === 0 && (
+                  <TableRow>
+                    <TableCell
+                      colSpan={7}
+                      className="text-center text-muted-foreground py-8"
                     >
-                      {org.status ?? "Active"}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="hidden sm:table-cell">
-                    {org.hrCount ?? 0}
-                  </TableCell>
-                  <TableCell className="hidden sm:table-cell">
-                    {org.employeeCount ?? 0}
-                  </TableCell>
-                  <TableCell>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger
-                        asChild
-                        onClick={(e) => e.stopPropagation()}
+                      No organizations found
+                    </TableCell>
+                  </TableRow>
+                )}
+                {organizations.map((org) => (
+                  <TableRow
+                    key={org.id}
+                    className="cursor-pointer hover:bg-muted/50"
+                    onClick={() => navigate(`/organizations/${org.id}`)}
+                  >
+                    <TableCell className="font-medium">{org.name}</TableCell>
+                    <TableCell className="hidden md:table-cell text-muted-foreground">
+                      {org.domain}
+                    </TableCell>
+                    <TableCell className="hidden lg:table-cell text-muted-foreground">
+                      {org.createdAt
+                        ? new Date(org.createdAt).toLocaleDateString()
+                        : "-"}
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant={
+                          org.status === "Active"
+                            ? "default"
+                            : org.status === "Pending"
+                              ? "secondary"
+                              : "destructive"
+                        }
+                        className={
+                          org.status === "Active"
+                            ? "bg-success/10 text-success border-0"
+                            : ""
+                        }
                       >
-                        <Button variant="ghost" size="icon" className="h-8 w-8">
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            navigate(`/organizations/${org.id}`);
-                          }}
+                        {org.status ?? "Active"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="hidden sm:table-cell">
+                      {org.hrCount ?? 0}
+                    </TableCell>
+                    <TableCell className="hidden sm:table-cell">
+                      {org.employeeCount ?? 0}
+                    </TableCell>
+                    <TableCell>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger
+                          asChild
+                          onClick={(e) => e.stopPropagation()}
                         >
-                          <Eye className="mr-2 h-4 w-4" /> View
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          disabled={isUpdatingId === org.id}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleQuickEdit(org);
-                          }}
-                        >
-                          <Pencil className="mr-2 h-4 w-4" />{" "}
-                          {isUpdatingId === org.id ? "Updating..." : "Edit"}
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          className="text-destructive"
-                          disabled={isDeletingId === org.id}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setOrganizationToDelete(org);
-                          }}
-                        >
-                          <Trash2 className="mr-2 h-4 w-4" />{" "}
-                          {isDeletingId === org.id ? "Deleting..." : "Delete"}
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                          >
+                            <MoreHorizontal className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigate(`/organizations/${org.id}`);
+                            }}
+                          >
+                            <Eye className="mr-2 h-4 w-4" /> View
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            disabled={isUpdatingId === org.id}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleQuickEdit(org);
+                            }}
+                          >
+                            <Pencil className="mr-2 h-4 w-4" />{" "}
+                            {isUpdatingId === org.id ? "Updating..." : "Edit"}
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            className="text-destructive"
+                            disabled={isDeletingId === org.id}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setOrganizationToDelete(org);
+                            }}
+                          >
+                            <Trash2 className="mr-2 h-4 w-4" />{" "}
+                            {isDeletingId === org.id ? "Deleting..." : "Delete"}
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
         </CardContent>
       </Card>
 
