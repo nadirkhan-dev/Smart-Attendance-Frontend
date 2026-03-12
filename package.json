@@ -17,7 +17,7 @@
     "lint:affected": "nx affected -t lint",
     "graph": "nx graph",
     "format": "nx format:write",
-    "prepare": "husky install"
+    "prepare": "husky"
   },
   "keywords": [],
   "author": "",
