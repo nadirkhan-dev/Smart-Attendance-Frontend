@@ -34,19 +34,26 @@ const statusConfig: Record<
 
 /* ---------------- Normalizer ---------------- */
 function normalizeAttendanceCalendar(apiData: any[]): AttendanceDay[] {
-	return apiData.map((item) => ({
-		date: item.checkInTime.split("T")[0],
-		status: item.workFromHome
-			? "wfh"
-			: item.status === "LATE"
-				? "late"
-				: item.status === "ABSENT"
-					? "absent"
-					: "on-time",
-		checkIn: item.checkInTime,
-		checkOut: item.checkOutTime,
-		dailyReport: item.notes,
-	}));
+	return apiData.map((item) => {
+		const date = new Date(item.checkInTime);
+		const yyyy = date.getFullYear();
+		const mm = String(date.getMonth() + 1).padStart(2, "0");
+		const dd = String(date.getDate()).padStart(2, "0");
+
+		return {
+			date: `${yyyy}-${mm}-${dd}`, // always YYYY-MM-DD
+			status: item.workFromHome
+				? "wfh"
+				: item.status === "LATE"
+					? "late"
+					: item.status === "ABSENT"
+						? "absent"
+						: "on-time",
+			checkIn: item.checkInTime,
+			checkOut: item.checkOutTime,
+			dailyReport: item.notes,
+		};
+	});
 }
 
 /* ---------------- Time Formatter ---------------- */

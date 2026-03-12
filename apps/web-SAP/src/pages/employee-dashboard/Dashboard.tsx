@@ -101,7 +101,7 @@ export default function Dashboard() {
 	const logs = deriveRecentActivity(statusQuery.data.raw);
 
 	return (
-		<div className="px-3 sm:px-4 lg:px-6 space-y-4 sm:space-y-6">
+		<div className="px-3 sm:px-4 lg:px-6 space-y-4 sm:space-y-6 animate-[fadeSlideDown_.25s_ease-out]">
 			<AttendanceStatus
 				data={statusQuery.data.ui}
 				onCheckIn={async () => {

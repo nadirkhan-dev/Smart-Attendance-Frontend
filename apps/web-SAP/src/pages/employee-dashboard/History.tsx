@@ -171,7 +171,7 @@ export default function History() {
 	}
 
 	return (
-		<div className="space-y-6">
+		<div className="space-y-6 animate-[fadeSlideDown_.25s_ease-out]">
 			{/* Header */}
 			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 				<div>

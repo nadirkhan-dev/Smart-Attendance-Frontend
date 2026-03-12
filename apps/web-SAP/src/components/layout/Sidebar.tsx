@@ -151,7 +151,7 @@ export default function Sidebar() {
 				<div className="px-4 absolute bottom-5 mx-auto w-full mt-2">
 					<button
 						onClick={() => logoutMutation.mutate()}
-						className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium bg-gray-200 hover:bg-red-500 hover:text-white"
+						className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium bg-gray-200 hover:bg-red-500 hover:text-white cursor-pointer"
 					>
 						<LogOut className="w-5 h-5" />
 						<span

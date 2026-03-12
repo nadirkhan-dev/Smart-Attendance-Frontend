@@ -119,7 +119,7 @@ export default function Navbar() {
 					<div className="relative">
 						<button
 							onClick={() => setShowNotif((p) => !p)}
-							className="p-2 rounded-lg hover:bg-gray-100 relative"
+							className="p-2 rounded-lg hover:bg-gray-100 relative cursor-pointer"
 						>
 							<Bell className="w-5 h-5 text-gray-600" />
 							{hasUnread && (

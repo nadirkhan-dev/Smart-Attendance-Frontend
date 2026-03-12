@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { MapPin, Clock, LogOut, Play, Pause } from "lucide-react";
+import { useEffect, useState, useRef } from "react";
+import { MapPin, Clock, LogOut, Play, Pause, Loader2 } from "lucide-react";
 import { format } from "date-fns";
 import type { AttendanceStatusData } from "../types/attendanceStatus";
 import Button from "../../common/Button";
@@ -22,14 +22,25 @@ export default function AttendanceStatus({
 }: Props) {
 	const [timeElapsed, setTimeElapsed] = useState("0h 0m");
 	const [showReportModal, setShowReportModal] = useState(false);
+	const [stepLoading, setStepLoading] = useState(false);
+
+	// Track the previous isSteppedOut value to detect when API response arrives
+	const prevIsSteppedOut = useRef(data.isSteppedOut);
 
 	const today = format(new Date(), "EEEE, MMMM d");
 	const currentTime = format(new Date(), "hh:mm a");
 
 	const isCheckedIn = data.attendanceStatus === "checked-in";
 	const isCheckedOut = data.attendanceStatus === "checked-out";
-
 	const isSteppedOut = data.isSteppedOut;
+
+	// Clear loading once the API response flips isSteppedOut
+	useEffect(() => {
+		if (prevIsSteppedOut.current !== isSteppedOut) {
+			setStepLoading(false);
+			prevIsSteppedOut.current = isSteppedOut;
+		}
+	}, [isSteppedOut]);
 
 	useEffect(() => {
 		if (!data.checkInTime || !isCheckedIn) return;
@@ -45,6 +56,16 @@ export default function AttendanceStatus({
 
 		return () => clearInterval(interval);
 	}, [data.checkInTime, isCheckedIn]);
+
+	const handleStepOut = () => {
+		setStepLoading(true);
+		onStepOut();
+	};
+
+	const handleStepIn = () => {
+		setStepLoading(true);
+		onStepIn();
+	};
 
 	return (
 		<>
@@ -78,12 +99,30 @@ export default function AttendanceStatus({
 							{/* BUTTONS */}
 							<div className="flex flex-col min-[425px]:flex-row gap-2 w-full sm:w-auto">
 								{!isSteppedOut ? (
-									<Button variant="primary" onClick={onStepOut}>
-										<Pause className="w-4 h-4" /> Step Out
+									<Button
+										variant="primary"
+										onClick={handleStepOut}
+										disabled={stepLoading}
+									>
+										{stepLoading ? (
+											<Loader2 className="w-4 h-4 animate-spin" />
+										) : (
+											<Pause className="w-4 h-4" />
+										)}
+										{stepLoading ? "Stepping Out..." : "Step Out"}
 									</Button>
 								) : (
-									<Button variant="orange" onClick={onStepIn}>
-										<Play className="w-4 h-4" /> Step In
+									<Button
+										variant="orange"
+										onClick={handleStepIn}
+										disabled={stepLoading}
+									>
+										{stepLoading ? (
+											<Loader2 className="w-4 h-4 animate-spin" />
+										) : (
+											<Play className="w-4 h-4" />
+										)}
+										{stepLoading ? "Stepping In..." : "Step In"}
 									</Button>
 								)}
 
