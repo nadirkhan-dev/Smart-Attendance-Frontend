@@ -7,7 +7,6 @@ import OrganizationsPage from "./pages/OrganizationsPage";
 import CreateOrganizationPage from "./pages/CreateOrganizationPage";
 import OrganizationDetailPage from "./pages/OrganizationDetailPage";
 import HRUsersPage from "./pages/HRUsersPage";
-import ReportsPage from "./pages/ReportsPage";
 import SystemSettingsPage from "./pages/SystemSettingsPage";
 import NotFound from "./pages/NotFound";
 import LoginPage from "./pages/LoginPage";
@@ -71,14 +70,6 @@ const AppRoutes = () => {
         element={
           <ProtectedRoute>
             <HRUsersPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/reports"
-        element={
-          <ProtectedRoute>
-            <ReportsPage />
           </ProtectedRoute>
         }
       />
