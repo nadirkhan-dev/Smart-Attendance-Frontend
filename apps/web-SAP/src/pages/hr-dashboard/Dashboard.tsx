@@ -3,13 +3,13 @@ import EmployeeList from "../../components/hr-dashboard/dashboard/EmployeeList";
 import { Users, Clock, AlertCircle, Calendar } from "lucide-react";
 import StatsGrid from "../../components/common/StatsGrid";
 import type { DashboardStats } from "../../components/hr-dashboard/types/dashboard";
-import GlobalLoader from "../../components/common/GlobalLoader";
+import { HrDashboardDashboardSkeleton } from "../../components/hr-dashboard/skeletons/HrDashboardSkeletons";
 import { useHrDashboard } from "../../store/hr-dashboard/hrDashboard.store";
 
 export default function HRDashboard() {
 	const { data, isLoading } = useHrDashboard("week");
 
-	if (isLoading || !data) return <GlobalLoader />;
+	if (isLoading || !data) return <HrDashboardDashboardSkeleton />;
 
 	const dashboardStatsConfig = [
 		{

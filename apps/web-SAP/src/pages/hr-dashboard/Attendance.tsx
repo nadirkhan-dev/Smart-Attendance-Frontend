@@ -5,15 +5,13 @@ import FilterChips from "../../components/common/FilterChips";
 import SearchBar from "../../components/common/SearchBar";
 import Button from "../../components/common/Button";
 import { attendanceColumns } from "../../components/hr-dashboard/attendance/AttendanceTable";
-import {
-	useAttendance,
-	AttendanceRecord,
-} from "../../store/hr-dashboard/hrAttendance.store";
-import GlobalLoader from "../../components/common/GlobalLoader";
+import { useAttendance } from "../../store/hr-dashboard/hrAttendance.store";
+import type { AttendanceRecord } from "../../store/hr-dashboard/hrAttendance.store";
 import PaginatedTable from "../../components/common/PaginatedTable";
 import BulkEditModal from "../../components/hr-dashboard/attendance/BulkEditModal";
-import { Column } from "../../components/common/Table";
+import type { Column } from "../../components/common/Table";
 import { Dropdown } from "../../components/common/Dropdown";
+import { HrDashboardAttendanceSkeleton } from "../../components/hr-dashboard/skeletons/HrDashboardSkeletons";
 
 export default function HRAttendance() {
 	const { data: allRecords = [], isLoading } = useAttendance();
@@ -95,10 +93,10 @@ export default function HRAttendance() {
 					type="checkbox"
 					checked={selectedRows.includes(item.id)}
 					onChange={() =>
-						setSelectedRows((prev) =>
-							prev.includes(item.id)
-								? prev.filter((i) => i !== item.id)
-								: [...prev, item.id]
+						setSelectedRows((previous) =>
+							previous.includes(item.id)
+								? previous.filter((rowId) => rowId !== item.id)
+								: [...previous, item.id]
 						)
 					}
 				/>
@@ -107,7 +105,7 @@ export default function HRAttendance() {
 		return [selectColumn, ...attendanceColumns] as Column<AttendanceRecord>[];
 	}, [selectedRows]);
 
-	if (isLoading) return <GlobalLoader />;
+	if (isLoading) return <HrDashboardAttendanceSkeleton />;
 
 	return (
 		<div className="space-y-6 px-2 sm:px-6 animate-[fadeSlideDown_.25s_ease-out]">

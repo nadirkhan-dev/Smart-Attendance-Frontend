@@ -5,7 +5,7 @@ import { RouterProvider } from "@tanstack/react-router";
 import type { TanstackRouter } from "./main";
 import { useAuthInit } from "./store/auth/useAuthInit";
 import { Toaster } from "react-hot-toast";
-import GlobalLoader from "./components/common/GlobalLoader";
+import GlobalLoader from "./components/common/Skeleton";
 
 import { generateToken, setupForegroundListener } from "./firebase/firebase";
 
