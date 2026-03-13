@@ -171,8 +171,14 @@ export default function DashboardPage() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
-              <Building2 className="h-4 w-4 text-primary" />
-              Recent Organizations
+              {isLoading ? (
+                <Skeleton className="h-4 w-40" />
+              ) : (
+                <>
+                  <Building2 className="h-4 w-4 text-primary" />
+                  Recent Organizations
+                </>
+              )}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-1">
@@ -209,9 +215,9 @@ export default function DashboardPage() {
                   <div className="flex items-center gap-3">
                     <Avatar className="h-9 w-9">
                       <AvatarFallback
-                        className={`${org.color} text-primary-foreground text-xs`}
+                        className={`${org.color} text-primary-foreground`}
                       >
-                        {org.letter}
+                        <Building2 className="h-4 w-4" />
                       </AvatarFallback>
                     </Avatar>
                     <div>
@@ -233,8 +239,14 @@ export default function DashboardPage() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
-              <Activity className="h-4 w-4 text-primary" />
-              System Activity
+              {isLoading ? (
+                <Skeleton className="h-4 w-32" />
+              ) : (
+                <>
+                  <Activity className="h-4 w-4 text-primary" />
+                  System Activity
+                </>
+              )}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-1">

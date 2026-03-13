@@ -4,6 +4,7 @@ import {
   Settings,
   CheckCircle,
   LogOut,
+  User,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -111,7 +112,7 @@ export function AdminSidebar() {
         >
           <Avatar className="h-8 w-8">
             <AvatarFallback className="bg-primary text-primary-foreground text-xs">
-              SA
+              <User className="h-4 w-4" />
             </AvatarFallback>
           </Avatar>
           {!collapsed && (
