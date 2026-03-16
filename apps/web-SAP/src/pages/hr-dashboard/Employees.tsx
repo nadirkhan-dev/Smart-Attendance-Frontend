@@ -73,7 +73,7 @@ export default function HREmployees() {
 	if (loading) return <HrDashboardEmployeesSkeleton />;
 
 	return (
-		<div className="w-full min-h-screen bg-gray-50 p-6 flex flex-col gap-6 animate-[fadeSlideDown_.25s_ease-out]">
+		<div className="w-full max-w-[1600px] mx-auto space-y-6 animate-[fadeSlideDown_.25s_ease-out]">
 			{/* HEADER */}
 			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 				<div>
@@ -85,17 +85,22 @@ export default function HREmployees() {
 					</p>
 				</div>
 
-				<div className="flex gap-2 flex-wrap">
+				<div className="flex flex-col md:flex-row md:flex-nowrap gap-2 w-full md:w-auto">
 					<Button
 						variant="dark"
-						className="w-full sm:w-auto"
+						size="sm"
+						className="h-10 w-full md:w-auto whitespace-nowrap"
 						onClick={() => setOpenInvite(true)}
 					>
 						<UserPlus className="w-4 h-4" />
 						Invite Employee
 					</Button>
 
-					<Button variant="secondary" className="w-full sm:w-auto">
+					<Button
+						variant="secondary"
+						size="sm"
+						className="h-10 w-full md:w-auto whitespace-nowrap"
+					>
 						<Download className="w-4 h-4" />
 						Export
 					</Button>
@@ -110,27 +115,32 @@ export default function HREmployees() {
 						searchKeys={["name", "department"]}
 						placeholder="Search employees..."
 						onFilter={handleFilter}
-						className="w-full sm:max-w-md"
+						className="w-full sm:max-w-sm md:max-w-md"
 					/>
 
-					<div className="flex gap-2 flex-wrap ">
+					<div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-nowrap sm:items-center">
 						<Dropdown
 							months={MONTHS}
 							selectedMonth={selectedMonth}
 							setSelectedMonth={setSelectedMonth}
+							className="sm:w-40 md:w-48"
+							buttonClassName="h-10"
+							displayLabel={(value) => (value === "All" ? "All Months" : value)}
 						/>
 
-						<Button
-							variant="secondary"
-							size="sm"
-							onClick={() => setSelectedDept("All Departments")}
-						>
-							All Departments
-						</Button>
+						{/* <Button
+ 							variant="secondary"
+ 							size="sm"
+							className="w-full sm:w-48 h-10"
+ 							onClick={() => setSelectedDept("All Departments")}
+ 						>
+ 							All Departments
+ 						</Button> */}
 
 						<Button
 							variant="secondary"
 							size="sm"
+							className="h-10 w-full sm:w-40 md:w-48"
 							onClick={() => setShowFilters((p) => !p)}
 						>
 							<Filter className="w-4 h-4" />
@@ -147,7 +157,7 @@ export default function HREmployees() {
 			</div>
 
 			{/* TABLE */}
-			<div className="w-full flex-1 min-h-0 rounded-xl shadow bg-white border border-gray-200 overflow-hidden">
+			<div className="w-full min-h-[60vh] rounded-xl shadow bg-white border border-gray-200 overflow-hidden">
 				<PaginatedTable
 					columns={employeeColumns}
 					data={finalFiltered}

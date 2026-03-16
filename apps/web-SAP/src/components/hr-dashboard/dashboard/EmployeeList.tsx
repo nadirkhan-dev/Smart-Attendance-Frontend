@@ -13,33 +13,36 @@ export default function EmployeeList({
 	subtitle,
 	className,
 }: Props) {
+	const isRecentCheckIns = title === "Recent Check-ins";
+
 	return (
 		<div
 			className={`bg-white p-4 sm:p-6 rounded-2xl border border-gray-200 ${className}`}
 		>
 			{/* HEADER */}
-			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-				<div>
-					<h3 className="text-base sm:text-lg font-semibold text-gray-900">
+			<div className="mb-4">
+				<div className="flex items-center justify-between gap-3">
+					<h3 className="min-w-0 text-base sm:text-lg font-semibold leading-6 sm:leading-7 text-gray-900">
 						{title}
 					</h3>
-					<p className="text-xs sm:text-sm text-gray-500">{subtitle}</p>
+
+					{isRecentCheckIns && (
+						<a
+							href="#"
+							className="shrink-0 whitespace-nowrap text-xs sm:text-sm font-medium leading-6 sm:leading-7 text-primary hover:text-primary/80"
+						>
+							View All
+						</a>
+					)}
 				</div>
 
-				{title === "Recent Check-ins" && (
-					<a
-						href="#"
-						className="text-xs sm:text-sm font-medium text-primary hover:text-primary/80"
-					>
-						View all
-					</a>
-				)}
+				<p className="text-xs sm:text-sm text-gray-500">{subtitle}</p>
 			</div>
 
 			{/* LIST */}
 			<div
 				className={
-					title === "Recent Check-ins"
+					isRecentCheckIns
 						? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"
 						: "space-y-3"
 				}

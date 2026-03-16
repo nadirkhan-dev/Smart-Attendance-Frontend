@@ -10,7 +10,7 @@ interface SidebarState {
 
 export const useSidebarStore = create<SidebarState>((set) => ({
 	isOpen: false,
-	isExpanded: true,
+	isExpanded: false,
 
 	toggle: () => set((state) => ({ isOpen: !state.isOpen })),
 

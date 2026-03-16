@@ -43,7 +43,7 @@ export default function HRDashboard() {
 	];
 
 	return (
-		<div className="space-y-6 px-1 sm:px-2 md:px-0 animate-[fadeSlideDown_.25s_ease-out]">
+		<div className="cu w-full max-w-[1600px] mx-auto space-y-6 animate-[fadeSlideDown_.25s_ease-out]">
 			<StatsGrid data={data.stats} config={dashboardStatsConfig} />
 
 			<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

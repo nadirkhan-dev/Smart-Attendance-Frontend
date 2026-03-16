@@ -1,14 +1,25 @@
 import { useEffect, useState } from "react";
 import { format } from "date-fns";
 import Button from "../../common/Button";
+import type { HrRequest } from "../../../store/hr-dashboard/requests/hr-requests.type";
+
+type Props = {
+	request: HrRequest | null;
+	isOpen: boolean;
+	isSubmitting?: boolean;
+	onClose: () => void;
+	onApprove: (comment: string) => void;
+	onReject: (comment: string) => void;
+};
 
 export default function HrRequestModal({
 	request,
 	isOpen,
+	isSubmitting = false,
 	onClose,
 	onApprove,
 	onReject,
-}: any) {
+}: Props) {
 	const [comment, setComment] = useState("");
 
 	useEffect(() => {
@@ -38,9 +49,12 @@ export default function HrRequestModal({
 				onClick={(e) => e.stopPropagation()}
 				className="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-4 sm:p-6"
 			>
-				<h3 className="text-lg sm:text-xl font-semibold mb-2">
-					{request.user.name} {request.department}
+				<h3 className="text-lg sm:text-xl font-semibold mb-1">
+					{request.user.name}
 				</h3>
+				<p className="text-sm text-gray-500 mb-2">
+					{request.user.email} • {request.type}
+				</p>
 
 				<p className="text-sm text-gray-600 mb-2">
 					{formatDate(request.startDate)} {formatDate(request.endDate)}
@@ -62,6 +76,7 @@ export default function HrRequestModal({
 					<Button
 						variant="secondary"
 						onClick={onClose}
+						disabled={isSubmitting}
 						className="w-full sm:w-auto"
 					>
 						Cancel
@@ -70,17 +85,19 @@ export default function HrRequestModal({
 					<Button
 						variant="red"
 						onClick={() => onReject(comment)}
+						disabled={isSubmitting}
 						className="w-full sm:w-auto"
 					>
-						Reject
+						{isSubmitting ? "Processing..." : "Reject"}
 					</Button>
 
 					<Button
 						variant="primary"
 						onClick={() => onApprove(comment)}
+						disabled={isSubmitting}
 						className="w-full sm:w-auto"
 					>
-						Approve
+						{isSubmitting ? "Processing..." : "Approve"}
 					</Button>
 				</div>
 			</div>
