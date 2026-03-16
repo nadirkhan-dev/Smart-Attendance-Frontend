@@ -4,12 +4,11 @@ import FilterChips from "../../components/common/FilterChips";
 import Button from "../../components/common/Button";
 import SearchBar from "../../components/common/SearchBar";
 import { useHrEmployeesStore } from "../../store/hr-dashboard/hrEmployees.store";
-import GlobalLoader from "../../components/common/GlobalLoader";
-import { useLoaderStore } from "../../store/ui/loader.store";
 import PaginatedTable from "../../components/common/PaginatedTable";
 import { employeeColumns } from "../../components/hr-dashboard/employees/EmployeesTable";
 import InviteEmployeeModal from "../../components/hr-dashboard/employees/InviteEmployeeModal";
 import { Dropdown } from "../../components/common/Dropdown";
+import { HrDashboardEmployeesSkeleton } from "../../components/hr-dashboard/skeletons/HrDashboardSkeletons";
 
 const MONTHS = [
 	"All",
@@ -28,8 +27,7 @@ const MONTHS = [
 ];
 
 export default function HREmployees() {
-	const { employees, fetchEmployees } = useHrEmployeesStore();
-	const { loading } = useLoaderStore();
+	const { employees, fetchEmployees, loading } = useHrEmployeesStore();
 
 	const [selectedDept, setSelectedDept] = useState("All Departments");
 	const [showFilters, setShowFilters] = useState(false);
@@ -72,7 +70,7 @@ export default function HREmployees() {
 
 	const handleFilter = () => {};
 
-	if (loading) return <GlobalLoader />;
+	if (loading) return <HrDashboardEmployeesSkeleton />;
 
 	return (
 		<div className="w-full min-h-screen bg-gray-50 p-6 flex flex-col gap-6 animate-[fadeSlideDown_.25s_ease-out]">

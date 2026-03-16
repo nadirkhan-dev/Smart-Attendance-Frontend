@@ -6,16 +6,13 @@ import KeyInsights from "../../components/hr-dashboard/reports/KeyInsights";
 import Button from "../../components/common/Button";
 import { useReportsStore } from "../../store/hr-dashboard/reportsStore";
 import type { ReportStats } from "../../components/hr-dashboard/types/reportsTypes";
+import { HrDashboardReportsSkeleton } from "../../components/hr-dashboard/skeletons/HrDashboardSkeletons";
 
 export default function HRReports() {
 	const { data, loading } = useReportsStore();
 
 	if (loading || !data) {
-		return (
-			<div className="min-h-[50vh] flex items-center justify-center">
-				<h1 className="text-gray-500">Loading...</h1>
-			</div>
-		);
+		return <HrDashboardReportsSkeleton />;
 	}
 
 	const reportsStatsConfig = [

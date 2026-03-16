@@ -6,7 +6,7 @@ import {
 	useUpdateHrRequestStatus,
 } from "../../store/hr-dashboard/requests/hr-requests.hooks";
 import type { HrRequest } from "../../store/hr-dashboard/requests/hr-requests.type";
-import GlobalLoader from "../../components/common/GlobalLoader";
+import { HrDashboardRequestsSkeleton } from "../../components/hr-dashboard/skeletons/HrDashboardSkeletons";
 
 export default function HrRequests() {
 	const { data: requests, isLoading } = useHrRequests();
@@ -16,6 +16,7 @@ export default function HrRequests() {
 	const [filter, setFilter] = useState<
 		"ALL" | "PENDING" | "APPROVED" | "REJECTED"
 	>("ALL");
+	const filterOptions = ["ALL", "PENDING", "APPROVED", "REJECTED"] as const;
 
 	const [page, setPage] = useState(1);
 	const PER_PAGE = 10;
@@ -24,7 +25,7 @@ export default function HrRequests() {
 		setPage(1);
 	}, [filter]);
 
-	if (isLoading) return <GlobalLoader />;
+	if (isLoading) return <HrDashboardRequestsSkeleton />;
 	if (!requests) return null;
 
 	const filteredRequests =
@@ -38,7 +39,7 @@ export default function HrRequests() {
 	);
 
 	return (
-		<div className="space-y-6 max-w-7xl mx-auto px-3 sm:px-0 animate-[fadeSlideDown_.25s_ease-out]">
+		<div className="border border-gray-200 rounded-xl bg-white p-4 space-y-3">
 			{/* HEADER */}
 			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 				<div>
@@ -52,18 +53,18 @@ export default function HrRequests() {
 
 				{/* FILTER CHIPS */}
 				<div className="flex flex-wrap gap-2">
-					{["ALL", "PENDING", "APPROVED", "REJECTED"].map((s) => (
+					{filterOptions.map((status) => (
 						<button
-							key={s}
-							onClick={() => setFilter(s as any)}
+							key={status}
+							onClick={() => setFilter(status)}
 							className={`px-4 py-2 rounded-full text-sm font-medium transition
                 ${
-									filter === s
+									filter === status
 										? "bg-gray-900 text-white"
 										: "bg-gray-100 text-gray-600 hover:bg-gray-200"
 								}`}
 						>
-							{s}
+							{status}
 						</button>
 					))}
 				</div>
@@ -71,11 +72,11 @@ export default function HrRequests() {
 
 			{/* REQUEST LIST */}
 			<div className="space-y-4">
-				{paginatedRequests.map((req) => (
+				{paginatedRequests.map((request) => (
 					<HrRequestCard
-						key={req.id}
-						request={req}
-						onClick={() => setSelected(req)}
+						key={request.id}
+						request={request}
+						onClick={() => setSelected(request)}
 					/>
 				))}
 			</div>
