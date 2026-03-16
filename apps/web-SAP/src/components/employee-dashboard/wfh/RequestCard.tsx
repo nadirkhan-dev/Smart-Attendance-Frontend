@@ -38,9 +38,11 @@ export default function RequestCard({ request }: { request: WfhRequest }) {
 			</div>
 
 			{comment && status !== "PENDING" && (
-				<div className="mt-4 p-3 bg-gray-50 rounded-lg">
-					<p className="text-sm font-medium text-gray-900">HR Feedback</p>
-					<p className="text-sm text-gray-600">{comment}</p>
+				<div className="mt-4 ">
+					<p className="ml-1 text-sm font-bold text-gray-900">HR Feedback</p>
+					<div className="mt-2 p-3 bg-gray-100 rounded-lg">
+						<p className="text-sm text-gray-600">{comment}</p>
+					</div>
 				</div>
 			)}
 		</div>

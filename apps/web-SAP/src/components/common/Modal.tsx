@@ -29,13 +29,13 @@ export default function Modal({
 	}[size];
 
 	return (
-		<div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-[fadeSlideDown_.25s_ease-out]">
+		<div className="fixed inset-0 z-50 flex items-center justify-center p-4 ">
 			<div
 				className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"
 				onClick={onClose}
 			/>
 			<div
-				className={`relative bg-white rounded-2xl shadow-xl w-full ${sizeClass} border border-gray-200`}
+				className={`relative bg-white rounded-2xl shadow-xl w-full ${sizeClass} border border-gray-200 animate-[fadeSlideDown_.25s_ease-out]`}
 				onClick={(e) => e.stopPropagation()}
 			>
 				<div className="flex items-center justify-between p-6 border-b border-gray-100">

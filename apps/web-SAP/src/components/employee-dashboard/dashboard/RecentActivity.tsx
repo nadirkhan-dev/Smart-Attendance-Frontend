@@ -17,32 +17,30 @@ export default function RecentActivity({ logs }: Props) {
 
 	return (
 		<div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm">
-			<div className="flex items-start sm:items-center justify-between mb-4 gap-2">
-				<div>
+			<div className="mb-4">
+				<div className="flex items-center justify-between gap-2">
 					<h3 className="font-medium text-lg">Recent Activity</h3>
-					<p className="text-sm text-gray-600 mt-1 sm:mt-2">
-						Your attendance log
-					</p>
+					{hasMore && (
+						<button
+							onClick={() => setShowAll((prev) => !prev)}
+							className="text-sm text-primary hover:scale-105 flex items-center gap-1 shrink-0 cursor-pointer"
+						>
+							{showAll ? (
+								<>
+									Show less <ChevronUp className="w-4 h-4" />
+								</>
+							) : (
+								<>
+									View all <ChevronDown className="w-4 h-4" />
+								</>
+							)}
+						</button>
+					)}
 				</div>
-
-				{hasMore && (
-					<button
-						onClick={() => setShowAll((prev) => !prev)}
-						className="text-sm text-primary hover:scale-105 flex items-center gap-1 shrink-0 cursor-pointer"
-					>
-						{showAll ? (
-							<>
-								Show less <ChevronUp className="w-4 h-4" />
-							</>
-						) : (
-							<>
-								View all <ChevronDown className="w-4 h-4" />
-							</>
-						)}
-					</button>
-				)}
+				<p className="text-sm text-gray-600 mt-1 sm:mt-2">
+					Your attendance log
+				</p>
 			</div>
-
 			<div className="space-y-3 ">
 				{visibleLogs.map((log) => {
 					const status =
@@ -63,7 +61,6 @@ export default function RecentActivity({ logs }: Props) {
 							key={log.id}
 							className="animate-[fadeSlideDown_.25s_ease-out] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3 bg-gray-50 rounded-lg border border-gray-200"
 						>
-							{/* LEFT */}
 							<div className="flex items-center gap-3">
 								<Calendar className="w-5 h-5 text-gray-400 shrink-0" />
 								<div>
@@ -71,8 +68,6 @@ export default function RecentActivity({ logs }: Props) {
 									<p className="text-sm text-gray-600">{log.timeRange}</p>
 								</div>
 							</div>
-
-							{/* RIGHT */}
 							<div className="flex items-center gap-3 sm:justify-end">
 								<p className="font-medium text-gray-700 text-sm sm:text-base">
 									{log.duration}
@@ -88,7 +83,6 @@ export default function RecentActivity({ logs }: Props) {
 				})}
 			</div>
 
-			{/* Bottom toggle for easy access when expanded */}
 			{showAll && hasMore && (
 				<button
 					onClick={() => setShowAll(false)}

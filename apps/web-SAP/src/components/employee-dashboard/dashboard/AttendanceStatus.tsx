@@ -20,7 +20,7 @@ export default function AttendanceStatus({
 	onStepIn,
 	onStepOut,
 }: Props) {
-	const [timeElapsed, setTimeElapsed] = useState("0h 0m");
+	const [timeElapsed, setTimeElapsed] = useState("00:00:00");
 	const [showReportModal, setShowReportModal] = useState(false);
 
 	const [stepLoading, setStepLoading] = useState(false);
@@ -36,7 +36,39 @@ export default function AttendanceStatus({
 	const isCheckedOut = data.attendanceStatus === "checked-out";
 	const isSteppedOut = data.isSteppedOut;
 
-	/* stop step loading when API updates stepped state */
+	const formatStamp = (stamp?: string) => {
+		if (!stamp) return "—";
+		const d = new Date(stamp);
+		if (Number.isNaN(d.getTime())) return "—";
+		return format(d, "hh:mm a");
+	};
+
+	const getLatestStep = ():
+		| { action: "Step In" | "Step Out"; timestamp: string }
+		| undefined => {
+		const inMs = data.stepInTime ? Date.parse(data.stepInTime) : Number.NaN;
+		const outMs = data.stepOutTime ? Date.parse(data.stepOutTime) : Number.NaN;
+
+		const validIn = !Number.isNaN(inMs);
+		const validOut = !Number.isNaN(outMs);
+
+		if (!validIn && !validOut) return undefined;
+		if (validIn && !validOut && data.stepInTime)
+			return { action: "Step In", timestamp: data.stepInTime };
+		if (!validIn && validOut && data.stepOutTime)
+			return { action: "Step Out", timestamp: data.stepOutTime };
+		if (!data.stepInTime || !data.stepOutTime) return undefined;
+
+		return inMs >= outMs
+			? { action: "Step In", timestamp: data.stepInTime }
+			: { action: "Step Out", timestamp: data.stepOutTime };
+	};
+
+	const latestStep = getLatestStep();
+	const statusLabel =
+		latestStep?.action ?? (isSteppedOut ? "Step Out" : "Checked In");
+	const sinceTimestamp = latestStep?.timestamp ?? data.checkInTime;
+
 	useEffect(() => {
 		if (prevIsSteppedOut.current !== isSteppedOut) {
 			setStepLoading(false);
@@ -44,7 +76,6 @@ export default function AttendanceStatus({
 		}
 	}, [isSteppedOut]);
 
-	/* stop check loading when API updates attendance status */
 	useEffect(() => {
 		if (prevAttendanceStatus.current !== data.attendanceStatus) {
 			setCheckLoading(false);
@@ -52,23 +83,32 @@ export default function AttendanceStatus({
 		}
 	}, [data.attendanceStatus]);
 
-	/* calculate elapsed time */
 	useEffect(() => {
-		if (!data.checkInTime || !isCheckedIn) return;
+		if (!isCheckedIn || !sinceTimestamp) return;
 
-		const interval = setInterval(() => {
-			const start = new Date(data.checkInTime!);
-			const now = new Date();
-			const diff = now.getTime() - start.getTime();
+		const startMs = Date.parse(sinceTimestamp);
+		if (Number.isNaN(startMs)) return;
 
-			const h = Math.floor(diff / 3600000);
-			const m = Math.floor((diff % 3600000) / 60000);
+		const tick = () => {
+			const diffMs = Math.max(0, Date.now() - startMs);
+			const totalSeconds = Math.floor(diffMs / 1000);
 
-			setTimeElapsed(`${h}h ${m}m`);
-		}, 60000);
+			const hours = Math.floor(totalSeconds / 3600);
+			const minutes = Math.floor((totalSeconds % 3600) / 60);
+			const seconds = totalSeconds % 60;
+
+			const hh = String(hours).padStart(2, "0");
+			const mm = String(minutes).padStart(2, "0");
+			const ss = String(seconds).padStart(2, "0");
+
+			setTimeElapsed(`${hh}:${mm}:${ss}`);
+		};
+
+		tick();
+		const interval = setInterval(tick, 1000);
 
 		return () => clearInterval(interval);
-	}, [data.checkInTime, isCheckedIn]);
+	}, [sinceTimestamp, isCheckedIn]);
 
 	const handleStepOut = () => {
 		setStepLoading(true);
@@ -111,11 +151,9 @@ export default function AttendanceStatus({
 						{/* STATUS + ACTIONS */}
 						<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
 							<div>
-								<p className="text-xl font-semibold">
-									{isSteppedOut ? "Stepped Out" : "Checked In"}
-								</p>
+								<p className="text-xl font-semibold">{statusLabel}</p>
 								<p className="text-sm text-gray-600">
-									Since {format(new Date(data.checkInTime!), "hh:mm a")}
+									Since {formatStamp(sinceTimestamp)}
 								</p>
 							</div>
 
