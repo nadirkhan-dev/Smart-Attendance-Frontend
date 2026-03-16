@@ -105,7 +105,7 @@ export default function ChangePasswordModal({ isOpen, onClose }: Props) {
 							onClick={() =>
 								setShowPassword((s) => ({ ...s, current: !s.current }))
 							}
-							className="absolute right-2 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 appearance-none items-center justify-center rounded-lg border-0 bg-transparent p-0 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-primary"
+							className="absolute right-2 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 appearance-none items-center justify-center rounded-lg border-0 bg-transparent p-0 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
 						>
 							{showPassword.current ? (
 								<Eye className="w-4 h-4" />
@@ -136,7 +136,7 @@ export default function ChangePasswordModal({ isOpen, onClose }: Props) {
 						<button
 							type="button"
 							onClick={() => setShowPassword((s) => ({ ...s, new: !s.new }))}
-							className="absolute right-2 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 appearance-none items-center justify-center rounded-lg border-0 bg-transparent p-0 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-primary"
+							className="absolute right-2 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 appearance-none items-center justify-center rounded-lg border-0 bg-transparent p-0 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
 						>
 							{showPassword.new ? (
 								<EyeOff className="w-4 h-4" />
@@ -169,7 +169,7 @@ export default function ChangePasswordModal({ isOpen, onClose }: Props) {
 							onClick={() =>
 								setShowPassword((s) => ({ ...s, confirm: !s.confirm }))
 							}
-							className="absolute right-2 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 appearance-none items-center justify-center rounded-lg border-0 bg-transparent p-0 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-primary"
+							className="absolute right-2 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 appearance-none items-center justify-center rounded-lg border-0 bg-transparent p-0 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
 						>
 							{showPassword.confirm ? (
 								<EyeOff className="w-4 h-4" />

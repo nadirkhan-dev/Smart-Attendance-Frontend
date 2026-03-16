@@ -68,8 +68,19 @@ export const useHrEmployeesStore = create<{
 	// ✅ NEW INVITE API
 	inviteEmployee: async (payload) => {
 		try {
-			await api.post("/api/users/invite", payload);
-			await get().fetchEmployees();
+			const res = await api.post("/api/users/invite", payload);
+			const invitedUser =
+				res.data?.data?.data ?? res.data?.data ?? res.data?.user ?? null;
+
+			if (invitedUser?.id) {
+				const optimistic = mapUserToEmployee(invitedUser);
+				set((s) => ({
+					employees: [optimistic, ...s.employees],
+				}));
+			}
+
+			// Refresh in background so UI doesn't wait for a second API call
+			void get().fetchEmployees();
 		} catch (err) {
 			console.error("Invite employee error:", err);
 			throw err;
