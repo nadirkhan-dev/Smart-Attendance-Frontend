@@ -29,9 +29,14 @@ export default function Modal({
 	}[size];
 
 	return (
-		<div className="fixed inset-0  bg-opacity-50 flex items-center justify-center z-50 p-4 backdrop:blur-md bg-white/40">
+		<div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-[fadeSlideDown_.25s_ease-out]">
 			<div
-				className={`bg-white rounded-2xl shadow-xl w-full ${sizeClass} border border-gray-200`}
+				className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"
+				onClick={onClose}
+			/>
+			<div
+				className={`relative bg-white rounded-2xl shadow-xl w-full ${sizeClass} border border-gray-200`}
+				onClick={(e) => e.stopPropagation()}
 			>
 				<div className="flex items-center justify-between p-6 border-b border-gray-100">
 					<div className="flex items-center gap-3">
@@ -47,9 +52,7 @@ export default function Modal({
 						<X className="w-5 h-5 text-gray-500" />
 					</button>
 				</div>
-
 				<div className="p-6">{children}</div>
-
 				{footer && (
 					<div className="flex items-center justify-end gap-3 p-6 border-t border-gray-100">
 						{footer}

@@ -69,11 +69,9 @@ export default function AttendanceCalendar() {
 	const [currentYear] = useState(today.getFullYear());
 	const [selectedDate, setSelectedDate] = useState("");
 
-	/* ---------------- Profile ---------------- */
 	const { data: profile } = useProfileQuery();
 	const joinDateUTC = profile ? new Date(profile.createdAt) : today;
 
-	/* ---------------- Attendance ---------------- */
 	const { data, isLoading, error } = useAttendanceCalendar(
 		currentYear,
 		currentMonth + 1
@@ -84,7 +82,6 @@ export default function AttendanceCalendar() {
 		[data]
 	);
 
-	/* ---------------- Min month logic ---------------- */
 	const twoMonthsAgo = new Date(today);
 	twoMonthsAgo.setMonth(today.getMonth() - 2);
 
@@ -98,7 +95,6 @@ export default function AttendanceCalendar() {
 		currentYear > minYear ||
 		(currentYear === minYear && currentMonth > minMonth);
 
-	/* ---------------- Month filter ---------------- */
 	const monthData = useMemo(() => {
 		return normalizedData.filter((d) => {
 			const [y, m] = d.date.split("-").map(Number);
@@ -106,7 +102,6 @@ export default function AttendanceCalendar() {
 		});
 	}, [normalizedData, currentMonth, currentYear]);
 
-	/* ---------------- Completion check ---------------- */
 	const isCurrentMonthComplete = useMemo(() => {
 		const realToday = new Date();
 
@@ -131,7 +126,6 @@ export default function AttendanceCalendar() {
 		[monthData, selectedDate]
 	);
 
-	/* ---------------- Calendar helpers ---------------- */
 	const monthNames = [
 		"January",
 		"February",
@@ -155,7 +149,7 @@ export default function AttendanceCalendar() {
 	];
 
 	return (
-		<div className="bg-gray-50 p-4 sm:p-6">
+		<div className="bg-gray-50 ">
 			{/* HEADER */}
 			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6">
 				<div>
@@ -274,12 +268,15 @@ export default function AttendanceCalendar() {
 				</div>
 
 				{/* DETAILS */}
-				<div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm">
+				<div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm ">
 					{selectedDay ? (
-						<>
-							<div className="flex justify-between items-center mb-4">
+						<div className="animate-[fadeSlideDown_.25s_ease-out]">
+							<div className="flex justify-between items-center mb-4 ">
 								<h3 className="text-lg font-semibold">{selectedDay.date}</h3>
-								<button onClick={() => setSelectedDate("")}>
+								<button
+									className="cursor-pointer"
+									onClick={() => setSelectedDate("")}
+								>
 									<X />
 								</button>
 							</div>
@@ -322,7 +319,7 @@ export default function AttendanceCalendar() {
 									</p>
 								</div>
 							)}
-						</>
+						</div>
 					) : (
 						<p className="text-sm text-gray-500 text-center">
 							Select a date to view details

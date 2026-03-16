@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { format } from "date-fns";
 import {
 	Mail,
@@ -10,13 +10,14 @@ import {
 	Clock,
 	TrendingUp,
 	Key,
-	Check,
-	X,
+	User,
 } from "lucide-react";
 import StatCard from "../../components/employee-dashboard/profile/StatCard";
 import ProfileHeader from "../../components/employee-dashboard/profile/ProfileHeader";
 import InfoSection from "../../components/employee-dashboard/profile/InfoCard";
 import ChangePasswordModal from "../../components/employee-dashboard/profile/ChangePasswordModal";
+import Modal from "../../components/common/Modal";
+import Button from "../../components/common/Button";
 import {
 	useProfileQuery,
 	useUpdateProfileMutation,
@@ -25,7 +26,7 @@ import toast from "react-hot-toast";
 
 export default function Profile() {
 	const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
-	const [isEditing, setIsEditing] = useState(false);
+	const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
 	const { data, isLoading } = useProfileQuery();
 	const updateMutation = useUpdateProfileMutation();
@@ -34,6 +35,7 @@ export default function Profile() {
 		name: "",
 		contact: "",
 	});
+	if (isLoading || !data) return null;
 
 	const stats = {
 		attendanceRate: data?.monthlyStats?.attendanceRate ?? 0,
@@ -43,33 +45,24 @@ export default function Profile() {
 		onTimePercentage: data?.monthlyStats?.onTimePercentage ?? 0,
 	};
 
-	useEffect(() => {
-		if (data) {
-			setForm({
-				name: data.name,
-				contact: data.contact,
-			});
-		}
-	}, [data]);
+	/* Open Edit Modal */
+	const openEditModal = () => {
+		setForm({
+			name: "",
+			contact: "",
+		});
+		setIsEditModalOpen(true);
+	};
 
-	if (isLoading || !data) return null;
-
+	/* Save Profile */
 	const handleSave = async () => {
 		try {
-			await updateMutation.mutateAsync({
-				name: form.name,
-				contact: form.contact,
-			});
-			setIsEditing(false);
+			await updateMutation.mutateAsync(form);
 			toast.success("Profile updated");
+			setIsEditModalOpen(false);
 		} catch {
 			toast.error("Update failed");
 		}
-	};
-
-	const handleCancel = () => {
-		setForm({ name: data.name, contact: data.contact });
-		setIsEditing(false);
 	};
 
 	const handlePasswordSubmit = () => {
@@ -78,8 +71,8 @@ export default function Profile() {
 	};
 
 	return (
-		<div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8 animate-[fadeSlideDown_.25s_ease-out]">
-			<div className="mx-auto space-y-6 max-w-7xl">
+		<div className="min-h-screen bg-gray-50 animate-[fadeSlideDown_.25s_ease-out]">
+			<div className="space-y-6">
 				{/* HEADER */}
 				<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 					<div>
@@ -88,25 +81,6 @@ export default function Profile() {
 							Manage your personal information
 						</p>
 					</div>
-
-					{isEditing && (
-						<div className="flex flex-wrap items-center gap-3">
-							<button
-								onClick={handleSave}
-								className="flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-gray-900"
-							>
-								<Check className="w-4 h-4" />
-								Save
-							</button>
-							<button
-								onClick={handleCancel}
-								className="flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-gray-700"
-							>
-								<X className="w-4 h-4" />
-								Cancel
-							</button>
-						</div>
-					)}
 				</div>
 
 				{/* CONTENT */}
@@ -115,23 +89,10 @@ export default function Profile() {
 					<div className="lg:col-span-2">
 						<div className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-100">
 							<ProfileHeader
-								name={
-									isEditing ? (
-										<input
-											value={form.name}
-											onChange={(e) =>
-												setForm({ ...form, name: e.target.value })
-											}
-											className="w-full sm:w-auto text-lg font-semibold bg-transparent border-b border-gray-300 focus:outline-none"
-										/>
-									) : (
-										data.name
-									)
-								}
+								name={data.name}
 								title={data.role}
 								department={data.department}
-								isEditing={isEditing}
-								onEditClick={() => setIsEditing(true)}
+								onEditClick={openEditModal}
 							/>
 
 							<div className="border-t border-gray-100 my-6" />
@@ -147,17 +108,7 @@ export default function Profile() {
 									{
 										icon: <Phone className="w-4 h-4 text-gray-400" />,
 										label: "Phone",
-										value: isEditing ? (
-											<input
-												value={form.contact}
-												onChange={(e) =>
-													setForm({ ...form, contact: e.target.value })
-												}
-												className="w-full sm:w-auto bg-transparent border-b border-gray-300 focus:outline-none"
-											/>
-										) : (
-											data.contact
-										),
+										value: data.contact,
 									},
 									{
 										icon: <MapPin className="w-4 h-4 text-gray-400" />,
@@ -252,7 +203,7 @@ export default function Profile() {
 
 							<button
 								onClick={() => setIsPasswordModalOpen(true)}
-								className="flex items-center justify-between w-full text-left text-sm font-medium text-gray-700 hover:text-gray-900 bg-gray-50 rounded-lg p-3"
+								className="cursor-pointer flex items-center justify-between w-full text-left text-sm font-medium text-gray-700 hover:text-gray-900 bg-gray-50 rounded-lg p-3"
 							>
 								<div className="flex items-center gap-3">
 									<Key className="w-4 h-4 text-gray-400" />
@@ -263,6 +214,50 @@ export default function Profile() {
 						</div>
 					</div>
 				</div>
+
+				{/* EDIT PROFILE MODAL */}
+				<Modal
+					isOpen={isEditModalOpen}
+					onClose={() => setIsEditModalOpen(false)}
+					title="Edit Profile"
+					icon={<User className="w-5 h-5 text-white" />}
+					footer={
+						<>
+							<Button
+								variant="secondary"
+								onClick={() => setIsEditModalOpen(false)}
+							>
+								Cancel
+							</Button>
+
+							<Button variant="dark" onClick={handleSave}>
+								Save
+							</Button>
+						</>
+					}
+				>
+					<div className="space-y-4">
+						<div>
+							<label className="text-sm font-medium text-gray-700">Name</label>
+							<input
+								value={form.name}
+								onChange={(e) => setForm({ ...form, name: e.target.value })}
+								className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+							/>
+						</div>
+
+						<div>
+							<label className="text-sm font-medium text-gray-700">
+								Phone Number
+							</label>
+							<input
+								value={form.contact}
+								onChange={(e) => setForm({ ...form, contact: e.target.value })}
+								className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+							/>
+						</div>
+					</div>
+				</Modal>
 
 				<ChangePasswordModal
 					isOpen={isPasswordModalOpen}

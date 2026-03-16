@@ -22,10 +22,12 @@ export default function AttendanceStatus({
 }: Props) {
 	const [timeElapsed, setTimeElapsed] = useState("0h 0m");
 	const [showReportModal, setShowReportModal] = useState(false);
-	const [stepLoading, setStepLoading] = useState(false);
 
-	// Track the previous isSteppedOut value to detect when API response arrives
+	const [stepLoading, setStepLoading] = useState(false);
+	const [checkLoading, setCheckLoading] = useState(false);
+
 	const prevIsSteppedOut = useRef(data.isSteppedOut);
+	const prevAttendanceStatus = useRef(data.attendanceStatus);
 
 	const today = format(new Date(), "EEEE, MMMM d");
 	const currentTime = format(new Date(), "hh:mm a");
@@ -34,7 +36,7 @@ export default function AttendanceStatus({
 	const isCheckedOut = data.attendanceStatus === "checked-out";
 	const isSteppedOut = data.isSteppedOut;
 
-	// Clear loading once the API response flips isSteppedOut
+	/* stop step loading when API updates stepped state */
 	useEffect(() => {
 		if (prevIsSteppedOut.current !== isSteppedOut) {
 			setStepLoading(false);
@@ -42,6 +44,15 @@ export default function AttendanceStatus({
 		}
 	}, [isSteppedOut]);
 
+	/* stop check loading when API updates attendance status */
+	useEffect(() => {
+		if (prevAttendanceStatus.current !== data.attendanceStatus) {
+			setCheckLoading(false);
+			prevAttendanceStatus.current = data.attendanceStatus;
+		}
+	}, [data.attendanceStatus]);
+
+	/* calculate elapsed time */
 	useEffect(() => {
 		if (!data.checkInTime || !isCheckedIn) return;
 
@@ -49,8 +60,10 @@ export default function AttendanceStatus({
 			const start = new Date(data.checkInTime!);
 			const now = new Date();
 			const diff = now.getTime() - start.getTime();
+
 			const h = Math.floor(diff / 3600000);
 			const m = Math.floor((diff % 3600000) / 60000);
+
 			setTimeElapsed(`${h}h ${m}m`);
 		}, 60000);
 
@@ -65,6 +78,16 @@ export default function AttendanceStatus({
 	const handleStepIn = () => {
 		setStepLoading(true);
 		onStepIn();
+	};
+
+	const handleCheckIn = () => {
+		setCheckLoading(true);
+		onCheckIn();
+	};
+
+	const handleCheckOut = () => {
+		setCheckLoading(true);
+		onCheckOut();
 	};
 
 	return (
@@ -126,8 +149,17 @@ export default function AttendanceStatus({
 									</Button>
 								)}
 
-								<Button variant="dark" onClick={() => setShowReportModal(true)}>
-									<LogOut className="w-4 h-4" /> Check Out
+								<Button
+									variant="dark"
+									onClick={() => setShowReportModal(true)}
+									disabled={checkLoading}
+								>
+									{checkLoading ? (
+										<Loader2 className="w-4 h-4 animate-spin" />
+									) : (
+										<LogOut className="w-4 h-4" />
+									)}
+									{checkLoading ? "Checking Out..." : "Check Out"}
 								</Button>
 							</div>
 						</div>
@@ -138,6 +170,7 @@ export default function AttendanceStatus({
 								<MapPin className="w-4 h-4" />
 								<span>{data.location}</span>
 							</div>
+
 							<div className="flex items-center gap-1">
 								<Clock className="w-4 h-4" />
 								<span>{timeElapsed} elapsed</span>
@@ -159,8 +192,17 @@ export default function AttendanceStatus({
 							</p>
 						</div>
 
-						<Button variant="primary" onClick={onCheckIn}>
-							<Play className="w-4 h-4" /> Check In
+						<Button
+							variant="primary"
+							onClick={handleCheckIn}
+							disabled={checkLoading}
+						>
+							{checkLoading ? (
+								<Loader2 className="w-4 h-4 animate-spin" />
+							) : (
+								<Play className="w-4 h-4" />
+							)}
+							{checkLoading ? "Checking In..." : "Check In"}
 						</Button>
 					</div>
 				)}
@@ -171,11 +213,11 @@ export default function AttendanceStatus({
 				onClose={() => setShowReportModal(false)}
 				onSubmit={() => {
 					setShowReportModal(false);
-					onCheckOut();
+					handleCheckOut();
 				}}
 				onSkip={() => {
 					setShowReportModal(false);
-					onCheckOut();
+					handleCheckOut();
 				}}
 			/>
 		</>
