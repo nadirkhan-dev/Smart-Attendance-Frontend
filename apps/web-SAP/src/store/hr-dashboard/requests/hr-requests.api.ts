@@ -12,7 +12,8 @@ export const hrRequestsApi = {
 		status: "APPROVED" | "REJECTED",
 		comment?: string
 	) => {
-		const res = await api.put(`/api/wfh/${id}`, {
+		const action = status === "APPROVED" ? "approve" : "reject";
+		const res = await api.put(`/api/wfh/${id}/${action}`, {
 			status,
 			comment,
 		});

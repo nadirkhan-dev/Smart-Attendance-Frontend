@@ -96,7 +96,7 @@ const Input = forwardRef<HTMLInputElement | HTMLTextAreaElement, InputProps>(
 					)}
 
 					{iconRight && (
-						<div className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-medium)]">
+						<div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center text-[var(--text-medium)]">
 							{iconRight}
 						</div>
 					)}

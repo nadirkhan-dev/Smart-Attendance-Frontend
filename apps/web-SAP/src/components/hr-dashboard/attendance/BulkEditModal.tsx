@@ -1,9 +1,7 @@
 import { useState } from "react";
 import Button from "../../common/Button";
-import {
-	useBulkUpdateAttendance,
-	BulkUpdatePayload,
-} from "../../../store/hr-dashboard/hrAttendance.store";
+import { useBulkUpdateAttendance } from "../../../store/hr-dashboard/hrAttendance.store";
+import type { BulkUpdatePayload } from "../../../store/hr-dashboard/hrAttendance.store";
 
 interface Props {
 	visible: boolean;
@@ -55,27 +53,29 @@ export default function BulkEditModal({
 	};
 
 	return (
-		<div className="fixed inset-0 flex items-center justify-center bg-black/40 z-50">
-			<div className="bg-white p-6 rounded-xl w-full max-w-md space-y-4">
+		<div className="fixed inset-0 flex items-end sm:items-center justify-center bg-black/40 z-50 p-4 sm:p-6">
+			<div className="bg-white p-4 sm:p-6 rounded-2xl w-full max-w-md space-y-4 max-h-[90vh] overflow-y-auto">
 				<h2 className="text-lg font-semibold">Bulk Edit Employees</h2>
 
 				<input
 					placeholder="Department"
 					value={department}
-					onChange={(e) => setDepartment(e.target.value)}
+					onChange={(event) => setDepartment(event.target.value)}
 					className="w-full border border-gray-300 rounded-lg px-3 py-2"
 				/>
 
 				<input
 					placeholder="Location"
 					value={location}
-					onChange={(e) => setLocation(e.target.value)}
+					onChange={(event) => setLocation(event.target.value)}
 					className="w-full border border-gray-300 rounded-lg px-3 py-2"
 				/>
 
 				<select
 					value={status}
-					onChange={(e) => setStatus(e.target.value as AttendanceStatus)}
+					onChange={(event) =>
+						setStatus(event.target.value as AttendanceStatus)
+					}
 					className="w-full border border-gray-300 rounded-lg px-3 py-2"
 				>
 					<option value="">Select Status</option>
@@ -85,15 +85,20 @@ export default function BulkEditModal({
 					<option value="Missing Checkout">Missing Checkout</option>
 				</select>
 
-				<div className="flex justify-end gap-2">
+				<div className="flex flex-col-reverse sm:flex-row justify-end gap-2">
 					<Button
 						variant="secondary"
 						onClick={onClose}
 						disabled={mutation.isPending}
+						className="w-full sm:w-auto"
 					>
 						Cancel
 					</Button>
-					<Button onClick={handleSave} disabled={mutation.isPending}>
+					<Button
+						onClick={handleSave}
+						disabled={mutation.isPending}
+						className="w-full sm:w-auto"
+					>
 						{mutation.isPending ? "Saving..." : "Save"}
 					</Button>
 				</div>

@@ -109,7 +109,7 @@ function TableSkeleton({
 export function HrDashboardDashboardSkeleton() {
 	return (
 		<div
-			className="space-y-6 px-1 sm:px-2 md:px-0 animate-[fadeSlideDown_.25s_ease-out]"
+			className="w-full max-w-[1600px] mx-auto space-y-6 animate-[fadeSlideDown_.25s_ease-out]"
 			aria-busy="true"
 		>
 			<StatsGridSkeleton />
@@ -122,7 +122,7 @@ export function HrDashboardDashboardSkeleton() {
 								<Skeleton className="h-5 w-40" />
 								<Skeleton className="h-4 w-52" />
 							</div>
-							<div className="flex gap-1 bg-gray-100 p-1 rounded-lg">
+							<div className="inline-flex w-fit self-start sm:self-auto gap-1 bg-gray-100 p-1 rounded-lg">
 								<Skeleton className="h-8 w-20 rounded-md" />
 								<Skeleton className="h-8 w-20 rounded-md" />
 							</div>
@@ -183,7 +183,7 @@ export function HrDashboardDashboardSkeleton() {
 export function HrDashboardEmployeesSkeleton() {
 	return (
 		<div
-			className="w-full min-h-screen bg-gray-50 p-6 flex flex-col gap-6 animate-[fadeSlideDown_.25s_ease-out]"
+			className="w-full max-w-[1600px] mx-auto space-y-6 animate-[fadeSlideDown_.25s_ease-out]"
 			aria-busy="true"
 		>
 			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -217,7 +217,7 @@ export function HrDashboardEmployeesSkeleton() {
 export function HrDashboardAttendanceSkeleton() {
 	return (
 		<div
-			className="space-y-6 px-2 sm:px-6 animate-[fadeSlideDown_.25s_ease-out]"
+			className="w-full max-w-[1600px] mx-auto space-y-6 animate-[fadeSlideDown_.25s_ease-out]"
 			aria-busy="true"
 		>
 			<Card className="flex items-center justify-between">
@@ -264,7 +264,7 @@ export function HrDashboardAttendanceSkeleton() {
 export function HrDashboardRequestsSkeleton() {
 	return (
 		<div
-			className="space-y-6 max-w-7xl mx-auto px-3 sm:px-0 animate-[fadeSlideDown_.25s_ease-out]"
+			className="space-y-6 max-w-7xl mx-auto animate-[fadeSlideDown_.25s_ease-out]"
 			aria-busy="true"
 		>
 			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -303,7 +303,7 @@ export function HrDashboardRequestsSkeleton() {
 export function HrDashboardReportsSkeleton() {
 	return (
 		<div
-			className="w-full max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-10 space-y-6 animate-[fadeSlideDown_.25s_ease-out]"
+			className="w-full max-w-[1600px] mx-auto space-y-6 animate-[fadeSlideDown_.25s_ease-out]"
 			aria-busy="true"
 		>
 			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">

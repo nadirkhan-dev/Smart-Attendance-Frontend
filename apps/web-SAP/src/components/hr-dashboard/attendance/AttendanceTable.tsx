@@ -20,22 +20,45 @@ export const attendanceColumns: Column<AttendanceRecord>[] = [
 	{
 		key: "name",
 		header: "Employee",
-		render: (item) => (
-			<div className="flex items-center gap-3">
-				<div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
-					<span className="text-xs font-medium text-gray-600">
-						{item.name
-							.split(" ")
-							.map((n) => n[0])
-							.join("")}
+		render: (item) => {
+			const status = item.status;
+			const cfg = statusConfig[status];
+
+			return (
+				<div className="flex items-start justify-between gap-3">
+					<div className="flex min-w-0 items-center gap-3">
+						<div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center shrink-0">
+							<span className="text-xs font-medium text-gray-600">
+								{item.name
+									.split(" ")
+									.map((n) => n[0])
+									.join("")}
+							</span>
+						</div>
+						<div className="min-w-0">
+							<p
+								className="truncate font-medium text-gray-900"
+								title={item.name}
+							>
+								{item.name}
+							</p>
+							<p
+								className="truncate font-mono text-xs text-gray-500"
+								title={item.id}
+							>
+								{item.id}
+							</p>
+						</div>
+					</div>
+
+					<span
+						className={`md:hidden inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap ${cfg.color}`}
+					>
+						{cfg.label}
 					</span>
 				</div>
-				<div>
-					<p className="font-medium text-gray-900">{item.name}</p>
-					<p className="text-xs text-gray-500">{item.id}</p>
-				</div>
-			</div>
-		),
+			);
+		},
 	},
 	{
 		key: "department",
@@ -45,19 +68,50 @@ export const attendanceColumns: Column<AttendanceRecord>[] = [
 	{
 		key: "checkIn",
 		header: "Check In",
-		render: (item) =>
-			item.checkIn !== "-" ? (
-				<div className="flex items-center gap-2">
-					<Clock className="w-4 h-4 text-gray-400" />
-					{item.checkIn}
-				</div>
-			) : (
-				<span className="text-gray-400">—</span>
-			),
+		hideHeaderOnMobile: true,
+		render: (item) => {
+			const checkInValue =
+				item.checkIn !== "-" ? (
+					<div className="flex items-center gap-2">
+						<Clock className="w-4 h-4 text-gray-400" />
+						{item.checkIn}
+					</div>
+				) : (
+					<span className="text-gray-400">—</span>
+				);
+
+			const checkOutValue =
+				item.checkOut !== "-" ? (
+					<div className="inline-flex items-center gap-2">
+						<Clock className="w-4 h-4 text-gray-400" />
+						{item.checkOut}
+					</div>
+				) : (
+					<span className="text-gray-400">â€”</span>
+				);
+
+			return (
+				<>
+					<div className="md:hidden">
+						<div className="grid grid-cols-2 gap-x-8 gap-y-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+							<div>Check In</div>
+							<div className="justify-self-end text-right">Check Out</div>
+						</div>
+						<div className="mt-1 grid grid-cols-2 items-center gap-x-8 gap-y-1">
+							<div className="min-w-0">{checkInValue}</div>
+							<div className="min-w-0 justify-self-end">{checkOutValue}</div>
+						</div>
+					</div>
+
+					<div className="hidden md:block">{checkInValue}</div>
+				</>
+			);
+		},
 	},
 	{
 		key: "checkOut",
 		header: "Check Out",
+		hideOnMobile: true,
 		render: (item) =>
 			item.checkOut !== "-" ? (
 				<div className="flex items-center gap-2">
@@ -71,11 +125,37 @@ export const attendanceColumns: Column<AttendanceRecord>[] = [
 	{
 		key: "duration",
 		header: "Duration",
-		render: (item) => <span className="text-gray-700">{item.duration}</span>,
+		hideHeaderOnMobile: true,
+		render: (item) => (
+			<>
+				<div className="md:hidden">
+					<div className="grid grid-cols-2 gap-x-8 gap-y-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+						<div>Duration</div>
+						<div className="justify-self-end text-right">Location</div>
+					</div>
+					<div className="mt-1 grid grid-cols-2 items-center gap-x-8 gap-y-1">
+						<div className="min-w-0">
+							<span className="text-gray-700">{item.duration}</span>
+						</div>
+						<div className="min-w-0 justify-self-end">
+							<div className="inline-flex items-center gap-2">
+								<MapPin className="w-4 h-4 text-gray-400" />
+								<span className="text-gray-700">{item.location}</span>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div className="hidden md:block">
+					<span className="text-gray-700">{item.duration}</span>
+				</div>
+			</>
+		),
 	},
 	{
 		key: "location",
 		header: "Location",
+		hideOnMobile: true,
 		render: (item) => (
 			<div className="flex items-center gap-2">
 				<MapPin className="w-4 h-4 text-gray-400" />
@@ -86,6 +166,7 @@ export const attendanceColumns: Column<AttendanceRecord>[] = [
 	{
 		key: "status",
 		header: "Status",
+		hideOnMobile: true,
 		render: (item) => (
 			<span
 				className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${statusConfig[item.status].color}`}

@@ -1,7 +1,6 @@
 import { Outlet, useRouterState } from "@tanstack/react-router";
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
-import { useSidebarStore } from "../../store/sidebar.store";
 import { Suspense } from "react";
 import Loader from "../common/Loader";
 import { HrDashboardSettingsSkeleton } from "../hr-dashboard/skeletons/HrDashboardSkeletons";
@@ -18,7 +17,6 @@ function RouteFallback() {
 }
 
 export default function Layout() {
-	const { isExpanded } = useSidebarStore();
 	const isNavigating = useRouterState({
 		select: (s) => s.status === "pending",
 	});
@@ -30,10 +28,6 @@ export default function Layout() {
 			<div
 				className={`
           flex-1 transition-all duration-300
-          ml-0
-          md:ml-20
-          ${isExpanded ? "md:ml-64" : ""}
-          lg:ml-64
         `}
 			>
 				<Navbar />

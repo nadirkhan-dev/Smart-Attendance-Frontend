@@ -32,7 +32,7 @@ export default function PaginatedTable<T extends TableData>({
 	}, [data, page, perPage]);
 
 	return (
-		<div className={`flex flex-col h-full min-h-0 ${className ?? ""}`}>
+		<div className={`flex  flex-col h-full min-h-0 ${className ?? ""}`}>
 			<div className="flex-1 min-h-0 overflow-auto">
 				<DataTable
 					columns={columns}
