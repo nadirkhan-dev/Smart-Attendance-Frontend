@@ -34,12 +34,12 @@ export default function WeeklyAttendanceChart({ data, totalEmployees }: Props) {
 				</div>
 
 				{/* TOGGLE (future use) */}
-				<div className="flex gap-1 bg-gray-100 p-1 rounded-lg">
+				<div className="inline-flex w-fit self-start sm:self-auto gap-1 bg-gray-100 p-1 rounded-lg">
 					{(["week", "month"] as const).map((v) => (
 						<button
 							key={v}
 							onClick={() => setView(v)}
-							className={`px-3 py-1 text-sm rounded-md transition
+							className={` cursor-pointer px-3 py-1 text-sm rounded-md transition
                 ${view === v ? "bg-white shadow text-gray-900" : "text-gray-600"}
               `}
 						>
@@ -71,7 +71,10 @@ export default function WeeklyAttendanceChart({ data, totalEmployees }: Props) {
 						tickValues:
 							Math.min(totalEmployees, 10) > 5
 								? undefined
-								: Array.from({ length: totalEmployees + 1 }, (_, i) => i),
+								: Array.from(
+										{ length: totalEmployees + 1 },
+										(_, index) => index
+									),
 					}}
 					colors={["#14b8a6"]}
 					enablePoints

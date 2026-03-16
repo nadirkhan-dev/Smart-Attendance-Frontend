@@ -5,15 +5,13 @@ import FilterChips from "../../components/common/FilterChips";
 import SearchBar from "../../components/common/SearchBar";
 import Button from "../../components/common/Button";
 import { attendanceColumns } from "../../components/hr-dashboard/attendance/AttendanceTable";
-import {
-	useAttendance,
-	AttendanceRecord,
-} from "../../store/hr-dashboard/hrAttendance.store";
-import GlobalLoader from "../../components/common/GlobalLoader";
+import { useAttendance } from "../../store/hr-dashboard/hrAttendance.store";
+import type { AttendanceRecord } from "../../store/hr-dashboard/hrAttendance.store";
 import PaginatedTable from "../../components/common/PaginatedTable";
 import BulkEditModal from "../../components/hr-dashboard/attendance/BulkEditModal";
-import { Column } from "../../components/common/Table";
+import type { Column } from "../../components/common/Table";
 import { Dropdown } from "../../components/common/Dropdown";
+import { HrDashboardAttendanceSkeleton } from "../../components/hr-dashboard/skeletons/HrDashboardSkeletons";
 
 export default function HRAttendance() {
 	const { data: allRecords = [], isLoading } = useAttendance();
@@ -89,16 +87,17 @@ export default function HRAttendance() {
 		const selectColumn = {
 			key: "id" as keyof AttendanceRecord,
 			header: "",
+			hideHeaderOnMobile: true,
 			width: "50px",
 			render: (item: AttendanceRecord) => (
 				<input
 					type="checkbox"
 					checked={selectedRows.includes(item.id)}
 					onChange={() =>
-						setSelectedRows((prev) =>
-							prev.includes(item.id)
-								? prev.filter((i) => i !== item.id)
-								: [...prev, item.id]
+						setSelectedRows((previous) =>
+							previous.includes(item.id)
+								? previous.filter((rowId) => rowId !== item.id)
+								: [...previous, item.id]
 						)
 					}
 				/>
@@ -107,10 +106,10 @@ export default function HRAttendance() {
 		return [selectColumn, ...attendanceColumns] as Column<AttendanceRecord>[];
 	}, [selectedRows]);
 
-	if (isLoading) return <GlobalLoader />;
+	if (isLoading) return <HrDashboardAttendanceSkeleton />;
 
 	return (
-		<div className="space-y-6 px-2 sm:px-6 animate-[fadeSlideDown_.25s_ease-out]">
+		<div className="w-full max-w-[1600px] mx-auto space-y-6 animate-[fadeSlideDown_.25s_ease-out]">
 			<AttendanceAlertBanner count={missingCount} />
 
 			{/* HEADER */}
@@ -142,7 +141,7 @@ export default function HRAttendance() {
 
 			{/* FILTER CARD */}
 			<div className="space-y-4 bg-white border border-gray-200 rounded-xl p-4">
-				<div className="flex flex-col lg:flex-row gap-3 lg:items-center">
+				<div className="flex flex-col md:flex-row md:flex-wrap lg:flex-nowrap gap-3 md:items-center">
 					<SearchBar
 						data={allRecords}
 						searchKeys={["name", "department", "location", "status"]}
@@ -154,15 +153,21 @@ export default function HRAttendance() {
 						months={departmentOptions}
 						selectedMonth={selectedDepartment}
 						setSelectedMonth={setSelectedDepartment}
+						buttonClassName="h-10"
 					/>
 
 					<Dropdown
 						months={locationOptions}
 						selectedMonth={selectedLocation}
 						setSelectedMonth={setSelectedLocation}
+						buttonClassName="h-10"
 					/>
 
-					<Button onClick={applyFilters} className="w-full lg:w-auto">
+					<Button
+						size="sm"
+						onClick={applyFilters}
+						className="h-10 w-full sm:w-48 lg:w-auto"
+					>
 						<Save className="w-4 h-4 mr-1" /> Apply
 					</Button>
 				</div>
@@ -181,7 +186,7 @@ export default function HRAttendance() {
 			</div>
 
 			{/* TABLE */}
-			<div className="overflow-x-auto">
+			<div className="rounded-xl shadow bg-white border border-gray-200 overflow-hidden">
 				<PaginatedTable columns={columns} data={finalData} rowKey="id" />
 			</div>
 

@@ -122,7 +122,7 @@ const SetPassword = () => {
 							iconRight={
 								<button
 									aria-label={showPassword ? "Hide password" : "Show password"}
-									className="text-medium hover:text-primary transition-colors"
+									className="inline-flex h-9 w-9 appearance-none items-center justify-center rounded-lg border-0 bg-transparent p-0 text-medium transition-colors hover:bg-gray-100 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
 									type="button"
 									onClick={() => setShowPassword((prev) => !prev)}
 								>
@@ -143,7 +143,7 @@ const SetPassword = () => {
 									aria-label={
 										showConfirmPassword ? "Hide password" : "Show password"
 									}
-									className="text-medium hover:text-primary transition-colors"
+									className="inline-flex h-9 w-9 appearance-none items-center justify-center rounded-lg border-0 bg-transparent p-0 text-medium transition-colors hover:bg-gray-100 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
 									type="button"
 									onClick={() => setShowConfirmPassword((prev) => !prev)}
 								>

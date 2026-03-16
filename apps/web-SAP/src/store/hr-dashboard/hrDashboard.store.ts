@@ -8,11 +8,20 @@ import type {
 	HrLateArrival,
 } from "../../components/hr-dashboard/types/dashboard";
 
+type ApiResponse<T> = { data: T };
+
+type SummaryEmployee = {
+	attendanceId: string;
+	name: string;
+	department: string;
+	checkInTime: string;
+};
+
 interface HrSummaryAPI {
 	checkedInTodayCount: number;
-	checkedInTodayEmployees: any[];
+	checkedInTodayEmployees: SummaryEmployee[];
 	lateArrivalsCount: number;
-	lateArrivalEmployees: any[];
+	lateArrivalEmployees: SummaryEmployee[];
 	missingCheckouts: number;
 	remoteWorkers: number;
 	totalEmployees: number;
@@ -21,30 +30,35 @@ interface HrSummaryAPI {
 	timestamp: string;
 }
 
-export const useHrDashboard = (period: "week" | "month") =>
+export const useHrDashboard = (period: "week" | "month", enabled = true) =>
 	useQuery({
 		queryKey: ["hr-dashboard", period],
+		enabled,
 
 		queryFn: async (): Promise<DashboardData> => {
-			const summaryRes = await api.get(`/api/dashboard/hr/summary`);
-			const summary: HrSummaryAPI = summaryRes.data.data;
+			const summaryResponse = await api.get<ApiResponse<HrSummaryAPI>>(
+				`/api/dashboard/hr/summary`
+			);
+			const summary = summaryResponse.data.data;
 
-			const recentCheckIns = summary.checkedInTodayEmployees.map((u) => ({
-				id: u.attendanceId,
-				name: u.name,
-				department: u.department,
-				time: new Date(u.checkInTime).toLocaleTimeString([], {
-					hour: "2-digit",
-					minute: "2-digit",
-				}),
-			}));
+			const recentCheckIns = summary.checkedInTodayEmployees.map(
+				(employee) => ({
+					id: employee.attendanceId,
+					name: employee.name,
+					department: employee.department,
+					time: new Date(employee.checkInTime).toLocaleTimeString([], {
+						hour: "2-digit",
+						minute: "2-digit",
+					}),
+				})
+			);
 
 			const lateArrivals: HrLateArrival[] = summary.lateArrivalEmployees.map(
-				(u) => ({
-					id: u.attendanceId,
-					name: u.name,
-					department: u.department,
-					time: new Date(u.checkInTime).toLocaleTimeString([], {
+				(employee) => ({
+					id: employee.attendanceId,
+					name: employee.name,
+					department: employee.department,
+					time: new Date(employee.checkInTime).toLocaleTimeString([], {
 						hour: "2-digit",
 						minute: "2-digit",
 					}),
@@ -66,11 +80,11 @@ export const useHrDashboard = (period: "week" | "month") =>
 				lateChange: 0,
 			};
 
-			const trendsRes = await api.get(
+			const trendsResponse = await api.get<ApiResponse<{ trends?: HrTrend[] }>>(
 				`/api/dashboard/hr/trends?type=${period}`
 			);
 
-			const trends: HrTrend[] = trendsRes.data.data?.trends ?? [];
+			const trends: HrTrend[] = trendsResponse.data.data?.trends ?? [];
 
 			const weeklyAttendance: AttendanceData[] = trends.map((t) => ({
 				day: new Date(t.date).toLocaleDateString("en-US", {

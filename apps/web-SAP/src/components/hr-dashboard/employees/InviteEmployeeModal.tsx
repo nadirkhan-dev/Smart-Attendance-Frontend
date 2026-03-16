@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import toast from "react-hot-toast";
 import Button from "../../common/Button";
 import { useHrEmployeesStore } from "../../../store/hr-dashboard/hrEmployees.store";
 
@@ -81,12 +82,16 @@ export default function InviteEmployeeModal({ open, onClose }: any) {
 
 	const handleSubmit = async (e: any) => {
 		e.preventDefault();
-		try {
-			await inviteEmployee(form);
-			onClose?.();
-		} catch (err) {
-			console.error(err);
-		}
+		const promise = inviteEmployee(form);
+		onClose?.();
+		toast.promise(promise, {
+			loading: "Sending invitation...",
+			success: "Invitation sent",
+			error: (error) =>
+				(error as any)?.response?.data?.message ??
+				(error as Error)?.message ??
+				"Failed to send invitation",
+		});
 	};
 
 	const handleOverlayClick = () => onClose?.();

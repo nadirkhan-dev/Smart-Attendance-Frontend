@@ -18,7 +18,7 @@ const getGreeting = () => {
 };
 
 export default function Navbar() {
-	const { toggle, toggleExpand } = useSidebarStore();
+	const { toggle } = useSidebarStore();
 	const [showMobileSearch, setShowMobileSearch] = useState(false);
 	const [showNotif, setShowNotif] = useState(false);
 
@@ -27,9 +27,7 @@ export default function Navbar() {
 	const isHrRole = isHr(role);
 
 	const { employees } = useHrEmployeesStore();
-	const { data: dashboard } = isHrRole
-		? useHrDashboard("week")
-		: { data: null };
+	const { data: dashboard } = useHrDashboard("week", isHrRole);
 	const currentPath = useRouterState({
 		select: (s) => s.location.pathname,
 	});
@@ -41,13 +39,16 @@ export default function Navbar() {
 
 	const allSearchableData = useMemo(() => {
 		return [
-			...(employees ?? []).map((e) => ({ ...e, type: "employee" as const })),
-			...(dashboard?.lateArrivals ?? []).map((e) => ({
-				...e,
+			...(employees ?? []).map((employee) => ({
+				...employee,
+				type: "employee" as const,
+			})),
+			...(dashboard?.lateArrivals ?? []).map((lateArrival) => ({
+				...lateArrival,
 				type: "late" as const,
 			})),
-			...(dashboard?.recentCheckIns ?? []).map((e) => ({
-				...e,
+			...(dashboard?.recentCheckIns ?? []).map((recentCheckIn) => ({
+				...recentCheckIn,
 				type: "checkin" as const,
 			})),
 		];
@@ -66,13 +67,12 @@ export default function Navbar() {
 	}, [filteredResults]);
 
 	return (
-		<header className="bg-white border-b border-gray-200 px-4 md:px-6 py-5">
+		<header className="h-20 bg-white border-b border-gray-200 px-4 md:px-6">
 			<div className="flex items-center justify-between">
 				<div className="flex items-center gap-3">
 					<button
 						onClick={() => {
-							if (window.innerWidth < 768) toggle();
-							else toggleExpand();
+							if (window.innerWidth < 1280) toggle();
 						}}
 						className="md:hidden p-2 rounded-lg hover:bg-gray-100"
 					>

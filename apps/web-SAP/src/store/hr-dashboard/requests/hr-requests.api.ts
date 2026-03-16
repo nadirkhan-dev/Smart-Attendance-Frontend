@@ -3,7 +3,7 @@ import type { HrRequest } from "./hr-requests.type";
 
 export const hrRequestsApi = {
 	listAll: async (): Promise<HrRequest[]> => {
-		const res = await api.get("/api/attendance/wfh-requests");
+		const res = await api.get("/api/wfh");
 		return res.data.data.data;
 	},
 
@@ -12,7 +12,8 @@ export const hrRequestsApi = {
 		status: "APPROVED" | "REJECTED",
 		comment?: string
 	) => {
-		const res = await api.put(`/api/attendance/wfh-request/${id}`, {
+		const action = status === "APPROVED" ? "approve" : "reject";
+		const res = await api.put(`/api/wfh/${id}/${action}`, {
 			status,
 			comment,
 		});

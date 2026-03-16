@@ -144,7 +144,7 @@ export default function EmployeeActions({ employee }: { employee: Employee }) {
 						event.stopPropagation();
 						setOpen((previous) => !previous);
 					}}
-					className="cursor-pointer p-1 hover:bg-gray-100 rounded-lg transition-colors"
+					className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl transition-colors hover:bg-slate-100 active:bg-slate-200"
 				>
 					<MoreVertical className="w-4 h-4 text-gray-500" />
 				</button>

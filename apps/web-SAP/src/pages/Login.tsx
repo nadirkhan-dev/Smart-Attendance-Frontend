@@ -89,7 +89,7 @@ const Login = () => {
 							iconRight={
 								<button
 									aria-label={showPassword ? "Hide password" : "Show password"}
-									className="text-medium hover:text-primary transition-colors"
+									className="inline-flex h-9 w-9 appearance-none items-center justify-center rounded-lg border-0 bg-transparent p-0 text-medium transition-colors hover:bg-gray-100 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
 									type="button"
 									onClick={() => setShowPassword((prev) => !prev)}
 								>
@@ -98,22 +98,26 @@ const Login = () => {
 							}
 						/>
 
-						<div className="text-right">
+						<div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
+							{submitError ? (
+								<p role="alert" className="text-sm text-red-500">
+									{submitError}
+								</p>
+							) : (
+								<span />
+							)}
+
 							<a
-								className="text-sm text-primary hover:underline focus:underline focus:outline-none"
+								className="text-sm text-primary hover:underline focus:underline focus:outline-none sm:text-right"
 								href="#"
-								onClick={(e) => {
-									e.preventDefault();
+								onClick={(event) => {
+									event.preventDefault();
 									setForgotVisible(true);
 								}}
 							>
 								Forgot password?
 							</a>
 						</div>
-
-						{submitError && (
-							<p className="text-sm text-red-500">{submitError}</p>
-						)}
 
 						<button
 							type="submit"

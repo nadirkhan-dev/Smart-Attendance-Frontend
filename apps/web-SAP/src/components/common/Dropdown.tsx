@@ -7,6 +7,8 @@ export type DropdownProps<TMonth extends string = string> = {
 	selectedMonth: TMonth;
 	setSelectedMonth: Dispatch<SetStateAction<TMonth>>;
 	className?: string;
+	buttonClassName?: string;
+	displayLabel?: (value: TMonth) => string;
 };
 
 export function Dropdown<TMonth extends string = string>({
@@ -14,6 +16,8 @@ export function Dropdown<TMonth extends string = string>({
 	selectedMonth,
 	setSelectedMonth,
 	className,
+	buttonClassName,
+	displayLabel,
 }: DropdownProps<TMonth>) {
 	const [open, setOpen] = useState(false);
 	const dropdownRef = useRef<HTMLDivElement>(null);
@@ -43,10 +47,15 @@ export function Dropdown<TMonth extends string = string>({
 			{/* Selected value */}
 			<button
 				onClick={() => setOpen((prev) => !prev)}
-				className="cursor-pointer w-full flex justify-between items-center px-4 py-2 rounded-lg bg-gray-200 text-gray-700 shadow-sm hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-primary"
+				className={`cursor-pointer w-full grid grid-cols-[1fr_auto_1fr] items-center px-4 py-2 rounded-lg bg-gray-200 text-gray-700 shadow-sm hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-primary ${
+					buttonClassName ?? ""
+				}`}
 			>
-				{selectedMonth}
-				<ChevronDown className="w-4 h-4 text-gray-700" />
+				<span aria-hidden="true" />
+				<span className="min-w-0 truncate justify-self-center">
+					{displayLabel ? displayLabel(selectedMonth) : selectedMonth}
+				</span>
+				<ChevronDown className="w-4 h-4 text-gray-700 justify-self-end" />
 			</button>
 
 			{/* Options */}
