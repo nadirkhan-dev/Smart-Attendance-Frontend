@@ -101,7 +101,6 @@ export default function RecentActivity({ logs }: Props) {
 				})}
 			</div>
 
-			{/* Bottom toggle for easy access when expanded */}
 			{showAll && hasMore && (
 				<button
 					type="button"

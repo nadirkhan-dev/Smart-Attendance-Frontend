@@ -3,6 +3,8 @@ export type AttendanceStatusType = "not-started" | "checked-in" | "checked-out";
 export interface AttendanceStatusData {
 	attendanceStatus: AttendanceStatusType;
 	checkInTime?: string;
+	stepInTime?: string;
+	stepOutTime?: string;
 	isSteppedOut: boolean;
 	location: string;
 }

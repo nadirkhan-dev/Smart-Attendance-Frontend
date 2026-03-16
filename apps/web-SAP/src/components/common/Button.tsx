@@ -49,7 +49,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
 		return (
 			<button ref={ref} className={combinedStyles} {...props}>
-				{iconLeft && <span className="flex-shrink-0">{iconLeft}</span>}
+				{iconLeft && <span className="shrink-0">{iconLeft}</span>}
 				{children}
 			</button>
 		);

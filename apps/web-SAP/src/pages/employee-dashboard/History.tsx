@@ -9,6 +9,7 @@ import DataTable, { Column } from "../../components/common/Table";
 import { useHistory } from "../../store/employee-dashboard/history/history.store";
 import type { HistoryItem } from "../../store/employee-dashboard/history/history.type";
 import Loader from "../../components/common/Loader";
+import { Dropdown } from "../../components/common/Dropdown";
 
 const columns: Column<HistoryItem>[] = [
 	{
@@ -120,7 +121,7 @@ export default function History() {
 	const [filter, setFilter] = useState("all");
 	const [selectedMonth, setSelectedMonth] = useState("All");
 
-	const months = [
+	const MONTHS = [
 		"All",
 		"January",
 		"February",
@@ -146,7 +147,7 @@ export default function History() {
 
 			const monthMatch =
 				selectedMonth === "All" ||
-				new Date(d.date).getMonth() === months.indexOf(selectedMonth) - 1;
+				new Date(d.date).getMonth() === MONTHS.indexOf(selectedMonth) - 1;
 
 			return statusMatch && monthMatch;
 		});
@@ -212,17 +213,11 @@ export default function History() {
 
 			{/* Filters */}
 			<div className="flex flex-col sm:flex-row gap-3 sm:items-center">
-				<select
-					value={selectedMonth}
-					onChange={(e) => setSelectedMonth(e.target.value)}
-					className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
-				>
-					{months.map((m) => (
-						<option key={m} value={m}>
-							{m}
-						</option>
-					))}
-				</select>
+				<Dropdown
+					months={MONTHS}
+					selectedMonth={selectedMonth}
+					setSelectedMonth={setSelectedMonth}
+				/>
 
 				<FilterChips
 					chips={[

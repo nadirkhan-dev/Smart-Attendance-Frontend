@@ -78,23 +78,36 @@ export default function RequestWFHModal({ isOpen, onClose, onSubmit }: Props) {
 			title="Request Work From Home"
 			icon={<Home className="w-5 h-5 text-white" />}
 		>
-			<form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
+			<form
+				onSubmit={handleSubmit(handleFormSubmit)}
+				className="space-y-4 px-1 sm:px-0"
+			>
 				<div>
 					<label className="block text-sm font-medium text-gray-700 mb-2">
 						Date(s) <span className="text-red-600">*</span>
 					</label>
 
-					<div className="flex items-center gap-3">
+					<div className="flex flex-col sm:flex-row sm:items-center gap-3">
 						<div className="relative flex-1">
 							<Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-							<Input type="date" {...register("startDate")} className="pl-10" />
+							<Input
+								type="date"
+								className="pl-10 w-full"
+								{...register("startDate")}
+							/>
 						</div>
 
-						<span className="text-sm text-gray-500">to</span>
+						<span className="text-sm text-gray-500 text-center sm:text-left">
+							to
+						</span>
 
 						<div className="relative flex-1">
 							<Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-							<Input type="date" {...register("endDate")} className="pl-10" />
+							<Input
+								type="date"
+								className="pl-10 w-full"
+								{...register("endDate")}
+							/>
 						</div>
 					</div>
 
@@ -103,6 +116,7 @@ export default function RequestWFHModal({ isOpen, onClose, onSubmit }: Props) {
 							{errors.startDate.message}
 						</p>
 					)}
+
 					{errors.endDate && (
 						<p className="mt-1 text-xs text-red-600">
 							{errors.endDate.message}
@@ -113,8 +127,6 @@ export default function RequestWFHModal({ isOpen, onClose, onSubmit }: Props) {
 						Leave end date empty for single-day requests
 					</p>
 				</div>
-
-				{/* Reason */}
 				<div>
 					<label className="block text-sm font-medium text-gray-700 mb-2">
 						Reason <span className="text-red-600">*</span>
@@ -122,6 +134,7 @@ export default function RequestWFHModal({ isOpen, onClose, onSubmit }: Props) {
 					<Input
 						as="textarea"
 						rows={3}
+						className="w-full"
 						{...register("reason")}
 						placeholder="Please provide a brief explanation for your WFH request..."
 					/>
@@ -129,15 +142,13 @@ export default function RequestWFHModal({ isOpen, onClose, onSubmit }: Props) {
 						<p className="mt-1 text-xs text-red-600">{errors.reason.message}</p>
 					)}
 				</div>
-
-				{/* Attachments */}
 				<div>
 					<label className="block text-sm font-medium text-gray-700 mb-2">
 						Attachments (Optional)
 					</label>
-					<label className="flex flex-col items-center justify-center w-full h-32 px-4 transition bg-gray-50 border-2 border-gray-200 border-dashed rounded-xl cursor-pointer hover:bg-gray-100">
-						<Upload className="w-8 h-8 mb-2 text-gray-400" />
-						<p className="text-sm text-gray-600">
+					<label className="flex flex-col items-center justify-center w-full h-28 sm:h-32 px-4 transition bg-gray-50 border-2 border-gray-200 border-dashed rounded-xl cursor-pointer hover:bg-gray-100">
+						<Upload className="w-7 h-7 sm:w-8 sm:h-8 mb-2 text-gray-400" />
+						<p className="text-xs sm:text-sm text-gray-600 text-center">
 							Click to upload supporting documents
 						</p>
 						<input
@@ -158,13 +169,16 @@ export default function RequestWFHModal({ isOpen, onClose, onSubmit }: Props) {
 						</div>
 					)}
 				</div>
-
-				{/* Footer */}
-				<div className="flex items-center justify-end gap-3 pt-4">
-					<Button type="button" variant="secondary" onClick={handleClose}>
+				<div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-4">
+					<Button
+						type="button"
+						variant="secondary"
+						onClick={handleClose}
+						className="w-full sm:w-auto"
+					>
 						Cancel
 					</Button>
-					<Button type="submit" variant="dark">
+					<Button type="submit" variant="dark" className="w-full sm:w-auto">
 						Submit Request
 					</Button>
 				</div>

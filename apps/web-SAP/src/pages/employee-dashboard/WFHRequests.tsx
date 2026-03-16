@@ -46,37 +46,48 @@ export default function WFHRequests() {
 	};
 
 	return (
-		<div className="space-y-6 max-w-7xl mx-auto animate-[fadeSlideDown_.25s_ease-out]">
-			<div className="flex items-center justify-between">
+		<div className="space-y-6 animate-[fadeSlideDown_.25s_ease-out]">
+			{/* Header */}
+			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
 				<div>
 					<h2 className="text-xl font-semibold">Work From Home Requests</h2>
 					<p className="text-sm text-gray-600">
 						{requests.length} total requests
 					</p>
 				</div>
-				<Button variant="dark" onClick={() => setIsWFHModalOpen(true)}>
-					<Plus className="w-4 h-4" /> Request WFH
+
+				<Button
+					variant="dark"
+					onClick={() => setIsWFHModalOpen(true)}
+					className="w-full sm:w-auto flex items-center justify-center gap-2"
+				>
+					<Plus className="w-4 h-4" />
+					Request WFH
 				</Button>
 			</div>
 
+			{/* Loader */}
 			{isLoading && (
-				<p>
+				<div className="flex justify-center py-10">
 					<Loader />
-				</p>
+				</div>
 			)}
 
+			{/* Empty State */}
 			{!isLoading && requests.length === 0 && (
-				<div className="bg-white rounded-2xl p-12 text-center">
+				<div className="bg-white rounded-2xl p-10 sm:p-12 text-center text-gray-600">
 					No WFH requests found
 				</div>
 			)}
 
+			{/* Requests List */}
 			<div className="space-y-4">
 				{requests.map((req) => (
 					<RequestCard key={req.id} request={req} />
 				))}
 			</div>
 
+			{/* Modal */}
 			<RequestWFHModal
 				isOpen={isWFHModalOpen}
 				onClose={() => setIsWFHModalOpen(false)}

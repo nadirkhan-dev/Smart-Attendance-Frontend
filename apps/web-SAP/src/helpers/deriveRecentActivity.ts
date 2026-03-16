@@ -55,8 +55,8 @@ export function deriveRecentActivity(api: { entries?: AttendanceEntry[] }) {
 				id: `session-${curr.id}`,
 				date: formatDate(inTime),
 				timeRange: outTime
-					? `${formatTime(inTime)} - ${formatTime(outTime)}`
-					: `${formatTime(inTime)} - --`,
+					? `Step In ${formatTime(inTime)} - Step Out ${formatTime(outTime)}`
+					: `Step In ${formatTime(inTime)} - Step Out --`,
 				duration: `${h}h ${m}m`,
 				status: "On Time",
 			});
