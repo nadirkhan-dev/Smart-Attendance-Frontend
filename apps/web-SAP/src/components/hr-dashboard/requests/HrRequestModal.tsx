@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { format } from "date-fns";
+import { Briefcase } from "lucide-react";
 import Button from "../../common/Button";
+import Modal from "../../common/Modal";
 import type { HrRequest } from "../../../store/hr-dashboard/requests/hr-requests.type";
 
 type Props = {
@@ -26,12 +28,6 @@ export default function HrRequestModal({
 		if (isOpen) setComment("");
 	}, [isOpen, request?.id]);
 
-	useEffect(() => {
-		const handler = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-		window.addEventListener("keydown", handler);
-		return () => window.removeEventListener("keydown", handler);
-	}, [onClose]);
-
 	const formatDate = (d?: string | null) => {
 		if (!d) return "";
 		const date = new Date(d);
@@ -40,39 +36,22 @@ export default function HrRequestModal({
 
 	if (!isOpen || !request) return null;
 
+	const startText = formatDate(request.startDate);
+	const endText = formatDate(request.endDate);
+	const dateText =
+		startText && endText && startText !== endText
+			? `${startText} \u2192 ${endText}`
+			: startText || endText;
+
 	return (
-		<div
-			className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-3 sm:p-6"
-			onClick={onClose}
-		>
-			<div
-				onClick={(e) => e.stopPropagation()}
-				className="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-4 sm:p-6"
-			>
-				<h3 className="text-lg sm:text-xl font-semibold mb-1">
-					{request.user.name}
-				</h3>
-				<p className="text-sm text-gray-500 mb-2">
-					{request.user.email} • {request.type}
-				</p>
-
-				<p className="text-sm text-gray-600 mb-2">
-					{formatDate(request.startDate)} {formatDate(request.endDate)}
-				</p>
-
-				<p className="text-sm mb-4 ">
-					<b>Reason:</b> {request.reason}
-				</p>
-
-				<textarea
-					placeholder="Message for employee..."
-					value={comment}
-					onChange={(e) => setComment(e.target.value)}
-					className="w-full border border-gray-300 rounded-lg p-3 text-sm resize-none "
-					rows={4}
-				/>
-
-				<div className="flex flex-col sm:flex-row justify-end gap-2 mt-4">
+		<Modal
+			isOpen={isOpen}
+			onClose={onClose}
+			title="Employee Request"
+			icon={<Briefcase className="w-5 h-5 text-white" />}
+			showHeader={false}
+			footer={
+				<div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
 					<Button
 						variant="secondary"
 						onClick={onClose}
@@ -100,7 +79,36 @@ export default function HrRequestModal({
 						{isSubmitting ? "Processing..." : "Approve"}
 					</Button>
 				</div>
+			}
+		>
+			<div className="space-y-3">
+				<div>
+					<h3 className="text-lg sm:text-xl font-semibold leading-6">
+						{request.user.name}
+					</h3>
+					<p className="text-sm text-gray-500">
+						{request.user.email} \u2022 {request.type}
+					</p>
+					{dateText && <p className="text-sm text-gray-600 mt-2">{dateText}</p>}
+				</div>
+
+				<p className="text-sm">
+					<span className="font-semibold">Reason:</span> {request.reason}
+				</p>
+
+				<div>
+					<label className="block text-sm font-medium text-gray-700 mb-2">
+						Message for employee
+					</label>
+					<textarea
+						placeholder="Message for employee..."
+						value={comment}
+						onChange={(event) => setComment(event.target.value)}
+						className="w-full border border-gray-300 rounded-lg p-3 text-sm resize-none"
+						rows={4}
+					/>
+				</div>
 			</div>
-		</div>
+		</Modal>
 	);
 }

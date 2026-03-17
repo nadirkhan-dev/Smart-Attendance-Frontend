@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { X } from "lucide-react";
 
 interface ModalProps {
@@ -9,6 +9,7 @@ interface ModalProps {
 	children: ReactNode;
 	footer?: ReactNode;
 	size?: "sm" | "md" | "lg";
+	showHeader?: boolean;
 }
 
 export default function Modal({
@@ -19,8 +20,25 @@ export default function Modal({
 	children,
 	footer,
 	size = "md",
+	showHeader = true,
 }: ModalProps) {
 	if (!isOpen) return null;
+
+	useEffect(() => {
+		const handler = (event: KeyboardEvent) => {
+			if (event.key === "Escape") onClose();
+		};
+		window.addEventListener("keydown", handler);
+		return () => window.removeEventListener("keydown", handler);
+	}, [onClose]);
+
+	useEffect(() => {
+		const previousOverflow = document.body.style.overflow;
+		document.body.style.overflow = "hidden";
+		return () => {
+			document.body.style.overflow = previousOverflow;
+		};
+	}, []);
 
 	const sizeClass = {
 		sm: "max-w-md",
@@ -29,35 +47,39 @@ export default function Modal({
 	}[size];
 
 	return (
-		<div className="fixed inset-0 z-50 flex items-center justify-center p-4 ">
+		<div
+			className="fixed inset-0 z-50 flex items-center justify-center p-4"
+			role="dialog"
+			aria-modal="true"
+		>
 			<div
 				className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"
 				onClick={onClose}
 			/>
 			<div
-				className={`relative bg-white rounded-2xl shadow-xl w-full ${sizeClass} border border-gray-200 animate-[fadeSlideDown_.25s_ease-out]`}
-				onClick={(e) => e.stopPropagation()}
+				className={`relative bg-white rounded-2xl shadow-xl w-full ${sizeClass} border border-gray-200 animate-[fadeSlideDown_.25s_ease-out] max-h-[90vh] overflow-hidden flex flex-col`}
+				onClick={(event) => event.stopPropagation()}
 			>
-				<div className="flex items-center justify-between p-6 border-b border-gray-100">
-					<div className="flex items-center gap-3">
-						<div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
-							{icon}
+				{showHeader && (
+					<div className="flex items-center justify-between p-6 border-b border-gray-100">
+						<div className="flex items-center gap-3">
+							<div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+								{icon}
+							</div>
+							<h2 className="text-lg font-semibold text-gray-900">{title}</h2>
 						</div>
-						<h2 className="text-lg font-semibold text-gray-900">{title}</h2>
-					</div>
-					<button
-						onClick={onClose}
-						className="p-1 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
-					>
-						<X className="w-5 h-5 text-gray-500" />
-					</button>
-				</div>
-				<div className="p-6">{children}</div>
-				{footer && (
-					<div className="flex items-center justify-end gap-3 p-6 border-t border-gray-100">
-						{footer}
+						<button
+							onClick={onClose}
+							className="p-1 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
+							aria-label="Close"
+							type="button"
+						>
+							<X className="w-5 h-5 text-gray-500" />
+						</button>
 					</div>
 				)}
+				<div className="p-6 overflow-y-auto">{children}</div>
+				{footer && <div className="p-6 border-t border-gray-100">{footer}</div>}
 			</div>
 		</div>
 	);

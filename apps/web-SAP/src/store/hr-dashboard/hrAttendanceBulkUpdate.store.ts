@@ -5,6 +5,7 @@ import {
 	UseMutationResult,
 } from "@tanstack/react-query";
 import { api } from "../api/axios";
+import toast from "react-hot-toast";
 
 export interface BulkUpdatePayload {
 	userIds: string[];
@@ -42,7 +43,7 @@ export const useBulkUpdateAttendance = (): UseMutationResult<
 		},
 		onError: (error: any) => {
 			console.error("Bulk update failed:", error);
-			alert(error?.message || "Failed to update users");
+			toast.error(error?.message || "Failed to update users");
 		},
 	});
 };

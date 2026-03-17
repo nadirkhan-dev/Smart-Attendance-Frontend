@@ -48,7 +48,7 @@ export default function HrRequests() {
 	if (!requests) return null;
 
 	return (
-		<div className="w-full max-w-7xl mx-auto space-y-6 animate-[fadeSlideDown_.25s_ease-out]">
+		<div className="w-full max-w-7xl mx-auto space-y-6">
 			{/* HEADER */}
 			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 				<div>

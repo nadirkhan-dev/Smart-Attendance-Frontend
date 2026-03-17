@@ -68,8 +68,8 @@ export default function Navbar() {
 
 	return (
 		<header className="h-20 bg-white border-b border-gray-200 px-4 md:px-6">
-			<div className="flex items-center justify-between">
-				<div className="flex items-center gap-3">
+			<div className="h-full flex items-center justify-between">
+				<div className="flex items-center gap-3 min-w-0">
 					<button
 						onClick={() => {
 							if (window.innerWidth < 1280) toggle();
@@ -95,10 +95,10 @@ export default function Navbar() {
 				</div>
 
 				{/* RIGHT */}
-				<div className="flex items-center gap-4">
+				<div className="flex items-center gap-2 sm:gap-4 flex-nowrap">
 					{isHrRole && isDashboard && (
 						<>
-							<div className="hidden lg:block w-80">
+							<div className="hidden lg:block w-64 xl:w-80">
 								<SearchBar
 									data={allSearchableData}
 									searchKeys={["name", "department", "type", "id"]}
@@ -110,6 +110,7 @@ export default function Navbar() {
 							<button
 								onClick={() => setShowMobileSearch((s) => !s)}
 								className="lg:hidden p-2 rounded-lg hover:bg-gray-100"
+								aria-label="Search"
 							>
 								<Search className="w-5 h-5 text-gray-600" />
 							</button>
@@ -136,7 +137,9 @@ export default function Navbar() {
 						<div className="bg-gray-100 p-1.5 rounded-full">
 							<User className="w-5 h-5 text-gray-600" />
 						</div>
-						<span className="text-sm font-medium">{user?.name}</span>
+						<span className="hidden sm:inline text-sm font-medium max-w-40 truncate">
+							{user?.name}
+						</span>
 					</div>
 				</div>
 			</div>
