@@ -33,7 +33,7 @@ export const useHrEmployeesStore = create<{
 	inviteEmployee: (payload: InvitePayload) => Promise<void>;
 }>((set, get) => ({
 	employees: [],
-	loading: false,
+	loading: true,
 
 	fetchEmployees: async () => {
 		set({ loading: true });

@@ -64,47 +64,82 @@ function ListItemSkeleton() {
 	);
 }
 
-function TableSkeleton({
+function DataTableSkeleton({
 	rows = 8,
 	cols = 6,
-	headerCellClassName = "h-3",
-	cellClassName = "h-4",
+	mobileCards = 6,
+	mobileFields = 5,
 }: {
 	rows?: number;
 	cols?: number;
-	headerCellClassName?: string;
-	cellClassName?: string;
+	mobileCards?: number;
+	mobileFields?: number;
 }) {
+	const cellWidths = ["w-24", "w-32", "w-40", "w-28", "w-36", "w-20"];
+
 	return (
-		<div className="w-full rounded-xl shadow bg-white border border-gray-200 overflow-hidden">
-			<div className="p-4 border-b border-gray-200">
-				<div className="flex items-center justify-between gap-4">
-					<Skeleton className="h-4 w-40" />
-					<Skeleton className="h-9 w-28 rounded-lg" />
+		<>
+			{/* ---------- DESKTOP TABLE (matches components/common/Table.tsx) ---------- */}
+			<div className="hidden md:block bg-white rounded-2xl border border-gray-100 overflow-hidden">
+				<div className="overflow-x-auto">
+					<table className="w-full min-w-[600px]">
+						<thead className="bg-gray-50 border-b border-gray-100">
+							<tr>
+								{Array.from({ length: cols }).map((_, index) => (
+									<th key={index} className="px-6 py-4 text-left">
+										<Skeleton className="h-3 w-20 rounded-md" />
+									</th>
+								))}
+							</tr>
+						</thead>
+
+						<tbody className="divide-y divide-gray-100">
+							{Array.from({ length: rows }).map((_, rowIndex) => (
+								<tr key={rowIndex}>
+									{Array.from({ length: cols }).map((_, colIndex) => (
+										<td key={colIndex} className="px-6 py-4">
+											<Skeleton
+												className={`h-4 ${cellWidths[colIndex % cellWidths.length]} rounded-md`}
+											/>
+										</td>
+									))}
+								</tr>
+							))}
+						</tbody>
+					</table>
 				</div>
 			</div>
 
-			<div className="p-4 space-y-3">
-				<div
-					className="grid gap-3"
-					style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
-				>
-					{Array.from({ length: cols }).map((_, index) => (
-						<Skeleton key={index} className={`${headerCellClassName} w-full`} />
-					))}
-				</div>
-
-				{Array.from({ length: rows }).map((_, rowIndex) => (
+			{/* ---------- MOBILE CARDS (matches components/common/Table.tsx) ---------- */}
+			<div className="md:hidden space-y-4">
+				{Array.from({ length: mobileCards }).map((_, index) => (
 					<div
-						key={rowIndex}
-						className="grid gap-3 items-center"
-						style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
+						key={index}
+						className="rounded-2xl border border-slate-200/60 bg-gradient-to-br from-white to-slate-50/60 p-4 shadow-sm ring-1 ring-black/5"
 					>
-						{Array.from({ length: cols }).map((_, colIndex) => (
-							<Skeleton key={colIndex} className={`${cellClassName} w-full`} />
-						))}
+						<div className="divide-y divide-slate-100/80">
+							{Array.from({ length: mobileFields }).map((__, fieldIndex) => (
+								<div key={fieldIndex} className="py-3 first:pt-0 last:pb-0">
+									<Skeleton className="h-3 w-24 rounded-md" />
+									<Skeleton className="mt-2 h-4 w-44 rounded-md" />
+								</div>
+							))}
+						</div>
 					</div>
 				))}
+			</div>
+		</>
+	);
+}
+
+function PaginationSkeleton() {
+	return (
+		<div className="shrink-0 pt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm">
+			<Skeleton className="h-4 w-28 rounded-md mx-auto sm:mx-0" />
+
+			<div className="flex flex-col sm:flex-row items-center gap-2 justify-center sm:justify-start">
+				<Skeleton className="h-8 w-20 rounded-lg" />
+				<Skeleton className="h-8 w-20 rounded-lg" />
 			</div>
 		</div>
 	);
@@ -113,7 +148,7 @@ function TableSkeleton({
 export function HrDashboardDashboardSkeleton() {
 	return (
 		<div
-			className="w-full max-w-[1600px] mx-auto space-y-6 animate-[fadeSlideDown_.25s_ease-out]"
+			className="cu w-full max-w-[1600px] mx-auto space-y-6"
 			aria-busy="true"
 		>
 			<StatsGridSkeleton />
@@ -186,56 +221,61 @@ export function HrDashboardDashboardSkeleton() {
 
 export function HrDashboardEmployeesSkeleton() {
 	return (
-		<div
-			className="w-full max-w-[1600px] mx-auto space-y-6 animate-[fadeSlideDown_.25s_ease-out]"
-			aria-busy="true"
-		>
+		<div className="w-full max-w-[1600px] mx-auto space-y-6" aria-busy="true">
+			{/* HEADER (matches pages/hr-dashboard/Employees.tsx) */}
 			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 				<div className="space-y-2">
 					<Skeleton className="h-6 w-40" />
-					<Skeleton className="h-4 w-32" />
+					<Skeleton className="h-4 w-44" />
 				</div>
-				<div className="flex gap-2 flex-wrap w-full sm:w-auto">
-					<Skeleton className="h-10 w-40 rounded-lg" />
-					<Skeleton className="h-10 w-28 rounded-lg" />
+
+				<div className="flex flex-col md:flex-row md:flex-nowrap gap-2 w-full md:w-auto">
+					<Skeleton className="h-10 w-full md:w-40 rounded-lg" />
+					<Skeleton className="h-10 w-full md:w-28 rounded-lg" />
 				</div>
 			</div>
 
-			<Card className="space-y-3">
+			{/* FILTER BAR (matches pages/hr-dashboard/Employees.tsx) */}
+			<div className="border border-gray-200 rounded-xl bg-white p-4 space-y-3">
 				<div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
-					<Skeleton className="h-10 w-full sm:max-w-md rounded-lg" />
-					<div className="flex gap-2 flex-wrap">
-						<Skeleton className="h-9 w-36 rounded-lg" />
-						<Skeleton className="h-9 w-40 rounded-lg" />
-						<Skeleton className="h-9 w-24 rounded-lg" />
+					<Skeleton className="h-11 sm:h-12 w-full sm:max-w-sm md:max-w-md rounded-xl" />
+
+					<div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-nowrap sm:items-center">
+						<Skeleton className="h-10 w-full sm:w-40 md:w-48 rounded-lg" />
+						<Skeleton className="h-10 w-full sm:w-40 md:w-48 rounded-lg" />
 					</div>
 				</div>
-				<Skeleton className="h-4 w-64" />
-			</Card>
+			</div>
 
-			<TableSkeleton
-				rows={10}
-				cols={6}
-				headerCellClassName="h-4 sm:h-5"
-				cellClassName="h-9 sm:h-10"
-			/>
+			{/* TABLE SHELL (matches pages/hr-dashboard/Employees.tsx) */}
+			<div className="w-full min-h-[60vh] rounded-xl shadow bg-white border border-gray-200 overflow-hidden">
+				<div className="flex flex-col h-full min-h-0">
+					<div className="flex-1 min-h-0 overflow-auto">
+						<DataTableSkeleton
+							rows={10}
+							cols={6}
+							mobileCards={6}
+							mobileFields={5}
+						/>
+					</div>
+					<PaginationSkeleton />
+				</div>
+			</div>
 		</div>
 	);
 }
 
 export function HrDashboardAttendanceSkeleton() {
 	return (
-		<div
-			className="w-full max-w-[1600px] mx-auto space-y-6 animate-[fadeSlideDown_.25s_ease-out]"
-			aria-busy="true"
-		>
+		<div className="w-full max-w-[1600px] mx-auto space-y-6" aria-busy="true">
 			{/* Alert banner placeholder */}
 			<Skeleton className="h-12 w-full rounded-xl" />
 
+			{/* HEADER (matches pages/hr-dashboard/Attendance.tsx) */}
 			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 				<div className="space-y-2">
 					<Skeleton className="h-6 w-44" />
-					<Skeleton className="h-4 w-56" />
+					<Skeleton className="h-4 w-64" />
 				</div>
 				<div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
 					<Skeleton className="h-10 w-full sm:w-28 rounded-lg" />
@@ -243,64 +283,82 @@ export function HrDashboardAttendanceSkeleton() {
 				</div>
 			</div>
 
-			<Card className="space-y-4">
-				<div className="flex flex-col lg:flex-row gap-3 lg:items-center">
-					<Skeleton className="h-10 w-full lg:max-w-md rounded-lg" />
-					<Skeleton className="h-9 w-full lg:w-48 rounded-lg" />
-					<Skeleton className="h-9 w-full lg:w-48 rounded-lg" />
-					<Skeleton className="h-10 w-full lg:w-28 rounded-lg" />
+			{/* FILTER CARD (matches pages/hr-dashboard/Attendance.tsx) */}
+			<div className="space-y-4 bg-white border border-gray-200 rounded-xl p-4">
+				<div className="flex flex-col md:flex-row md:flex-wrap lg:flex-nowrap gap-3 md:items-center">
+					<Skeleton className="h-11 sm:h-12 w-full lg:max-w-md rounded-xl" />
+					<Skeleton className="h-10 w-full sm:w-48 rounded-lg" />
+					<Skeleton className="h-10 w-full sm:w-48 rounded-lg" />
+					<Skeleton className="h-10 w-full sm:w-48 lg:w-24 rounded-lg" />
 				</div>
+
 				<div className="flex flex-wrap gap-2">
 					{Array.from({ length: 5 }).map((_, index) => (
 						<Skeleton key={index} className="h-9 w-24 rounded-full" />
 					))}
 				</div>
-			</Card>
+			</div>
 
-			<TableSkeleton
-				rows={10}
-				cols={7}
-				headerCellClassName="h-4 sm:h-5"
-				cellClassName="h-9 sm:h-10"
-			/>
+			{/* TABLE (matches pages/hr-dashboard/Attendance.tsx) */}
+			<div className="rounded-xl shadow bg-white border border-gray-200 overflow-hidden">
+				<div className="flex flex-col h-full min-h-0">
+					<div className="flex-1 min-h-0 overflow-auto">
+						<DataTableSkeleton
+							rows={10}
+							cols={7}
+							mobileCards={6}
+							mobileFields={6}
+						/>
+					</div>
+					<PaginationSkeleton />
+				</div>
+			</div>
 		</div>
 	);
 }
 
 export function HrDashboardRequestsSkeleton() {
 	return (
-		<div
-			className="space-y-6 max-w-7xl mx-auto animate-[fadeSlideDown_.25s_ease-out]"
-			aria-busy="true"
-		>
+		<div className="w-full max-w-7xl mx-auto space-y-6" aria-busy="true">
 			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 				<div className="space-y-2">
 					<Skeleton className="h-6 w-44" />
 					<Skeleton className="h-4 w-40" />
 				</div>
-				<div className="flex flex-wrap gap-2">
-					{Array.from({ length: 4 }).map((_, index) => (
-						<Skeleton key={index} className="h-10 w-28 rounded-full" />
-					))}
+
+				<div className="overflow-x-auto pb-1">
+					<div className="flex gap-2 sm:flex-wrap">
+						{Array.from({ length: 4 }).map((_, index) => (
+							<Skeleton key={index} className="h-10 w-28 rounded-full" />
+						))}
+					</div>
 				</div>
 			</div>
 
 			<div className="space-y-4">
-				{Array.from({ length: 6 }).map((_, index) => (
-					<Card key={index}>
-						<div className="flex items-start justify-between gap-4">
-							<div className="space-y-2">
-								<Skeleton className="h-5 w-64" />
+				{Array.from({ length: 5 }).map((_, index) => (
+					<div
+						key={index}
+						className="rounded-2xl p-4 sm:p-5 border bg-white border-gray-200"
+					>
+						<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+							<div className="min-w-0 space-y-2">
+								<Skeleton className="h-5 w-72 max-w-full" />
 								<Skeleton className="h-4 w-44" />
+								<Skeleton className="h-4 w-full" />
 							</div>
-							<Skeleton className="h-7 w-24 rounded-full" />
+							<Skeleton className="h-7 w-24 rounded-full self-start sm:self-center" />
 						</div>
-						<div className="mt-4 space-y-2">
-							<Skeleton className="h-4 w-full" />
-							<Skeleton className="h-4 w-5/6" />
-						</div>
-					</Card>
+					</div>
 				))}
+			</div>
+
+			{/* PAGINATION (matches pages/hr-dashboard/Requests.tsx) */}
+			<div className="pt-4 text-sm">
+				<div className="flex items-center justify-between gap-3">
+					<Skeleton className="h-8 w-24 rounded-lg" />
+					<Skeleton className="h-8 w-24 rounded-lg" />
+				</div>
 			</div>
 		</div>
 	);
@@ -308,18 +366,16 @@ export function HrDashboardRequestsSkeleton() {
 
 export function HrDashboardReportsSkeleton() {
 	return (
-		<div
-			className="w-full max-w-[1600px] mx-auto space-y-6 animate-[fadeSlideDown_.25s_ease-out]"
-			aria-busy="true"
-		>
+		<div className="w-full max-w-[1600px] mx-auto space-y-6" aria-busy="true">
 			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 				<div className="space-y-2">
 					<Skeleton className="h-6 w-48" />
 					<Skeleton className="h-4 w-56" />
 				</div>
-				<div className="flex flex-wrap gap-2 sm:justify-end">
-					<Skeleton className="h-10 w-28 rounded-lg" />
-					<Skeleton className="h-10 w-44 rounded-lg" />
+
+				<div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto sm:justify-end">
+					<Skeleton className="h-10 w-full sm:w-48 rounded-lg" />
+					<Skeleton className="h-10 w-full sm:w-48 rounded-lg" />
 				</div>
 			</div>
 
@@ -332,7 +388,7 @@ export function HrDashboardReportsSkeleton() {
 							<Skeleton className="h-5 w-40" />
 							<Skeleton className="h-4 w-56" />
 						</div>
-						<Skeleton className="h-64 w-full rounded-xl" />
+						<Skeleton className="h-[250px] md:h-[370px] w-full rounded-xl" />
 					</Card>
 				</div>
 				<div className="w-full">
@@ -341,38 +397,35 @@ export function HrDashboardReportsSkeleton() {
 							<Skeleton className="h-5 w-52" />
 							<Skeleton className="h-4 w-44" />
 						</div>
-						<Skeleton className="h-64 w-full rounded-xl" />
+						<Skeleton className="h-[220px] sm:h-[300px] w-full rounded-xl" />
 					</Card>
 				</div>
 			</div>
 
-			<Card>
-				<div className="space-y-2">
-					<Skeleton className="h-5 w-32" />
-					<Skeleton className="h-4 w-72" />
-				</div>
-				<div className="mt-4 space-y-3">
-					{Array.from({ length: 4 }).map((_, index) => (
-						<div key={index} className="flex items-start gap-3">
-							<Skeleton className="h-6 w-6 rounded-md" />
-							<div className="flex-1 space-y-2">
-								<Skeleton className="h-4 w-48" />
-								<Skeleton className="h-4 w-full" />
-							</div>
+			{/* Key Insights (matches components/hr-dashboard/reports/KeyInsights.tsx) */}
+			<div className="bg-gradient-to-r from-teal-50 to-cyan-50 p-4 sm:p-8 rounded-2xl border border-teal-100">
+				<Skeleton className="h-6 w-32 mb-4 sm:mb-6" />
+
+				<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+					{Array.from({ length: 6 }).map((_, index) => (
+						<div
+							key={index}
+							className="bg-white p-4 sm:p-6 rounded-xl border border-gray-100 shadow-sm"
+						>
+							<Skeleton className="h-4 w-32" />
+							<Skeleton className="h-7 w-20 mt-2" />
+							<Skeleton className="h-4 w-40 mt-2" />
 						</div>
 					))}
 				</div>
-			</Card>
+			</div>
 		</div>
 	);
 }
 
 export function HrDashboardSettingsSkeleton() {
 	return (
-		<div
-			className="flex gap-8 animate-[fadeSlideDown_.25s_ease-out]"
-			aria-busy="true"
-		>
+		<div className="flex gap-8" aria-busy="true">
 			<aside className="w-64 border-r border-gray-200 pr-4">
 				<Skeleton className="h-6 w-28 mb-2" />
 				<Skeleton className="h-4 w-48 mb-6" />

@@ -2,6 +2,7 @@ import { useState } from "react";
 import Button from "../../common/Button";
 import { useBulkUpdateAttendance } from "../../../store/hr-dashboard/hrAttendance.store";
 import type { BulkUpdatePayload } from "../../../store/hr-dashboard/hrAttendance.store";
+import toast from "react-hot-toast";
 
 interface Props {
 	visible: boolean;
@@ -33,8 +34,14 @@ export default function BulkEditModal({
 	};
 
 	const handleSave = () => {
-		if (!selectedUserIds.length) return alert("No users selected");
-		if (!department && !location && !status) return alert("Nothing to update");
+		if (!selectedUserIds.length) {
+			toast.error("No users selected");
+			return;
+		}
+		if (!department && !location && !status) {
+			toast.error("Nothing to update");
+			return;
+		}
 
 		const payload: BulkUpdatePayload = {
 			updates: selectedUserIds.map((id) => ({
