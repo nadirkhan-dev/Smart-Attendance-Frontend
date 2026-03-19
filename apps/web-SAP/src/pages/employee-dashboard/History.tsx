@@ -8,8 +8,8 @@ import Button from "../../components/common/Button";
 import DataTable, { Column } from "../../components/common/Table";
 import { useHistory } from "../../store/employee-dashboard/history/history.store";
 import type { HistoryItem } from "../../store/employee-dashboard/history/history.type";
-import Loader from "../../components/common/Loader";
 import { Dropdown } from "../../components/common/Dropdown";
+import Skeleton from "../../components/common/Skeleton";
 
 const columns: Column<HistoryItem>[] = [
 	{
@@ -167,7 +167,39 @@ export default function History() {
 	};
 
 	if (loading) {
-		return <Loader />;
+		return (
+			<div className="space-y-6" aria-busy="true">
+				<div className="space-y-2">
+					<Skeleton className="h-7 w-56" />
+					<Skeleton className="h-4 w-44" />
+				</div>
+
+				<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+					{Array.from({ length: 3 }).map((_, index) => (
+						<div
+							key={index}
+							className="rounded-2xl border border-gray-200 bg-white p-5"
+						>
+							<Skeleton className="h-5 w-32" />
+							<Skeleton className="mt-3 h-8 w-24" />
+						</div>
+					))}
+				</div>
+
+				<div className="rounded-xl border border-gray-200 bg-white p-4 space-y-4">
+					<Skeleton className="h-10 w-40 rounded-xl" />
+					<div className="space-y-3">
+						{Array.from({ length: 8 }).map((_, index) => (
+							<div key={index} className="flex items-center gap-3">
+								<Skeleton className="h-4 w-40" />
+								<Skeleton className="h-4 w-24" />
+								<Skeleton className="h-4 w-20" />
+							</div>
+						))}
+					</div>
+				</div>
+			</div>
+		);
 	}
 
 	return (

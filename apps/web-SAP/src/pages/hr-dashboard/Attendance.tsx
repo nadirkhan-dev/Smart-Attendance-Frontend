@@ -1,5 +1,6 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { Download, Edit3, Save } from "lucide-react";
+import toast from "react-hot-toast";
 import AttendanceAlertBanner from "../../components/hr-dashboard/attendance/AttendanceAlertBanner";
 import FilterChips from "../../components/common/FilterChips";
 import SearchBar from "../../components/common/SearchBar";
@@ -12,6 +13,7 @@ import BulkEditModal from "../../components/hr-dashboard/attendance/BulkEditModa
 import type { Column } from "../../components/common/Table";
 import { Dropdown } from "../../components/common/Dropdown";
 import { HrDashboardAttendanceSkeleton } from "../../components/hr-dashboard/skeletons/HrDashboardSkeletons";
+import { downloadCsv } from "../../utils/csv";
 
 export default function HRAttendance() {
 	const { data: allRecords = [], isLoading } = useAttendance();
@@ -25,9 +27,19 @@ export default function HRAttendance() {
 	const [filteredData, setFilteredData] = useState<AttendanceRecord[]>([]);
 	const [selectedRows, setSelectedRows] = useState<string[]>([]);
 	const [bulkEditVisible, setBulkEditVisible] = useState(false);
+	const [isExporting, setIsExporting] = useState(false);
+	const exportResetTimerRef = useRef<number | null>(null);
 
 	// Sync filtered data
 	useEffect(() => setFilteredData(allRecords), [allRecords]);
+
+	useEffect(() => {
+		return () => {
+			if (exportResetTimerRef.current !== null) {
+				window.clearTimeout(exportResetTimerRef.current);
+			}
+		};
+	}, []);
 
 	// Filter application
 	const applyFilters = () => {
@@ -106,6 +118,49 @@ export default function HRAttendance() {
 		return [selectColumn, ...attendanceColumns] as Column<AttendanceRecord>[];
 	}, [selectedRows]);
 
+	const handleExport = () => {
+		if (isExporting) return;
+
+		const rowsToExport =
+			selectedRows.length > 0
+				? allRecords.filter((r) => selectedRows.includes(r.id))
+				: finalData;
+
+		if (rowsToExport.length === 0) {
+			toast(
+				selectedRows.length > 0
+					? "No selected records to export"
+					: "No records to export"
+			);
+			return;
+		}
+
+		setIsExporting(true);
+
+		window.setTimeout(() => {
+			try {
+				const date = new Date().toISOString().slice(0, 10);
+				downloadCsv({
+					filename: `attendance-${date}.csv`,
+					rows: rowsToExport,
+					columns: [
+						{ header: "Employee", value: (r) => r.name },
+						{ header: "Department", value: (r) => r.department },
+						{ header: "Check In", value: (r) => r.checkIn ?? "" },
+						{ header: "Check Out", value: (r) => r.checkOut ?? "" },
+						{ header: "Duration", value: (r) => r.duration ?? "" },
+						{ header: "Location", value: (r) => r.location },
+						{ header: "Status", value: (r) => r.status },
+					],
+				});
+			} finally {
+				exportResetTimerRef.current = window.setTimeout(() => {
+					setIsExporting(false);
+				}, 400);
+			}
+		}, 0);
+	};
+
 	if (isLoading) return <HrDashboardAttendanceSkeleton />;
 
 	return (
@@ -125,8 +180,21 @@ export default function HRAttendance() {
 				</div>
 
 				<div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-					<Button variant="secondary" className="w-full sm:w-auto">
-						<Download className="w-4 h-4 mr-1" /> Export
+					<Button
+						variant="secondary"
+						className="w-full sm:w-auto"
+						onClick={handleExport}
+						disabled={
+							isExporting ||
+							(selectedRows.length === 0 && finalData.length === 0)
+						}
+					>
+						<Download className="w-4 h-4 mr-1" />
+						{isExporting
+							? "Exporting..."
+							: selectedRows.length > 0
+								? `Export Selected (${selectedRows.length})`
+								: "Export"}
 					</Button>
 					<Button
 						variant="dark"

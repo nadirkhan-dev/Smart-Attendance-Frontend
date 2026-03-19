@@ -1,5 +1,6 @@
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useRef, useState, useEffect } from "react";
 import { Download, Filter, UserPlus } from "lucide-react";
+import toast from "react-hot-toast";
 import FilterChips from "../../components/common/FilterChips";
 import Button from "../../components/common/Button";
 import SearchBar from "../../components/common/SearchBar";
@@ -9,6 +10,7 @@ import { employeeColumns } from "../../components/hr-dashboard/employees/Employe
 import InviteEmployeeModal from "../../components/hr-dashboard/employees/InviteEmployeeModal";
 import { Dropdown } from "../../components/common/Dropdown";
 import { HrDashboardEmployeesSkeleton } from "../../components/hr-dashboard/skeletons/HrDashboardSkeletons";
+import { downloadCsv } from "../../utils/csv";
 
 const MONTHS = [
 	"All",
@@ -33,10 +35,20 @@ export default function HREmployees() {
 	const [showFilters, setShowFilters] = useState(false);
 	const [selectedMonth, setSelectedMonth] = useState("All");
 	const [openInvite, setOpenInvite] = useState(false);
+	const [isExporting, setIsExporting] = useState(false);
+	const exportResetTimerRef = useRef<number | null>(null);
 
 	useEffect(() => {
 		void fetchEmployees();
 	}, [fetchEmployees]);
+
+	useEffect(() => {
+		return () => {
+			if (exportResetTimerRef.current !== null) {
+				window.clearTimeout(exportResetTimerRef.current);
+			}
+		};
+	}, []);
 
 	const finalFiltered = useMemo(() => {
 		return employees.filter((employee) => {
@@ -67,6 +79,45 @@ export default function HREmployees() {
 		active: selectedDept === dept,
 		onClick: () => setSelectedDept(dept),
 	}));
+
+	const handleExport = () => {
+		if (isExporting) return;
+		if (finalFiltered.length === 0) {
+			toast("No employees to export");
+			return;
+		}
+
+		setIsExporting(true);
+
+		window.setTimeout(() => {
+			try {
+				const date = new Date().toISOString().slice(0, 10);
+				downloadCsv({
+					filename: `employees-${date}.csv`,
+					rows: finalFiltered,
+					columns: [
+						{ header: "Name", value: (e) => e.name },
+						{ header: "Email", value: (e) => e.email },
+						{ header: "Department", value: (e) => e.department },
+						{ header: "Role", value: (e) => e.role },
+						{
+							header: "Status",
+							value: (e) => (e.status === "ACTIVE" ? "Active" : "Inactive"),
+						},
+						{
+							header: "Created At",
+							value: (e) =>
+								e.createdAt ? new Date(e.createdAt).toLocaleString() : "",
+						},
+					],
+				});
+			} finally {
+				exportResetTimerRef.current = window.setTimeout(() => {
+					setIsExporting(false);
+				}, 400);
+			}
+		}, 0);
+	};
 
 	const handleFilter = () => {};
 
@@ -100,9 +151,11 @@ export default function HREmployees() {
 						variant="secondary"
 						size="sm"
 						className="h-10 w-full md:w-auto whitespace-nowrap"
+						onClick={handleExport}
+						disabled={isExporting || finalFiltered.length === 0}
 					>
 						<Download className="w-4 h-4" />
-						Export
+						{isExporting ? "Exporting..." : "Export"}
 					</Button>
 				</div>
 			</div>
@@ -157,7 +210,7 @@ export default function HREmployees() {
 			</div>
 
 			{/* TABLE */}
-			<div className="w-full min-h-[60vh] rounded-xl shadow bg-white border border-gray-200 overflow-hidden">
+			<div className="w-full rounded-xl shadow bg-white border border-gray-200 overflow-hidden">
 				<PaginatedTable
 					columns={employeeColumns}
 					data={finalFiltered}

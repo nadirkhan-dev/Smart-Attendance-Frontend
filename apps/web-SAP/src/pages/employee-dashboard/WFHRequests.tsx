@@ -9,7 +9,7 @@ import {
 	useMyWfhRequests,
 	useCreateWfh,
 } from "../../store/employee-dashboard/wfh/wfh.store";
-import Loader from "../../components/common/Loader";
+import Skeleton from "../../components/common/Skeleton";
 
 export default function WFHRequests() {
 	const [isWFHModalOpen, setIsWFHModalOpen] = useState(false);
@@ -66,10 +66,23 @@ export default function WFHRequests() {
 				</Button>
 			</div>
 
-			{/* Loader */}
+			{/* Loading */}
 			{isLoading && (
-				<div className="flex justify-center py-10">
-					<Loader />
+				<div className="space-y-4" aria-busy="true">
+					{Array.from({ length: 4 }).map((_, index) => (
+						<div
+							key={index}
+							className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5"
+						>
+							<div className="flex items-center justify-between gap-3">
+								<div className="min-w-0 flex-1 space-y-2">
+									<Skeleton className="h-5 w-56 max-w-full" />
+									<Skeleton className="h-4 w-40" />
+								</div>
+								<Skeleton className="h-7 w-20 rounded-full shrink-0" />
+							</div>
+						</div>
+					))}
 				</div>
 			)}
 
