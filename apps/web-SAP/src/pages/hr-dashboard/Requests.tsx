@@ -49,7 +49,7 @@ export default function HrRequests() {
 	if (!requests) return null;
 
 	return (
-		<div className="w-full max-w-7xl mx-auto space-y-6">
+		<div className="w-full  mx-auto space-y-6">
 			{/* HEADER */}
 			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 				<div>
@@ -62,13 +62,13 @@ export default function HrRequests() {
 				</div>
 
 				{/* FILTER CHIPS */}
-				<div className="overflow-x-auto pb-1">
-					<div className="flex gap-2 sm:flex-wrap">
+				<div className="pb-1">
+					<div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
 						{filterOptions.map((status) => (
 							<button
 								key={status}
 								onClick={() => setFilter(status)}
-								className={`whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium transition
+								className={`w-full sm:w-auto whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium transition
                 ${
 									filter === status
 										? "bg-gray-900 text-white"

@@ -320,10 +320,13 @@ export function HrDashboardRequestsSkeleton() {
 					<Skeleton className="h-4 w-40" />
 				</div>
 
-				<div className="overflow-x-auto pb-1">
-					<div className="flex gap-2 sm:flex-wrap">
+				<div className="pb-1">
+					<div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
 						{Array.from({ length: 4 }).map((_, index) => (
-							<Skeleton key={index} className="h-10 w-28 rounded-full" />
+							<Skeleton
+								key={index}
+								className="h-10 w-full sm:w-28 rounded-full"
+							/>
 						))}
 					</div>
 				</div>
@@ -426,18 +429,18 @@ export function HrDashboardSettingsSkeleton() {
 			<aside className="lg:w-64 lg:shrink-0 border-b lg:border-b-0 lg:border-r border-gray-200 pb-4 lg:pb-0 lg:pr-4 min-h-0">
 				<Skeleton className="h-6 w-28 mb-2" />
 				<Skeleton className="h-4 w-48 mb-4 lg:mb-6" />
-				<nav className="flex gap-2 overflow-hidden pb-1 lg:pb-0 lg:flex-col lg:gap-1 lg:overflow-y-auto lg:pr-1">
+				<nav className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[40vh] overflow-hidden pb-1 lg:pb-0 lg:max-h-none lg:flex lg:flex-col lg:gap-1 lg:overflow-y-auto lg:pr-1">
 					{Array.from({ length: 7 }).map((_, index) => (
 						<Skeleton
 							key={index}
-							className="h-10 w-32 rounded-lg shrink-0 lg:w-full"
+							className="h-10 w-full rounded-full lg:rounded-lg"
 						/>
 					))}
 				</nav>
 			</aside>
 
 			<main className="flex-1 min-h-0">
-				<div className="max-h-[70vh] overflow-y-auto lg:max-h-none lg:h-full lg:overflow-y-auto">
+				<div className="lg:h-full lg:overflow-y-auto">
 					<div className="p-4 sm:p-6 lg:p-8 rounded-2xl space-y-6">
 						<div className="space-y-2">
 							<Skeleton className="h-7 w-28" />

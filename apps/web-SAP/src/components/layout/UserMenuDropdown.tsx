@@ -69,10 +69,9 @@ export default function UserMenuDropdown({ onClose }: Props) {
 	const menuLinks: MenuLink[] = isHrRole
 		? [
 				{
-					to: "/hr-dashboard/settings",
+					to: "/hr-dashboard/profile",
 					label: "Manage Profile",
 					icon: User,
-					hash: "profile",
 				},
 			]
 		: [

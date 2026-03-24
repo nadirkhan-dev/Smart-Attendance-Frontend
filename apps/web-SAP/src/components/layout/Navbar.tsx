@@ -89,15 +89,15 @@ export default function Navbar() {
 					</button>
 
 					{isHrRole && (
-						<h1 className="text-lg font-semibold">{getGreeting(now)}</h1>
+						<h1 className="text-base sm:text-lg font-semibold text-gray-900 truncate whitespace-nowrap max-w-[10.5rem] sm:max-w-[15rem] md:max-w-[20rem] lg:max-w-none">
+							{getGreeting(now)}
+						</h1>
 					)}
 
 					{!isHrRole && (
-						<div>
-							<p className="text-sm font-medium text-gray-900">
-								{getGreeting(now)}
-							</p>
-						</div>
+						<p className="text-sm font-medium text-gray-900 truncate whitespace-nowrap max-w-[12rem] sm:max-w-[18rem] md:max-w-none">
+							{getGreeting(now)}
+						</p>
 					)}
 				</div>
 

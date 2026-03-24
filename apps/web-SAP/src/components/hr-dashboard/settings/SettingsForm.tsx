@@ -104,14 +104,14 @@ export default function SettingsForm({ initialData, onSave, onCancel }: Props) {
 				<label className="block text-sm font-medium text-[var(--text-dark)] mb-3">
 					Check-in Window
 				</label>
-				<div className="flex items-center gap-3">
+				<div className="flex flex-col sm:flex-row sm:items-center gap-3">
 					<Input
 						type="time"
 						value={formData.checkInWindow.start}
 						onChange={(event) => handleTimeChange("start", event.target.value)}
 						inputSize="md"
 					/>
-					<span className="text-gray-500">to</span>
+					<span className="hidden sm:inline text-gray-500">to</span>
 					<Input
 						type="time"
 						value={formData.checkInWindow.end}
@@ -123,15 +123,21 @@ export default function SettingsForm({ initialData, onSave, onCancel }: Props) {
 					Late arrivals will be flagged outside this window
 				</p>
 			</div>
-			<div className="flex items-center gap-3 pt-4">
-				<Button variant="secondary" onClick={onCancel}>
+			<div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-4">
+				<Button
+					variant="secondary"
+					onClick={onCancel}
+					className="w-full sm:w-auto justify-center"
+				>
 					<X className="w-4 h-4" /> Cancel
 				</Button>
 				<Button
 					variant="dark"
 					onClick={() => onSave(formData)}
 					disabled={!isDirty}
-					className={!isDirty ? "opacity-50 cursor-not-allowed" : ""}
+					className={`w-full sm:w-auto justify-center ${
+						!isDirty ? "opacity-50 cursor-not-allowed" : ""
+					}`}
 				>
 					<Save className="w-4 h-4" /> Save Changes
 				</Button>

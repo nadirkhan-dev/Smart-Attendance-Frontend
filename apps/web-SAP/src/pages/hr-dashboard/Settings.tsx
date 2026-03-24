@@ -9,7 +9,7 @@ import {
 	User,
 } from "lucide-react";
 import DangerZone from "../../components/hr-dashboard/settings/DangerZone";
-import Profile from "../employee-dashboard/Profile";
+import HrProfile from "./Profile";
 
 type SettingsSection = "workspace" | "profile";
 
@@ -76,7 +76,7 @@ export default function HRSettings() {
 	};
 
 	return (
-		<div className="flex flex-col lg:flex-row gap-4 lg:gap-8 min-h-0 lg:h-full">
+		<div className="flex h-full min-h-0 flex-col gap-4 lg:flex-row lg:gap-8">
 			<aside className="lg:w-64 lg:shrink-0 border-b lg:border-b-0 lg:border-r border-gray-200 pb-4 lg:pb-0 lg:pr-4 min-h-0">
 				<div className="px-0">
 					<h2 className="text-lg font-semibold text-gray-900 mb-1">Settings</h2>
@@ -86,20 +86,20 @@ export default function HRSettings() {
 				</div>
 
 				{/* Menu (same on mobile + desktop) */}
-				<nav className="flex gap-2 overflow-x-auto pb-1 lg:pb-0 lg:flex-col lg:gap-1 lg:overflow-y-auto lg:pr-1">
+				<nav className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[40vh] overflow-y-auto pb-1 lg:pb-0 lg:max-h-none lg:flex lg:flex-col lg:gap-1 lg:overflow-y-auto lg:pr-1">
 					{menuItems.map((item, index) =>
 						item.section ? (
 							<button
 								key={index}
 								type="button"
 								onClick={() => openSection(item.section)}
-								className={`cursor-pointer flex items-center gap-2 lg:gap-3 whitespace-nowrap rounded-lg text-left transition-colors px-3 py-2 lg:w-full lg:px-4 lg:py-3 ${
+								className={`cursor-pointer w-full inline-flex items-center gap-2 whitespace-nowrap rounded-full text-left transition-colors px-4 h-10 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 lg:gap-3 lg:px-4 lg:py-3 lg:h-auto lg:rounded-lg lg:text-base lg:border-transparent ${
 									section === item.section
 										? "bg-gray-900 text-white"
-										: "text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+										: "bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900"
 								}`}
 							>
-								<item.icon className="w-5 h-5" />
+								<item.icon className="w-4 h-4 lg:w-5 lg:h-5" />
 								<span className="font-medium">{item.label}</span>
 							</button>
 						) : (
@@ -107,9 +107,9 @@ export default function HRSettings() {
 								key={index}
 								type="button"
 								disabled
-								className="flex items-center gap-2 lg:gap-3 whitespace-nowrap rounded-lg text-left transition-colors px-3 py-2 lg:w-full lg:px-4 lg:py-3 text-gray-400 cursor-not-allowed"
+								className="w-full inline-flex items-center gap-2 whitespace-nowrap rounded-full text-left transition-colors px-4 h-10 text-sm font-medium bg-gray-50 text-gray-400 cursor-not-allowed opacity-80 lg:gap-3 lg:px-4 lg:py-3 lg:h-auto lg:rounded-lg lg:text-base lg:border-transparent"
 							>
-								<item.icon className="w-5 h-5" />
+								<item.icon className="w-4 h-4 lg:w-5 lg:h-5" />
 								<span className="font-medium">{item.label}</span>
 							</button>
 						)
@@ -117,16 +117,16 @@ export default function HRSettings() {
 				</nav>
 			</aside>
 
-			<main ref={contentRef} className="flex-1 min-h-0">
+			<main ref={contentRef} className="flex flex-1 min-h-0 min-w-0 flex-col">
 				{section === "profile" ? (
-					<div className="max-h-[70vh] overflow-y-auto lg:max-h-none lg:h-full lg:overflow-y-auto">
-						<div className="p-4 sm:p-6 lg:p-8 rounded-2xl">
-							<Profile embedded />
+					<div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
+						<div className="p-4 pb-24 sm:p-6 sm:pb-6 lg:p-8 lg:pb-8 rounded-2xl">
+							<HrProfile />
 						</div>
 					</div>
 				) : (
-					<div className="max-h-[70vh] overflow-y-auto lg:max-h-none lg:h-full lg:overflow-y-auto">
-						<div className="p-4 sm:p-6 lg:p-8 rounded-2xl">
+					<div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
+						<div className="p-4 pb-24 sm:p-6 sm:pb-6 lg:p-8 lg:pb-8 rounded-2xl">
 							<div className="mb-6 lg:mb-8">
 								<h3 className="text-xl font-semibold text-gray-900">
 									Workspace Settings
