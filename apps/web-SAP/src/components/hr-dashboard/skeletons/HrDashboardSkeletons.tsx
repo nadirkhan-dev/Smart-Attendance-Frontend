@@ -115,7 +115,7 @@ function DataTableSkeleton({
 				{Array.from({ length: mobileCards }).map((_, index) => (
 					<div
 						key={index}
-						className="rounded-2xl border border-slate-200/60 bg-gradient-to-br from-white to-slate-50/60 p-4 shadow-sm ring-1 ring-black/5"
+						className="rounded-2xl border border-slate-200/60 bg-linear-to-br from-white to-slate-50/60 p-4 shadow-sm ring-1 ring-black/5"
 					>
 						<div className="divide-y divide-slate-100/80">
 							{Array.from({ length: mobileFields }).map((__, fieldIndex) => (
@@ -403,7 +403,7 @@ export function HrDashboardReportsSkeleton() {
 			</div>
 
 			{/* Key Insights (matches components/hr-dashboard/reports/KeyInsights.tsx) */}
-			<div className="bg-gradient-to-r from-teal-50 to-cyan-50 p-4 sm:p-8 rounded-2xl border border-teal-100">
+			<div className="bg-linear-to-r from-teal-50 to-cyan-50 p-4 sm:p-8 rounded-2xl border border-teal-100">
 				<Skeleton className="h-6 w-32 mb-4 sm:mb-6" />
 
 				<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">

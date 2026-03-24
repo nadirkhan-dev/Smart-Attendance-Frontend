@@ -2,7 +2,7 @@ import AttendanceCalendar from "../../components/employee-dashboard/calendar/Att
 
 const Calendar = () => {
 	return (
-		<div className="animate-[fadeSlideDown_.25s_ease-out]">
+		<div className="">
 			<AttendanceCalendar />
 		</div>
 	);

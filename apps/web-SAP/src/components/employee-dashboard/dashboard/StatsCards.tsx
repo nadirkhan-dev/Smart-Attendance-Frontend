@@ -4,6 +4,7 @@ import type { HomeStats } from "../types/attendanceStatus";
 
 interface Props {
 	stats: HomeStats;
+	stepOutDuration: string;
 }
 
 const colorMap = {
@@ -19,12 +20,14 @@ const statsConfig: Array<{
 	getValue: (s: HomeStats) => string;
 	color: keyof typeof colorMap;
 	badge?: (s: HomeStats) => string | undefined;
+	key?: "step_out_duration";
 }> = [
 	{
-		icon: Calendar,
-		label: "Days Present",
-		getValue: (s) => `${s.daysPresent.current} / ${s.daysPresent.total}`,
-		color: "primary",
+		icon: Clock,
+		label: "Today Hours",
+		getValue: (s) => s.todayHours.value,
+		color: "blue",
+		badge: (s) => s.todayHours.badge,
 	},
 	{
 		icon: Clock,
@@ -34,27 +37,30 @@ const statsConfig: Array<{
 		badge: (s) => s.totalHours.badge,
 	},
 	{
-		icon: Clock,
-		label: "Today Hours",
-		getValue: (s) => s.todayHours.value,
-		color: "blue",
-		badge: (s) => s.todayHours.badge,
-	},
-	{
 		icon: Briefcase,
 		label: "Average / Day",
 		getValue: (s) => s.averagePerDay.value,
 		color: "purple",
 		badge: (s) => s.averagePerDay.badge,
 	},
+	{
+		icon: Calendar,
+		label: "Break Duration",
+		getValue: () => "-",
+		color: "primary",
+		key: "step_out_duration",
+	},
 ];
 
-export default function StatsCards({ stats }: Props) {
+export default function StatsCards({ stats, stepOutDuration }: Props) {
 	return (
 		<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
 			{statsConfig.map((config, index) => {
 				const Icon = config.icon;
-				const value = config.getValue(stats);
+				const value =
+					config.key === "step_out_duration"
+						? stepOutDuration
+						: config.getValue(stats);
 				const badge = config.badge?.(stats);
 
 				return (

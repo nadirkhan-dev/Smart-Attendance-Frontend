@@ -12,6 +12,7 @@ import { getTimezone } from "../../helpers/timezone";
 import { generateUUID } from "../../helpers/generateUUID";
 import { normalizeHomeStats } from "../../helpers/normalizeHomeStats";
 import { deriveRecentActivity } from "../../helpers/deriveRecentActivity";
+import { deriveTodayBreakDuration } from "../../helpers/deriveTodayBreakDuration";
 import { AttendanceStatusData } from "../../components/employee-dashboard/types/attendanceStatus";
 
 type AttendanceStatusQuery = {
@@ -99,9 +100,10 @@ export default function Dashboard() {
 	if (statusQuery.isLoading || statsQuery.isLoading) return null;
 	if (!statusQuery.data || !statsQuery.data) return null;
 	const logs = deriveRecentActivity(statusQuery.data.raw);
+	const stepOutDuration = deriveTodayBreakDuration(statusQuery.data.raw);
 
 	return (
-		<div className="space-y-6  animate-[fadeSlideDown_.25s_ease-out]">
+		<div className="space-y-6  ">
 			<AttendanceStatus
 				data={statusQuery.data.ui}
 				onCheckIn={async () => {
@@ -113,7 +115,7 @@ export default function Dashboard() {
 				onCheckOut={() => checkOutMutation.mutate()}
 			/>
 
-			<StatsCards stats={statsQuery.data} />
+			<StatsCards stats={statsQuery.data} stepOutDuration={stepOutDuration} />
 
 			<RecentActivity logs={logs} />
 		</div>

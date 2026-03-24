@@ -16,6 +16,7 @@ export interface ProfileUser {
 	status: string;
 	createdAt: string;
 	updatedAt: string;
+	avatar?: string | null;
 	monthlyStats: MonthlyStats;
 }
 

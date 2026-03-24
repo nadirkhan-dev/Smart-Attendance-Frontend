@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { format } from "date-fns";
 import {
 	Mail,
@@ -21,20 +21,36 @@ import Button from "../../components/common/Button";
 import {
 	useProfileQuery,
 	useUpdateProfileMutation,
+	useUpdateProfileAvatarMutation,
 } from "../../store/employee-dashboard/profile/profile.store";
 import toast from "react-hot-toast";
 
 export default function Profile() {
 	const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
 	const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+	const fileInputRef = useRef<HTMLInputElement>(null);
 
 	const { data, isLoading } = useProfileQuery();
 	const updateMutation = useUpdateProfileMutation();
+	const updateAvatarMutation = useUpdateProfileAvatarMutation();
 
 	const [form, setForm] = useState({
 		name: "",
 		contact: "",
 	});
+	const [avatarFile, setAvatarFile] = useState<File | null>(null);
+
+	const avatarPreviewUrl = useMemo(() => {
+		if (!avatarFile) return null;
+		return URL.createObjectURL(avatarFile);
+	}, [avatarFile]);
+
+	useEffect(() => {
+		return () => {
+			if (avatarPreviewUrl) URL.revokeObjectURL(avatarPreviewUrl);
+		};
+	}, [avatarPreviewUrl]);
+
 	if (isLoading || !data) return null;
 
 	const stats = {
@@ -48,15 +64,19 @@ export default function Profile() {
 	/* Open Edit Modal */
 	const openEditModal = () => {
 		setForm({
-			name: "",
-			contact: "",
+			name: data.name ?? "",
+			contact: data.contact ?? "",
 		});
+		setAvatarFile(null);
 		setIsEditModalOpen(true);
 	};
 
 	/* Save Profile */
 	const handleSave = async () => {
 		try {
+			if (avatarFile) {
+				await updateAvatarMutation.mutateAsync(avatarFile);
+			}
 			await updateMutation.mutateAsync(form);
 			toast.success("Profile updated");
 			setIsEditModalOpen(false);
@@ -65,13 +85,34 @@ export default function Profile() {
 		}
 	};
 
+	const handlePickAvatar = () => {
+		fileInputRef.current?.click();
+	};
+
+	const handleAvatarChange = (file: File | null) => {
+		if (!file) return;
+
+		const maxBytes = 5 * 1024 * 1024;
+		if (file.size > maxBytes) {
+			toast.error("Image must be under 5MB");
+			return;
+		}
+
+		if (!file.type.startsWith("image/")) {
+			toast.error("Please select an image file");
+			return;
+		}
+
+		setAvatarFile(file);
+	};
+
 	const handlePasswordSubmit = () => {
 		toast.success("Password changed");
 		setIsPasswordModalOpen(false);
 	};
 
 	return (
-		<div className="min-h-screen bg-gray-50 animate-[fadeSlideDown_.25s_ease-out]">
+		<div className="min-h-screen bg-gray-50 ">
 			<div className="space-y-6">
 				{/* HEADER */}
 				<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -92,6 +133,7 @@ export default function Profile() {
 								name={data.name}
 								title={data.role}
 								department={data.department}
+								avatarUrl={data.avatar ?? undefined}
 								onEditClick={openEditModal}
 							/>
 
@@ -222,7 +264,7 @@ export default function Profile() {
 					title="Edit Profile"
 					icon={<User className="w-5 h-5 text-white" />}
 					footer={
-						<>
+						<div className="flex justify-end gap-3">
 							<Button
 								variant="secondary"
 								onClick={() => setIsEditModalOpen(false)}
@@ -233,28 +275,74 @@ export default function Profile() {
 							<Button variant="dark" onClick={handleSave}>
 								Save
 							</Button>
-						</>
+						</div>
 					}
 				>
-					<div className="space-y-4">
-						<div>
-							<label className="text-sm font-medium text-gray-700">Name</label>
+					<div className="space-y-5">
+						<div className="flex sm:flex-col  sm:items-center gap-4 ">
+							<div className="w-20 h-20 max-sm:w-25 max-sm:h-25  rounded-2xl bg-gray-100 border border-gray-200 overflow-hidden flex items-center justify-center shrink-0">
+								{avatarPreviewUrl || data.avatar ? (
+									<img
+										src={avatarPreviewUrl ?? (data.avatar as string)}
+										alt="Profile"
+										className="w-full h-full object-cover"
+									/>
+								) : (
+									<User className="w-8 h-8 text-gray-400" />
+								)}
+							</div>
+
+							<div className="min-w-0">
+								<p className="text-sm max-sm:ml-1 sm:text-center font-medium text-gray-800">
+									Profile photo
+								</p>
+								{/* <p className="text-xs  max-sm:ml-1 text-gray-500 mt-1 sm:text-center">
+									PNG, JPG up to 5MB
+								</p> */}
+								<div className="mt-3 flex items-center gap-2 flex-wrap">
+									<Button variant="secondary" onClick={handlePickAvatar}>
+										Change photo
+									</Button>
+									{avatarFile && <></>}
+								</div>
+							</div>
+
 							<input
-								value={form.name}
-								onChange={(e) => setForm({ ...form, name: e.target.value })}
-								className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+								ref={fileInputRef}
+								type="file"
+								accept="image/*"
+								className="hidden"
+								onChange={(e) =>
+									handleAvatarChange(e.target.files?.[0] ?? null)
+								}
 							/>
 						</div>
+						<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+							<div className="sm:col-span-2">
+								<label className="ml-1 text-sm font-medium text-gray-700">
+									Name
+								</label>
+								<input
+									value={form.name}
+									placeholder="Enter your name"
+									onChange={(e) => setForm({ ...form, name: e.target.value })}
+									className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+								/>
+							</div>
 
-						<div>
-							<label className="text-sm font-medium text-gray-700">
-								Phone Number
-							</label>
-							<input
-								value={form.contact}
-								onChange={(e) => setForm({ ...form, contact: e.target.value })}
-								className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
-							/>
+							<div className="sm:col-span-2">
+								<label className="ml-1 text-sm font-medium text-gray-700">
+									Phone Number
+								</label>
+								<input
+									value={form.contact}
+									placeholder="Enter phone number"
+									onChange={(e) =>
+										setForm({ ...form, contact: e.target.value })
+									}
+									className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+								/>
+							</div>
 						</div>
 					</div>
 				</Modal>

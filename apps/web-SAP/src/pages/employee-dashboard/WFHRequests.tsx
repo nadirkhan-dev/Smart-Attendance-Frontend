@@ -9,7 +9,34 @@ import {
 	useMyWfhRequests,
 	useCreateWfh,
 } from "../../store/employee-dashboard/wfh/wfh.store";
-import Loader from "../../components/common/Loader";
+import Skeleton from "../../components/common/Skeleton";
+
+function WfhRequestsSkeleton() {
+	return (
+		<div className="space-y-4" aria-busy="true">
+			{Array.from({ length: 4 }).map((_, index) => (
+				<div
+					key={index}
+					className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-100"
+				>
+					<div className="flex items-center justify-between gap-3">
+						<div className="space-y-2 min-w-0">
+							<Skeleton className="h-4 w-44" />
+							<Skeleton className="h-3 w-64 max-w-[70vw]" />
+						</div>
+						<Skeleton className="h-7 w-20 rounded-full shrink-0" />
+					</div>
+
+					<div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3">
+						<Skeleton className="h-4 w-28" />
+						<Skeleton className="h-4 w-28" />
+						<Skeleton className="h-4 w-28 hidden sm:block" />
+					</div>
+				</div>
+			))}
+		</div>
+	);
+}
 
 export default function WFHRequests() {
 	const [isWFHModalOpen, setIsWFHModalOpen] = useState(false);
@@ -46,7 +73,7 @@ export default function WFHRequests() {
 	};
 
 	return (
-		<div className="space-y-6 animate-[fadeSlideDown_.25s_ease-out]">
+		<div className="space-y-6 ">
 			{/* Header */}
 			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
 				<div>
@@ -66,12 +93,7 @@ export default function WFHRequests() {
 				</Button>
 			</div>
 
-			{/* Loader */}
-			{isLoading && (
-				<div className="flex justify-center py-10">
-					<Loader />
-				</div>
-			)}
+			{isLoading && <WfhRequestsSkeleton />}
 
 			{/* Empty State */}
 			{!isLoading && requests.length === 0 && (

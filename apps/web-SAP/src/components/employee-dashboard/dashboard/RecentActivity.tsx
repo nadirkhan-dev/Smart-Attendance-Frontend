@@ -32,7 +32,7 @@ export default function RecentActivity({ logs }: Props) {
 						type="button"
 						onClick={() => setShowAll((prev) => !prev)}
 						aria-expanded={showAll}
-						className="shrink-0 inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+						className="cursor-pointer shrink-0 inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary"
 					>
 						{showAll ? (
 							<>
@@ -65,36 +65,40 @@ export default function RecentActivity({ logs }: Props) {
 					return (
 						<div
 							key={log.id}
-							className="animate-[fadeSlideDown_.25s_ease-out] rounded-2xl border border-slate-200/60 bg-gradient-to-br from-white to-slate-50/60 p-4 shadow-sm ring-1 ring-black/5"
+							className="animate-[fadeSlideDown_.25s_ease-out] rounded-2xl border border-slate-200/60 bg-linear-to-br from-white to-slate-50/60 p-3 sm:p-4 shadow-sm ring-1 ring-black/5"
 						>
-							<div className="flex items-start gap-3">
-								<div className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
-									<Calendar className="h-5 w-5" />
-								</div>
-								<div className="min-w-0">
-									<p className="truncate text-sm font-semibold text-slate-900">
-										{log.date}
-									</p>
-									<p className="mt-0.5 truncate text-sm text-slate-600">
-										{log.timeRange}
-									</p>
-								</div>
-							</div>
+							<div className="flex justify-between items-center  gap-3">
+								<div className="flex gap-3 ">
+									<div className="mt-0.5 inline-flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+										<Calendar className="h-4 w-4 sm:h-5 sm:w-5" />
+									</div>
 
-							<div className="flex items-center justify-between gap-3 sm:justify-end">
-								<p className="text-sm font-semibold text-slate-700 sm:text-base">
-									{log.duration}
-								</p>
-								<span
-									className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold ${status.border} ${status.bg} ${status.text}`}
-								>
+									<div className="min-w-0">
+										<p className="truncate text-xs sm:text-sm font-semibold text-slate-900">
+											{log.date}
+										</p>
+
+										<p className="mt-0.5 text-xs sm:text-sm text-slate-600 wrap-break-word">
+											{log.timeRange}
+										</p>
+									</div>
+								</div>
+								<div className="mt-3 flex flex-col gap-2 items-center sm:flex-row sm:items-center sm:justify-end">
+									<p className="text-xs sm:text-sm  text-slate-700 text-left sm:text-right">
+										{log.duration}
+									</p>
+
 									<span
-										className={`h-1.5 w-1.5 rounded-full ${
-											log.status === "Late" ? "bg-orange-500" : "bg-primary"
-										}`}
-									/>
-									{log.status}
-								</span>
+										className={`inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[10px] sm:text-xs font-semibold ${status.border} ${status.bg} ${status.text}`}
+									>
+										<span
+											className={`h-1.5 w-1.5 rounded-full ${
+												log.status === "Late" ? "bg-orange-500" : "bg-primary"
+											}`}
+										/>
+										{log.status}
+									</span>
+								</div>
 							</div>
 						</div>
 					);

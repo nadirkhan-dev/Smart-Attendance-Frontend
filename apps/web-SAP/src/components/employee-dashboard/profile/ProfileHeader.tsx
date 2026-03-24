@@ -6,6 +6,7 @@ interface Props {
 	name: ReactNode;
 	title: string;
 	department: string;
+	avatarUrl?: string | null;
 	isEditing?: boolean;
 	onEditClick?: () => void;
 }
@@ -14,6 +15,7 @@ export default function ProfileHeader({
 	name,
 	title,
 	department,
+	avatarUrl,
 	isEditing,
 	onEditClick,
 }: Props) {
@@ -21,8 +23,16 @@ export default function ProfileHeader({
 		<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
 			<div className="flex items-center gap-4">
 				{/* Avatar */}
-				<div className="w-16 h-16 sm:w-20 sm:h-20 bg-gray-100 rounded-xl flex items-center justify-center shrink-0">
-					<User className="w-8 h-8 text-gray-400" />
+				<div className="w-16 h-16 sm:w-20 sm:h-20 bg-gray-100 rounded-xl flex items-center justify-center shrink-0 overflow-hidden border border-gray-200">
+					{avatarUrl ? (
+						<img
+							src={avatarUrl}
+							alt="Profile"
+							className="w-full h-full object-cover"
+						/>
+					) : (
+						<User className="w-8 h-8 text-gray-400" />
+					)}
 				</div>
 
 				{/* Info */}
@@ -37,7 +47,7 @@ export default function ProfileHeader({
 					{!isEditing && (
 						<Button
 							variant="secondary"
-							className="mt-3 px-3 py-1.5 text-sm"
+							className="mt-3  text-sm"
 							onClick={onEditClick}
 						>
 							<Edit2 className="w-4 h-4" />

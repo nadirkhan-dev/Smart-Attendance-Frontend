@@ -93,18 +93,18 @@ export default function DataTable<T extends TableData>({
 					return (
 						<div
 							key={String(keyValue)}
-							className="rounded-2xl border border-slate-200/60 bg-gradient-to-br from-white to-slate-50/60 p-4 shadow-sm ring-1 ring-black/5 transition-shadow hover:shadow-md"
+							className="rounded-2xl border border-slate-200/60 bg-linear-to-br from-white to-slate-50/60 p-4 shadow-sm ring-1 ring-black/5 transition-shadow hover:shadow-md"
 						>
-							<div className="divide-y divide-slate-100/80">
+							<div className="divide-y divide-slate-100/80  flex  justify-between">
 								{columns
 									.filter((c) => !c.hideOnMobile)
 									.map((col) => (
 										<div
 											key={String(col.key)}
-											className="py-3 first:pt-0 last:pb-0"
+											className=" first:pt-0 last:pb-0  "
 										>
 											{!col.hideHeaderOnMobile && (
-												<div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+												<div className="ml-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
 													{col.header}
 												</div>
 											)}
