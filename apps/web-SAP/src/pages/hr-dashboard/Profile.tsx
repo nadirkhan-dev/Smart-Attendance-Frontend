@@ -132,7 +132,19 @@ export default function Profile() {
 								department={data.department}
 								avatarUrl={data.avatar ?? undefined}
 								onEditClick={openEditModal}
+								isEditing
 							/>
+
+							<Button
+								type="button"
+								variant="secondary"
+								size="sm"
+								className="w-full sm:w-auto h-12 justify-center"
+								iconLeft={<Edit2 className="w-4 h-4" />}
+								onClick={openEditModal}
+							>
+								Edit Profile
+							</Button>
 
 							<div className="border-t border-gray-100 my-6" />
 
@@ -147,7 +159,7 @@ export default function Profile() {
 									{
 										icon: <Phone className="w-4 h-4 text-gray-400" />,
 										label: "Phone",
-										value: data.contact,
+										value: data.contact?.trim() ? data.contact : "-",
 									},
 									{
 										icon: <MapPin className="w-4 h-4 text-gray-400" />,
@@ -183,12 +195,12 @@ export default function Profile() {
 									{
 										icon: <PhoneCall className="w-4 h-4 text-gray-400" />,
 										label: "Contact Name",
-										value: "—",
+										value: "-",
 									},
 									{
 										icon: <Phone className="w-4 h-4 text-gray-400" />,
 										label: "Contact Phone",
-										value: "—",
+										value: "-",
 									},
 								]}
 							/>
@@ -242,13 +254,13 @@ export default function Profile() {
 
 							<button
 								onClick={() => setIsPasswordModalOpen(true)}
-								className="cursor-pointer flex items-center justify-between w-full text-left text-sm font-medium text-gray-700 hover:text-gray-900 bg-gray-50 rounded-lg p-3"
+								className="cursor-pointer w-full h-12 rounded-xl bg-black text-white text-sm font-medium flex items-center justify-center gap-3 transition active:scale-[0.99] hover:bg-gray-800"
 							>
 								<div className="flex items-center gap-3">
-									<Key className="w-4 h-4 text-gray-400" />
+									<Key className="w-4 h-4 text-white/80" />
 									Change Password
 								</div>
-								<span className="text-gray-400">→</span>
+								<span className="hidden">→</span>
 							</button>
 						</div>
 					</div>
@@ -261,15 +273,25 @@ export default function Profile() {
 					title="Edit Profile"
 					icon={<User className="w-5 h-5 text-white" />}
 					footer={
-						<div className="flex justify-end gap-3">
+						<div className="flex flex-col sm:flex-row sm:justify-end gap-2">
 							<Button
 								variant="secondary"
+								size="sm"
+								className="w-full sm:w-auto h-12 justify-center"
 								onClick={() => setIsEditModalOpen(false)}
 							>
 								Cancel
 							</Button>
 
-							<Button variant="dark" onClick={handleSave}>
+							<Button
+								variant="dark"
+								size="sm"
+								className="w-full sm:w-auto h-12 justify-center"
+								onClick={handleSave}
+								disabled={
+									updateMutation.isPending || updateAvatarMutation.isPending
+								}
+							>
 								Save
 							</Button>
 						</div>
@@ -288,7 +310,12 @@ export default function Profile() {
 									<User className="w-8 h-8 text-gray-400" />
 								)}
 								<div className="absolute right-1 bottom-1 flex items-center gap-2 flex-wrap">
-									<button className="cursor-pointer" onClick={handlePickAvatar}>
+									<button
+										type="button"
+										className="cursor-pointer inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white/90 shadow-sm transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+										onClick={handlePickAvatar}
+										aria-label="Change profile photo"
+									>
 										<Edit2 className="w-4 h-4" />
 									</button>
 									{avatarFile && <></>}
