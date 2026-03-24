@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { format } from "date-fns";
 import {
 	Mail,
@@ -11,6 +11,7 @@ import {
 	TrendingUp,
 	Key,
 	User,
+	Edit2,
 } from "lucide-react";
 import StatCard from "../../components/employee-dashboard/profile/StatCard";
 import ProfileHeader from "../../components/employee-dashboard/profile/ProfileHeader";
@@ -22,6 +23,7 @@ import Skeleton from "../../components/common/Skeleton";
 import {
 	useProfileQuery,
 	useUpdateProfileMutation,
+	useUpdateProfileAvatarMutation,
 } from "../../store/employee-dashboard/profile/profile.store";
 import toast from "react-hot-toast";
 
@@ -84,9 +86,11 @@ function ProfileSkeleton({ embedded }: { embedded: boolean }) {
 export default function Profile({ embedded = false }: Props) {
 	const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
 	const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+	const fileInputRef = useRef<HTMLInputElement>(null);
 
 	const { data, isLoading } = useProfileQuery();
 	const updateMutation = useUpdateProfileMutation();
+	const updateAvatarMutation = useUpdateProfileAvatarMutation();
 
 	const containerClass = embedded
 		? "space-y-6"
@@ -96,9 +100,20 @@ export default function Profile({ embedded = false }: Props) {
 		name: "",
 		contact: "",
 	});
+	const [avatarFile, setAvatarFile] = useState<File | null>(null);
 
-	if (isLoading) return <ProfileSkeleton embedded={embedded} />;
-	if (!data) return <div className={containerClass} />;
+	const avatarPreviewUrl = useMemo(() => {
+		if (!avatarFile) return null;
+		return URL.createObjectURL(avatarFile);
+	}, [avatarFile]);
+
+	useEffect(() => {
+		return () => {
+			if (avatarPreviewUrl) URL.revokeObjectURL(avatarPreviewUrl);
+		};
+	}, [avatarPreviewUrl]);
+
+	if (isLoading || !data) return null;
 
 	const stats = {
 		attendanceRate: data?.monthlyStats?.attendanceRate ?? 0,
@@ -114,12 +129,16 @@ export default function Profile({ embedded = false }: Props) {
 			name: data.name ?? "",
 			contact: data.contact ?? "",
 		});
+		setAvatarFile(null);
 		setIsEditModalOpen(true);
 	};
 
 	/* Save Profile */
 	const handleSave = async () => {
 		try {
+			if (avatarFile) {
+				await updateAvatarMutation.mutateAsync(avatarFile);
+			}
 			await updateMutation.mutateAsync(form);
 			toast.success("Profile updated");
 			setIsEditModalOpen(false);
@@ -128,115 +147,56 @@ export default function Profile({ embedded = false }: Props) {
 		}
 	};
 
+	const handlePickAvatar = () => {
+		fileInputRef.current?.click();
+	};
+
+	const handleAvatarChange = (file: File | null) => {
+		if (!file) return;
+
+		const maxBytes = 5 * 1024 * 1024;
+		if (file.size > maxBytes) {
+			toast.error("Image must be under 5MB");
+			return;
+		}
+
+		if (!file.type.startsWith("image/")) {
+			toast.error("Please select an image file");
+			return;
+		}
+
+		setAvatarFile(file);
+	};
+
 	const handlePasswordSubmit = () => {
 		toast.success("Password changed");
 		setIsPasswordModalOpen(false);
 	};
 
 	return (
-		<div className={containerClass}>
-			{/* HEADER */}
-			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-				<div>
-					<h2 className="text-xl font-semibold text-gray-900">Profile</h2>
-					<p className="text-sm text-gray-600">
-						Manage your personal information
-					</p>
-				</div>
-			</div>
-
-			{/* CONTENT */}
-			<div className="grid grid-cols-1 lg:grid-cols-5 gap-4 lg:gap-6">
-				{/* LEFT */}
-				<div className="lg:col-span-3">
-					<div className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-100">
-						<ProfileHeader
-							name={data.name}
-							title={data.role}
-							department={data.department}
-							onEditClick={openEditModal}
-						/>
-
-						<div className="border-t border-gray-100 my-6" />
-
-						<InfoSection
-							title="Contact Information"
-							items={[
-								{
-									icon: <Mail className="w-4 h-4 text-gray-400" />,
-									label: "Email",
-									value: data.email,
-								},
-								{
-									icon: <Phone className="w-4 h-4 text-gray-400" />,
-									label: "Phone",
-									value: data.contact || "—",
-								},
-								{
-									icon: <MapPin className="w-4 h-4 text-gray-400" />,
-									label: "Preferred Office",
-									value: data.department,
-								},
-							]}
-						/>
-
-						<div className="border-t border-gray-100 my-6" />
-
-						<InfoSection
-							title="Employment Details"
-							items={[
-								{
-									icon: <Building className="w-4 h-4 text-gray-400" />,
-									label: "Employee ID",
-									value: data.id,
-								},
-								{
-									icon: <Calendar className="w-4 h-4 text-gray-400" />,
-									label: "Join Date",
-									value: format(new Date(data.createdAt), "MMMM d, yyyy"),
-								},
-							]}
-						/>
-
-						<div className="border-t border-gray-100 my-6" />
-
-						<InfoSection
-							title="Emergency Contact"
-							items={[
-								{
-									icon: <PhoneCall className="w-4 h-4 text-gray-400" />,
-									label: "Contact Name",
-									value: "—",
-								},
-								{
-									icon: <Phone className="w-4 h-4 text-gray-400" />,
-									label: "Contact Phone",
-									value: "—",
-								},
-							]}
-						/>
+		<div className="min-h-screen bg-gray-50 ">
+			<div className="space-y-6">
+				{/* HEADER */}
+				<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+					<div>
+						<h2 className="text-xl font-semibold text-gray-900">Profile</h2>
+						<p className="text-sm text-gray-600">
+							Manage your personal information
+						</p>
 					</div>
 				</div>
 
-				{/* RIGHT */}
-				<div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-6">
-					<div className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-100">
-						<h3 className="text-sm font-semibold text-gray-900 mb-4">
-							This Month
-						</h3>
-
-						<div className="grid grid-cols-1 lg:grid-cols-1 xl:grid-cols-2 gap-4">
-							<StatCard
-								icon={
-									<div className="w-5 h-5 bg-primary-light rounded-full flex items-center justify-center">
-										<div className="w-2 h-2 bg-primary rounded-full" />
-									</div>
-								}
-								label="Attendance Rate"
-								singleLineLabel
-								value={`${stats.attendanceRate}%`}
-								progress={stats.attendanceRate}
-								color="bg-primary"
+				{/* CONTENT */}
+				<div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
+					{/* LEFT */}
+					<div className="lg:col-span-2">
+						<div className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-100">
+							<ProfileHeader
+								name={data.name}
+								title={data.role}
+								department={data.department}
+								avatarUrl={data.avatar ?? undefined}
+								onEditClick={openEditModal}
 							/>
 
 							<StatCard
@@ -279,35 +239,93 @@ export default function Profile({ embedded = false }: Props) {
 				</div>
 			</div>
 
-			{/* EDIT PROFILE MODAL */}
-			<Modal
-				isOpen={isEditModalOpen}
-				onClose={() => setIsEditModalOpen(false)}
-				title="Edit Profile"
-				icon={<User className="w-5 h-5 text-white" />}
-				footer={
-					<>
-						<Button
-							variant="secondary"
-							onClick={() => setIsEditModalOpen(false)}
-						>
-							Cancel
-						</Button>
+				{/* EDIT PROFILE MODAL */}
+				<Modal
+					isOpen={isEditModalOpen}
+					onClose={() => setIsEditModalOpen(false)}
+					title="Edit Profile"
+					icon={<User className="w-5 h-5 text-white" />}
+					footer={
+						<div className="flex justify-end gap-3">
+							<Button
+								variant="secondary"
+								onClick={() => setIsEditModalOpen(false)}
+							>
+								Cancel
+							</Button>
 
-						<Button variant="dark" onClick={handleSave}>
-							Save
-						</Button>
-					</>
-				}
-			>
-				<div className="space-y-4">
-					<div>
-						<label className="text-sm font-medium text-gray-700">Name</label>
-						<input
-							value={form.name}
-							onChange={(e) => setForm({ ...form, name: e.target.value })}
-							className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
-						/>
+							<Button variant="dark" onClick={handleSave}>
+								Save
+							</Button>
+						</div>
+					}
+				>
+					<div className="space-y-5">
+						<div className="flex sm:flex-col  sm:items-center gap-4 ">
+							<div className="w-20 h-20 max-sm:w-25 max-sm:h-25  rounded-2xl bg-gray-100 border border-gray-200 overflow-hidden flex items-center justify-center shrink-0 relative">
+								{avatarPreviewUrl || data.avatar ? (
+									<img
+										src={avatarPreviewUrl ?? (data.avatar as string)}
+										alt="Profile"
+										className="w-full h-full object-cover "
+									/>
+								) : (
+									<User className="w-8 h-8 text-gray-400" />
+								)}
+								<div className="absolute right-1 bottom-1 flex items-center gap-2 flex-wrap">
+									<button className="cursor-pointer" onClick={handlePickAvatar}>
+										<Edit2 className="w-4 h-4" />
+									</button>
+									{avatarFile && <></>}
+								</div>
+							</div>
+
+							<div className="min-w-0">
+								<p className="text-sm max-sm:ml-1 sm:text-center font-medium text-gray-800">
+									Profile photo
+								</p>
+								{/* <p className="text-xs  max-sm:ml-1 text-gray-500 mt-1 sm:text-center">
+									PNG, JPG up to 5MB
+								</p> */}
+							</div>
+
+							<input
+								ref={fileInputRef}
+								type="file"
+								accept="image/*"
+								className="hidden"
+								onChange={(e) =>
+									handleAvatarChange(e.target.files?.[0] ?? null)
+								}
+							/>
+						</div>
+						<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+							<div className="sm:col-span-2">
+								<label className="ml-1 text-sm font-medium text-gray-700">
+									Name
+								</label>
+								<input
+									value={form.name}
+									placeholder="Enter your name"
+									onChange={(e) => setForm({ ...form, name: e.target.value })}
+									className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+								/>
+							</div>
+
+							<div className="sm:col-span-2">
+								<label className="ml-1 text-sm font-medium text-gray-700">
+									Phone Number
+								</label>
+								<input
+									value={form.contact}
+									placeholder="Enter phone number"
+									onChange={(e) =>
+										setForm({ ...form, contact: e.target.value })
+									}
+									className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+								/>
+							</div>
+						</div>
 					</div>
 
 					<div>

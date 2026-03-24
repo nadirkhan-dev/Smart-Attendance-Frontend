@@ -14,27 +14,29 @@ function RouteFallback() {
 		return <HrDashboardSettingsSkeleton />;
 
 	return (
-		<div className="w-full max-w-[1600px] mx-auto space-y-6" aria-busy="true">
-			<div className="space-y-2">
-				<Skeleton className="h-6 w-44" />
-				<Skeleton className="h-4 w-64" />
+		<div className="w-full max-w-[1600px] mx-auto space-y-4" aria-busy="true">
+			<div className="bg-white rounded-2xl p-5 sm:p-6 border border-gray-100 shadow-sm">
+				<div className="flex items-center justify-between gap-3">
+					<div className="space-y-2">
+						<Skeleton className="h-6 w-40" />
+						<Skeleton className="h-4 w-64" />
+					</div>
+					<Skeleton className="h-10 w-32 rounded-lg" />
+				</div>
 			</div>
 
-			<div className="rounded-xl border border-gray-200 bg-white p-4 space-y-3">
-				<Skeleton className="h-11 w-full rounded-xl" />
-				<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+			<div className="bg-white rounded-2xl p-5 sm:p-6 border border-gray-100 shadow-sm">
+				<div className="space-y-3">
+					<Skeleton className="h-4 w-72" />
+					<Skeleton className="h-4 w-80" />
+					<Skeleton className="h-4 w-64" />
+				</div>
+				<div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
 					{Array.from({ length: 6 }).map((_, index) => (
-						<div
-							key={index}
-							className="rounded-2xl border border-gray-200 bg-white p-4"
-						>
-							<div className="flex items-center gap-3">
-								<Skeleton className="h-10 w-10 rounded-full shrink-0" />
-								<div className="min-w-0 flex-1 space-y-2">
-									<Skeleton className="h-4 w-44 max-w-full" />
-									<Skeleton className="h-3 w-28" />
-								</div>
-							</div>
+						<div key={index} className="rounded-xl border border-gray-200 p-4">
+							<Skeleton className="h-4 w-32" />
+							<Skeleton className="mt-3 h-3 w-52" />
+							<Skeleton className="mt-2 h-3 w-40" />
 						</div>
 					))}
 				</div>

@@ -1,5 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { fetchProfileApi, updateProfileApi } from "./profile.api";
+import {
+	fetchProfileApi,
+	updateProfileApi,
+	updateProfileAvatarApi,
+} from "./profile.api";
 import type { UpdateProfileRequest } from "./profile.types";
 
 export const PROFILE_KEY = ["profile-me"];
@@ -19,6 +23,17 @@ export const useUpdateProfileMutation = () => {
 
 	return useMutation({
 		mutationFn: (body: UpdateProfileRequest) => updateProfileApi(body),
+		onSuccess: () => {
+			qc.invalidateQueries({ queryKey: PROFILE_KEY });
+		},
+	});
+};
+
+export const useUpdateProfileAvatarMutation = () => {
+	const qc = useQueryClient();
+
+	return useMutation({
+		mutationFn: (file: File) => updateProfileAvatarApi(file),
 		onSuccess: () => {
 			qc.invalidateQueries({ queryKey: PROFILE_KEY });
 		},

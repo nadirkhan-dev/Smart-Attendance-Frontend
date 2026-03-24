@@ -22,6 +22,24 @@ export const updateProfileApi = async (
 	return res.data.data;
 };
 
+// ----------------- Update Profile Avatar -----------------
+export const updateProfileAvatarApi = async (
+	file: File
+): Promise<ProfileUser> => {
+	const formData = new FormData();
+	formData.append("avatar", file);
+
+	const res = await api.put<UpdateProfileResponse>(
+		"/api/users/me/avatar",
+		formData,
+		{
+			headers: { "Content-Type": "multipart/form-data" },
+		}
+	);
+
+	return res.data.data;
+};
+
 // ----------------- Change Password -----------------
 export const changePasswordApi = async (
 	body: ChangePasswordRequest

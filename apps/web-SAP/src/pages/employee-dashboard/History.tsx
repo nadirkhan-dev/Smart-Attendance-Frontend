@@ -11,6 +11,86 @@ import type { HistoryItem } from "../../store/employee-dashboard/history/history
 import { Dropdown } from "../../components/common/Dropdown";
 import Skeleton from "../../components/common/Skeleton";
 
+function HistorySkeleton() {
+	return (
+		<div className="space-y-6 " aria-busy="true">
+			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+				<div className="space-y-2">
+					<Skeleton className="h-6 w-56" />
+					<Skeleton className="h-4 w-44" />
+				</div>
+				<Skeleton className="h-10 w-full sm:w-32 rounded-lg" />
+			</div>
+
+			<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+				{Array.from({ length: 3 }).map((_, index) => (
+					<div
+						key={index}
+						className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-100"
+					>
+						<div className="flex items-center justify-between">
+							<Skeleton className="h-10 w-10 rounded-xl" />
+							<Skeleton className="h-4 w-16" />
+						</div>
+						<Skeleton className="mt-4 h-4 w-32" />
+						<Skeleton className="mt-3 h-7 w-20" />
+					</div>
+				))}
+			</div>
+
+			<div className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-100">
+				<div className="flex flex-col sm:flex-row gap-3 sm:items-center">
+					<Skeleton className="h-10 w-full sm:w-44 rounded-lg" />
+					<Skeleton className="h-10 w-full sm:w-80 rounded-lg" />
+				</div>
+
+				<div className="mt-4 hidden md:block">
+					<div className="overflow-x-auto">
+						<table className="w-full min-w-[900px]">
+							<thead className="bg-gray-50 border-b border-gray-100">
+								<tr>
+									{Array.from({ length: 7 }).map((_, index) => (
+										<th key={index} className="px-6 py-4 text-left">
+											<Skeleton className="h-3 w-20 rounded-md" />
+										</th>
+									))}
+								</tr>
+							</thead>
+							<tbody className="divide-y divide-gray-100">
+								{Array.from({ length: 8 }).map((_, rowIndex) => (
+									<tr key={rowIndex}>
+										{Array.from({ length: 7 }).map((__, colIndex) => (
+											<td key={colIndex} className="px-6 py-4">
+												<Skeleton className="h-4 w-32 rounded-md" />
+											</td>
+										))}
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<div className="mt-4 md:hidden space-y-4">
+					{Array.from({ length: 6 }).map((_, index) => (
+						<div
+							key={index}
+							className="rounded-2xl border border-slate-200/60 bg-linear-to-br from-white to-slate-50/60 p-4 shadow-sm ring-1 ring-black/5"
+						>
+							<div className="space-y-3">
+								<Skeleton className="h-3 w-24 rounded-md" />
+								<Skeleton className="h-4 w-44 rounded-md" />
+								<Skeleton className="h-3 w-24 rounded-md" />
+								<Skeleton className="h-4 w-36 rounded-md" />
+							</div>
+						</div>
+					))}
+				</div>
+			</div>
+		</div>
+	);
+}
+
 const columns: Column<HistoryItem>[] = [
 	{
 		key: "date",
@@ -167,43 +247,11 @@ export default function History() {
 	};
 
 	if (loading) {
-		return (
-			<div className="space-y-6" aria-busy="true">
-				<div className="space-y-2">
-					<Skeleton className="h-7 w-56" />
-					<Skeleton className="h-4 w-44" />
-				</div>
-
-				<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-					{Array.from({ length: 3 }).map((_, index) => (
-						<div
-							key={index}
-							className="rounded-2xl border border-gray-200 bg-white p-5"
-						>
-							<Skeleton className="h-5 w-32" />
-							<Skeleton className="mt-3 h-8 w-24" />
-						</div>
-					))}
-				</div>
-
-				<div className="rounded-xl border border-gray-200 bg-white p-4 space-y-4">
-					<Skeleton className="h-10 w-40 rounded-xl" />
-					<div className="space-y-3">
-						{Array.from({ length: 8 }).map((_, index) => (
-							<div key={index} className="flex items-center gap-3">
-								<Skeleton className="h-4 w-40" />
-								<Skeleton className="h-4 w-24" />
-								<Skeleton className="h-4 w-20" />
-							</div>
-						))}
-					</div>
-				</div>
-			</div>
-		);
+		return <HistorySkeleton />;
 	}
 
 	return (
-		<div className="space-y-6 animate-[fadeSlideDown_.25s_ease-out]">
+		<div className="space-y-6 ">
 			{/* Header */}
 			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 				<div>
