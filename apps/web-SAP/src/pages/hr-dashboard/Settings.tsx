@@ -9,7 +9,7 @@ import {
 	User,
 } from "lucide-react";
 import DangerZone from "../../components/hr-dashboard/settings/DangerZone";
-import Profile from "../employee-dashboard/Profile";
+import HrProfile from "./Profile";
 
 type SettingsSection = "workspace" | "profile";
 
@@ -121,7 +121,7 @@ export default function HRSettings() {
 				{section === "profile" ? (
 					<div className="max-h-[70vh] overflow-y-auto lg:max-h-none lg:h-full lg:overflow-y-auto">
 						<div className="p-4 sm:p-6 lg:p-8 rounded-2xl">
-							<Profile embedded />
+							<HrProfile />
 						</div>
 					</div>
 				) : (

@@ -176,7 +176,7 @@ export default function HRAttendance() {
 	if (isLoading) return <HrDashboardAttendanceSkeleton />;
 
 	return (
-		<div className="w-full max-w-[1600px] mx-auto space-y-6">
+		<div className="w-full mx-auto space-y-6">
 			<AttendanceAlertBanner count={missingCount} />
 
 			{/* HEADER */}

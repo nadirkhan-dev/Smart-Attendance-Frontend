@@ -124,7 +124,7 @@ export default function HREmployees() {
 	if (loading) return <HrDashboardEmployeesSkeleton />;
 
 	return (
-		<div className="w-full max-w-[1600px] mx-auto space-y-6">
+		<div className="w-full  mx-auto space-y-6">
 			{/* HEADER */}
 			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 				<div>
