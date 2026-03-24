@@ -23,7 +23,7 @@ function normalizeCellValue(value: unknown) {
 function escapeCsvCell(value: unknown) {
 	const text = normalizeCellValue(value);
 	// Quote everything for consistent Excel/Sheets parsing.
-	return `"${text.replaceAll('"', '""')}"`;
+	return `"${text.replace(/"/g, '""')}"`;
 }
 
 export function buildCsv<T>(rows: T[], columns: CsvColumn<T>[]) {
