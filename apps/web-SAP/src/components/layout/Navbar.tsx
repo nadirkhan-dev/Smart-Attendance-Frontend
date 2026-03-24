@@ -9,18 +9,22 @@ import { useHrEmployeesStore } from "../../store/hr-dashboard/hrEmployees.store"
 import { useHrDashboard } from "../../store/hr-dashboard/hrDashboard.store";
 import NotificationDropdown from "../notifications/NotificationDropdown";
 import { useNotificationStore } from "../../store/notifications/notification.store";
+import UserMenuDropdown from "./UserMenuDropdown";
 
-const getGreeting = () => {
-	const hour = new Date().getHours();
-	if (hour < 12) return "Good morning";
-	if (hour < 17) return "Good afternoon";
-	return "Good evening";
+const getGreeting = (date = new Date()) => {
+	const hour = date.getHours();
+
+	if (hour < 12) return "Hi, sleepyhead.";
+	if (hour < 17) return "Hi, grinder.";
+	return "Hi, night owl.";
 };
 
 export default function Navbar() {
 	const { toggle } = useSidebarStore();
 	const [showMobileSearch, setShowMobileSearch] = useState(false);
 	const [showNotif, setShowNotif] = useState(false);
+	const [showUserMenu, setShowUserMenu] = useState(false);
+	const [now, setNow] = useState(() => new Date());
 
 	const user = useAuthStore((s) => s.user);
 	const role = user?.role;
@@ -66,9 +70,14 @@ export default function Navbar() {
 		);
 	}, [filteredResults]);
 
+	useEffect(() => {
+		const interval = window.setInterval(() => setNow(new Date()), 60_000);
+		return () => window.clearInterval(interval);
+	}, []);
+
 	return (
-		<header className="h-20 bg-white border-b border-gray-200 px-4 md:px-6">
-			<div className="h-full flex items-center justify-between">
+		<header className="sticky top-0 z-30 bg-white border-b border-gray-200 px-4 md:px-6">
+			<div className="mx-auto w-full max-w-[1600px] h-20 flex items-center gap-4">
 				<div className="flex items-center gap-3 min-w-0">
 					<button
 						onClick={() => {
@@ -80,42 +89,43 @@ export default function Navbar() {
 					</button>
 
 					{isHrRole && (
-						<h1 className="text-lg font-semibold">
-							{isDashboard ? "Dashboard" : ""}
-						</h1>
+						<h1 className="text-lg font-semibold">{getGreeting(now)}</h1>
 					)}
 
 					{!isHrRole && (
 						<div>
 							<p className="text-sm font-medium text-gray-900">
-								{getGreeting()}
+								{getGreeting(now)}
 							</p>
 						</div>
 					)}
 				</div>
 
+				{/* CENTER */}
+				<div className="flex-1 min-w-0 flex items-center justify-center">
+					{isHrRole && isDashboard ? (
+						<div className="hidden lg:block w-full max-w-[420px] xl:max-w-[520px]">
+							<SearchBar
+								data={allSearchableData}
+								searchKeys={["name", "department", "type", "id"]}
+								onFilter={setFilteredResults}
+								placeholder="Search..."
+							/>
+						</div>
+					) : null}
+				</div>
+
 				{/* RIGHT */}
 				<div className="flex items-center gap-2 sm:gap-4 flex-nowrap">
-					{isHrRole && isDashboard && (
-						<>
-							<div className="hidden lg:block w-64 xl:w-80">
-								<SearchBar
-									data={allSearchableData}
-									searchKeys={["name", "department", "type", "id"]}
-									onFilter={setFilteredResults}
-									placeholder="Search..."
-								/>
-							</div>
-
-							<button
-								onClick={() => setShowMobileSearch((s) => !s)}
-								className="lg:hidden p-2 rounded-lg hover:bg-gray-100"
-								aria-label="Search"
-							>
-								<Search className="w-5 h-5 text-gray-600" />
-							</button>
-						</>
-					)}
+					{isHrRole && isDashboard ? (
+						<button
+							onClick={() => setShowMobileSearch((s) => !s)}
+							className="lg:hidden p-2 rounded-lg hover:bg-gray-100"
+							aria-label="Search"
+						>
+							<Search className="w-5 h-5 text-gray-600" />
+						</button>
+					) : null}
 
 					<div className="relative">
 						<button
@@ -133,19 +143,34 @@ export default function Navbar() {
 						)}
 					</div>
 
-					<div className="flex items-center gap-3">
-						<div className="bg-gray-100 p-1.5 rounded-full">
-							<User className="w-5 h-5 text-gray-600" />
-						</div>
-						<span className="hidden sm:inline text-sm font-medium max-w-40 truncate">
-							{user?.name}
-						</span>
+					<div className="relative">
+						<button
+							type="button"
+							onClick={() => {
+								setShowNotif(false);
+								setShowUserMenu((p) => !p);
+							}}
+							aria-haspopup="menu"
+							aria-expanded={showUserMenu}
+							className="cursor-pointer flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+						>
+							<div className="bg-gray-100 p-1.5 rounded-full">
+								<User className="w-5 h-5 text-gray-600" />
+							</div>
+							<span className="hidden sm:inline text-sm font-medium max-w-40 truncate">
+								{user?.name}
+							</span>
+						</button>
+
+						{showUserMenu && (
+							<UserMenuDropdown onClose={() => setShowUserMenu(false)} />
+						)}
 					</div>
 				</div>
 			</div>
 
 			{showMobileSearch && isHrRole && isDashboard && (
-				<div className="lg:hidden mt-3">
+				<div className="lg:hidden pb-4 mx-auto w-full max-w-[1600px]">
 					<SearchBar
 						data={allSearchableData}
 						searchKeys={["name", "department", "type", "id"]}

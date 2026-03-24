@@ -42,12 +42,6 @@ export const attendanceColumns: Column<AttendanceRecord>[] = [
 							>
 								{item.name}
 							</p>
-							<p
-								className="truncate font-mono text-xs text-gray-500"
-								title={item.id}
-							>
-								{item.id}
-							</p>
 						</div>
 					</div>
 

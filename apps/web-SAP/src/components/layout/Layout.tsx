@@ -50,24 +50,36 @@ export default function Layout() {
 		select: (s) => s.status === "pending",
 	});
 
+	const pathname = useRouterState({
+		select: (s) => s.location.pathname,
+	});
+
+	const isHrSettings = pathname === "/hr-dashboard/settings";
+
 	return (
-		<div className="flex">
+		<div className="flex h-screen overflow-hidden">
 			<Sidebar />
 
 			<div
 				className={`
-          flex-1 transition-all duration-300
+          flex-1 min-w-0 flex flex-col transition-all duration-300
         `}
 			>
 				<Navbar />
-				<main className="p-4 sm:p-6 bg-gray-50 min-h-screen">
-					{isNavigating ? (
-						<RouteFallback />
-					) : (
-						<Suspense fallback={<RouteFallback />}>
-							<Outlet />
-						</Suspense>
-					)}
+				<main
+					className={`flex-1 bg-gray-50 ${
+						isHrSettings ? "overflow-hidden" : "overflow-y-auto"
+					}`}
+				>
+					<div className="p-4 sm:p-6 h-full min-h-0">
+						{isNavigating ? (
+							<RouteFallback />
+						) : (
+							<Suspense fallback={<RouteFallback />}>
+								<Outlet />
+							</Suspense>
+						)}
+					</div>
 				</main>
 			</div>
 		</div>

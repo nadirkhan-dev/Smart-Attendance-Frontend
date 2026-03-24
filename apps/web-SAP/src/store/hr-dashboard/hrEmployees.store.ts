@@ -2,6 +2,13 @@ import { create } from "zustand";
 import { api } from "../api/axios";
 import type { Employee } from "../../components/hr-dashboard/types/employeeTypes";
 
+type FetchEmployeesOptions = {
+	force?: boolean;
+	silent?: boolean;
+};
+
+const EMPLOYEES_STALE_MS = 5 * 60 * 1000;
+
 export type InvitePayload = {
 	name: string;
 	email: string;
@@ -25,8 +32,9 @@ const mapUserToEmployee = (user: any): Employee => ({
 export const useHrEmployeesStore = create<{
 	employees: Employee[];
 	loading: boolean;
+	lastFetchedEmployeesAt: number | null;
 
-	fetchEmployees: () => Promise<void>;
+	fetchEmployees: (options?: FetchEmployeesOptions) => Promise<void>;
 	updateUser: (id: string, payload: Partial<Employee>) => Promise<void>;
 	deleteUser: (id: string) => Promise<void>;
 	updateUserRole: (id: string, role: string) => Promise<void>;
@@ -34,23 +42,42 @@ export const useHrEmployeesStore = create<{
 }>((set, get) => ({
 	employees: [],
 	loading: true,
+	lastFetchedEmployeesAt: null,
 
-	fetchEmployees: async () => {
-		set({ loading: true });
+	fetchEmployees: async (options) => {
+		const { force = false, silent = false } = options ?? {};
+		const lastFetchedEmployeesAt = get().lastFetchedEmployeesAt;
+		if (
+			!force &&
+			lastFetchedEmployeesAt !== null &&
+			Date.now() - lastFetchedEmployeesAt < EMPLOYEES_STALE_MS
+		) {
+			return;
+		}
+
+		if (!silent && get().employees.length === 0) set({ loading: true });
 		try {
 			const res = await api.get("/api/users");
 			const users = res.data?.data?.data ?? [];
 			const mapped = Array.isArray(users) ? users.map(mapUserToEmployee) : [];
-			set({ employees: mapped, loading: false });
+			set({
+				employees: mapped,
+				loading: false,
+				lastFetchedEmployeesAt: Date.now(),
+			});
 		} catch (err) {
 			console.error("Employees API error:", err);
-			set({ employees: [], loading: false });
+			set({
+				employees: [],
+				loading: false,
+				lastFetchedEmployeesAt: Date.now(),
+			});
 		}
 	},
 
 	updateUser: async (id, payload) => {
 		await api.patch(`/api/users/${id}`, payload);
-		await get().fetchEmployees();
+		await get().fetchEmployees({ force: true, silent: true });
 	},
 
 	deleteUser: async (id) => {
@@ -62,7 +89,7 @@ export const useHrEmployeesStore = create<{
 
 	updateUserRole: async (id, role) => {
 		await api.put(`/api/users/${id}/role`, { role });
-		await get().fetchEmployees();
+		await get().fetchEmployees({ force: true, silent: true });
 	},
 
 	// ✅ NEW INVITE API
@@ -80,7 +107,7 @@ export const useHrEmployeesStore = create<{
 			}
 
 			// Refresh in background so UI doesn't wait for a second API call
-			void get().fetchEmployees();
+			void get().fetchEmployees({ force: true, silent: true });
 		} catch (err) {
 			console.error("Invite employee error:", err);
 			throw err;
