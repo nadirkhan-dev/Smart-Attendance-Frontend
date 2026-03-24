@@ -134,12 +134,10 @@ function DataTableSkeleton({
 
 function PaginationSkeleton() {
 	return (
-		<div className="shrink-0 pt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm">
-			<Skeleton className="h-4 w-28 rounded-md mx-auto sm:mx-0" />
-
-			<div className="flex flex-col sm:flex-row items-center gap-2 justify-center sm:justify-start">
-				<Skeleton className="h-8 w-20 rounded-lg" />
-				<Skeleton className="h-8 w-20 rounded-lg" />
+		<div className="pt-4 text-sm">
+			<div className="flex items-center justify-between gap-3">
+				<Skeleton className="h-8 w-24 rounded-lg" />
+				<Skeleton className="h-8 w-24 rounded-lg" />
 			</div>
 		</div>
 	);
@@ -249,18 +247,16 @@ export function HrDashboardEmployeesSkeleton() {
 
 			{/* TABLE SHELL (matches pages/hr-dashboard/Employees.tsx) */}
 			<div className="w-full rounded-xl shadow bg-white border border-gray-200 overflow-hidden">
-				<div className="flex flex-col h-full min-h-0">
-					<div className="flex-1 min-h-0 overflow-auto">
-						<DataTableSkeleton
-							rows={10}
-							cols={6}
-							mobileCards={6}
-							mobileFields={5}
-						/>
-					</div>
-					<PaginationSkeleton />
+				<div className="overflow-auto">
+					<DataTableSkeleton
+						rows={10}
+						cols={6}
+						mobileCards={6}
+						mobileFields={5}
+					/>
 				</div>
 			</div>
+			<PaginationSkeleton />
 		</div>
 	);
 }
@@ -301,18 +297,16 @@ export function HrDashboardAttendanceSkeleton() {
 
 			{/* TABLE (matches pages/hr-dashboard/Attendance.tsx) */}
 			<div className="rounded-xl shadow bg-white border border-gray-200 overflow-hidden">
-				<div className="flex flex-col h-full min-h-0">
-					<div className="flex-1 min-h-0 overflow-auto">
-						<DataTableSkeleton
-							rows={10}
-							cols={7}
-							mobileCards={6}
-							mobileFields={6}
-						/>
-					</div>
-					<PaginationSkeleton />
+				<div className="overflow-auto">
+					<DataTableSkeleton
+						rows={10}
+						cols={7}
+						mobileCards={6}
+						mobileFields={6}
+					/>
 				</div>
 			</div>
+			<PaginationSkeleton />
 		</div>
 	);
 }
@@ -425,11 +419,30 @@ export function HrDashboardReportsSkeleton() {
 
 export function HrDashboardSettingsSkeleton() {
 	return (
-		<div className="flex gap-8 h-full min-h-0" aria-busy="true">
-			<aside className="w-64 shrink-0 border-r border-gray-200 pr-4">
+		<div
+			className="flex flex-col lg:flex-row gap-4 lg:gap-8 h-full min-h-0"
+			aria-busy="true"
+		>
+			<aside className="lg:w-64 lg:shrink-0 border-b lg:border-b-0 lg:border-r border-gray-200 pb-4 lg:pb-0 lg:pr-4 min-h-0">
 				<Skeleton className="h-6 w-28 mb-2" />
-				<Skeleton className="h-4 w-48 mb-6" />
-				<nav className="space-y-1">
+				<Skeleton className="h-4 w-48 mb-4 lg:mb-6" />
+
+				{/* Mobile: section switcher */}
+				<div className="lg:hidden">
+					<div className="grid grid-cols-2 gap-2">
+						<Skeleton className="h-12 w-full rounded-lg" />
+						<Skeleton className="h-12 w-full rounded-lg" />
+					</div>
+
+					<div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2">
+						{Array.from({ length: 5 }).map((_, index) => (
+							<Skeleton key={index} className="h-10 w-full rounded-lg" />
+						))}
+					</div>
+				</div>
+
+				{/* Desktop: full menu */}
+				<nav className="hidden lg:block space-y-1 min-h-0 overflow-y-auto pr-1">
 					<div className="w-full flex items-center gap-3 px-4 py-3 rounded-lg bg-gray-900">
 						<Skeleton className="w-5 h-5 rounded-md bg-gray-700" />
 						<Skeleton className="h-4 w-24 bg-gray-700" />
@@ -454,7 +467,7 @@ export function HrDashboardSettingsSkeleton() {
 
 			<main className="flex-1 min-h-0">
 				<div className="h-full overflow-y-auto">
-					<div className="p-8 rounded-2xl space-y-6">
+					<div className="p-4 sm:p-6 lg:p-8 rounded-2xl space-y-6">
 						<div className="space-y-2">
 							<Skeleton className="h-7 w-28" />
 							<Skeleton className="h-4 w-72" />

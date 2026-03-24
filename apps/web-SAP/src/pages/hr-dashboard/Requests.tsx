@@ -8,6 +8,7 @@ import {
 } from "../../store/hr-dashboard/requests/hr-requests.hooks";
 import type { HrRequest } from "../../store/hr-dashboard/requests/hr-requests.type";
 import { HrDashboardRequestsSkeleton } from "../../components/hr-dashboard/skeletons/HrDashboardSkeletons";
+import PaginationControls from "../../components/common/PaginationControls";
 
 export default function HrRequests() {
 	const { data: requests, isLoading } = useHrRequests();
@@ -98,25 +99,12 @@ export default function HrRequests() {
 			</div>
 
 			{/* PAGINATION */}
-			<div className="pt-4 text-sm">
-				<div className="flex items-center justify-between gap-3">
-					<button
-						disabled={page === 1}
-						onClick={() => setPage((p) => p - 1)}
-						className="px-3 py-1 rounded-lg border text-gray-600 disabled:opacity-40"
-					>
-						Previous
-					</button>
-
-					<button
-						disabled={page === totalPages}
-						onClick={() => setPage((p) => p + 1)}
-						className="px-3 py-1 rounded-lg border text-gray-600 disabled:opacity-40"
-					>
-						Next
-					</button>
-				</div>
-			</div>
+			<PaginationControls
+				page={page}
+				totalPages={totalPages}
+				onPrevious={() => setPage((p) => p - 1)}
+				onNext={() => setPage((p) => p + 1)}
+			/>
 
 			{/* MODAL */}
 			<HrRequestModal

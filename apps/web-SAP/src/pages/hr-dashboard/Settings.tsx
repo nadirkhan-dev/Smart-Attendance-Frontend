@@ -24,6 +24,8 @@ const menuItems = [
 ];
 
 export default function HRSettings() {
+	const disabledItems = menuItems.filter((item) => !item.section);
+
 	const getSectionFromHash = (hashValue: string): SettingsSection => {
 		const hash = hashValue.replace(/^#/, "");
 		if (hash === "workspace") return "workspace";
@@ -63,20 +65,71 @@ export default function HRSettings() {
 	};
 
 	return (
-		<div className="flex gap-8 h-full min-h-0">
-			<aside className="w-64 shrink-0 border-r border-gray-200 pr-4">
-				<h2 className="text-lg font-semibold text-gray-900 mb-2">Settings</h2>
-				<p className="text-sm text-gray-600 mb-6">
-					Manage workspace configuration
-				</p>
-				<nav className="space-y-1">
+		<div className="flex flex-col lg:flex-row gap-4 lg:gap-8 h-full min-h-0">
+			<aside className="lg:w-64 lg:shrink-0 border-b lg:border-b-0 lg:border-r border-gray-200 pb-4 lg:pb-0 lg:pr-4 min-h-0">
+				<div className="px-0">
+					<h2 className="text-lg font-semibold text-gray-900 mb-1">Settings</h2>
+					<p className="text-sm text-gray-600 mb-4 lg:mb-6">
+						Manage workspace configuration
+					</p>
+				</div>
+
+				{/* Mobile: section switcher */}
+				<div className="lg:hidden">
+					<div className="grid grid-cols-2 gap-2">
+						<button
+							type="button"
+							onClick={() => openSection("profile")}
+							className={`cursor-pointer px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
+								section === "profile"
+									? "bg-gray-900 text-white"
+									: "bg-gray-100 text-gray-700 hover:bg-gray-200"
+							}`}
+						>
+							My Profile
+						</button>
+						<button
+							type="button"
+							onClick={() => openSection("workspace")}
+							className={`cursor-pointer px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
+								section === "workspace"
+									? "bg-gray-900 text-white"
+									: "bg-gray-100 text-gray-700 hover:bg-gray-200"
+							}`}
+						>
+							Workplace
+						</button>
+					</div>
+
+					{/* Mobile: disabled shortcuts */}
+					{disabledItems.length > 0 && (
+						<div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2">
+							{disabledItems.map((item, index) => (
+								<button
+									key={`${item.label}-${index}`}
+									type="button"
+									disabled
+									className="flex items-center gap-2 px-3 py-2 rounded-lg text-left text-sm text-gray-400 bg-gray-50 border border-gray-200 cursor-not-allowed"
+								>
+									<item.icon className="w-4 h-4 shrink-0" />
+									<span className="font-medium leading-tight">
+										{item.label}
+									</span>
+								</button>
+							))}
+						</div>
+					)}
+				</div>
+
+				{/* Desktop: full menu */}
+				<nav className="hidden lg:block space-y-1 min-h-0 overflow-y-auto pr-1">
 					{menuItems.map((item, index) =>
 						item.section ? (
 							<button
 								key={index}
 								type="button"
 								onClick={() => openSection(item.section)}
-								className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-colors ${
+								className={`cursor-pointer w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-colors ${
 									section === item.section
 										? "bg-gray-900 text-white"
 										: "text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
@@ -103,13 +156,13 @@ export default function HRSettings() {
 			<main className="flex-1 min-h-0">
 				{section === "profile" ? (
 					<div className="h-full overflow-y-auto">
-						<div className="p-8 rounded-2xl">
+						<div className="p-4 sm:p-6 lg:p-8 rounded-2xl">
 							<Profile embedded />
 						</div>
 					</div>
 				) : (
-					<div className="p-8 rounded-2xl">
-						<div className="mb-8">
+					<div className="p-4 sm:p-6 lg:p-8 rounded-2xl">
+						<div className="mb-6 lg:mb-8">
 							<h3 className="text-xl font-semibold text-gray-900">
 								Workspace Settings
 							</h3>

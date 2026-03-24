@@ -210,14 +210,13 @@ export default function HREmployees() {
 			</div>
 
 			{/* TABLE */}
-			<div className="w-full rounded-xl shadow bg-white border border-gray-200 overflow-hidden">
-				<PaginatedTable
-					columns={employeeColumns}
-					data={finalFiltered}
-					rowKey="id"
-					perPage={10}
-				/>
-			</div>
+			<PaginatedTable
+				columns={employeeColumns}
+				data={finalFiltered}
+				rowKey="id"
+				perPage={10}
+				tableContainerClassName="w-full rounded-xl shadow bg-white border border-gray-200 overflow-hidden"
+			/>
 
 			{/* INVITE MODAL */}
 			<InviteEmployeeModal
