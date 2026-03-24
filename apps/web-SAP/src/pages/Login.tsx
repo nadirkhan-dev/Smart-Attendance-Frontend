@@ -40,7 +40,20 @@ const Login = () => {
 
 		loginMutation.mutate(data, {
 			onError: (error: any) => {
-				setSubmitError(error?.message || "Login Failed");
+				const status = error?.response?.status;
+				const apiMessage = error?.response?.data?.message;
+
+				if (status === 401) {
+					setSubmitError("Invalid Credentials. Please try again.");
+					return;
+				}
+
+				if (status === 404) {
+					setSubmitError("Invalid Credentials. Please try again.");
+					return;
+				}
+
+				setSubmitError(apiMessage || error?.message || "Login Failed");
 			},
 		});
 	};

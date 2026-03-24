@@ -28,7 +28,9 @@ export default function HRAttendance() {
 	const [selectedRows, setSelectedRows] = useState<string[]>([]);
 	const [bulkEditVisible, setBulkEditVisible] = useState(false);
 	const [isExporting, setIsExporting] = useState(false);
+	const [isApplying, setIsApplying] = useState(false);
 	const exportResetTimerRef = useRef<number | null>(null);
+	const applyResetTimerRef = useRef<number | null>(null);
 
 	// Sync filtered data
 	useEffect(() => setFilteredData(allRecords), [allRecords]);
@@ -38,17 +40,27 @@ export default function HRAttendance() {
 			if (exportResetTimerRef.current !== null) {
 				window.clearTimeout(exportResetTimerRef.current);
 			}
+			if (applyResetTimerRef.current !== null) {
+				window.clearTimeout(applyResetTimerRef.current);
+			}
 		};
 	}, []);
 
 	// Filter application
 	const applyFilters = () => {
+		if (isApplying) return;
+		setIsApplying(true);
+
 		let result = allRecords;
 		if (selectedDepartment !== "All Departments")
 			result = result.filter((r) => r.department === selectedDepartment);
 		if (selectedLocation !== "All Locations")
 			result = result.filter((r) => r.location === selectedLocation);
 		setFilteredData(result);
+
+		applyResetTimerRef.current = window.setTimeout(() => {
+			setIsApplying(false);
+		}, 250);
 	};
 
 	// Filter by status
@@ -235,8 +247,10 @@ export default function HRAttendance() {
 						size="sm"
 						onClick={applyFilters}
 						className="h-10 w-full sm:w-48 lg:w-auto"
+						disabled={isApplying}
 					>
-						<Save className="w-4 h-4 mr-1" /> Apply
+						<Save className="w-4 h-4 mr-1" />{" "}
+						{isApplying ? "Applying..." : "Apply"}
 					</Button>
 				</div>
 
@@ -254,9 +268,12 @@ export default function HRAttendance() {
 			</div>
 
 			{/* TABLE */}
-			<div className="rounded-xl shadow bg-white border border-gray-200 overflow-hidden">
-				<PaginatedTable columns={columns} data={finalData} rowKey="id" />
-			</div>
+			<PaginatedTable
+				columns={columns}
+				data={finalData}
+				rowKey="id"
+				tableContainerClassName="rounded-xl shadow bg-white border border-gray-200 overflow-hidden"
+			/>
 
 			{/* BULK EDIT MODAL */}
 			<BulkEditModal

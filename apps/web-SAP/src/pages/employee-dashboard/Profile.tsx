@@ -43,8 +43,8 @@ function ProfileSkeleton({ embedded }: { embedded: boolean }) {
 				<Skeleton className="h-4 w-56" />
 			</div>
 
-			<div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
-				<div className="lg:col-span-2 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-100 space-y-6">
+			<div className="grid grid-cols-1 lg:grid-cols-5 gap-4 lg:gap-6">
+				<div className="lg:col-span-3 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-100 space-y-6">
 					<div className="flex items-center gap-4">
 						<Skeleton className="h-16 w-16 rounded-2xl" />
 						<div className="flex-1 space-y-2">
@@ -67,7 +67,7 @@ function ProfileSkeleton({ embedded }: { embedded: boolean }) {
 					</div>
 				</div>
 
-				<div className="space-y-4 lg:space-y-6">
+				<div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4 lg:gap-6">
 					<div className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-100 space-y-4">
 						<Skeleton className="h-4 w-24" />
 						<Skeleton className="h-12 w-full rounded-xl" count={4} />
@@ -202,6 +202,7 @@ export default function Profile({ embedded = false }: Props) {
 							<StatCard
 								icon={<Calendar className="w-5 h-5 text-gray-400" />}
 								label="Days Present"
+								singleLineLabel
 								value={`${stats.daysPresent} / ${stats.workingDays}`}
 							/>
 

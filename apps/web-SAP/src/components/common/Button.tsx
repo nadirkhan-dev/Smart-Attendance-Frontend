@@ -16,7 +16,8 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 		const baseStyles = `
       inline-flex items-center justify-center gap-2
       font-medium rounded-xl
-      transition-all duration-200 cursor-pointer
+      transition-all duration-200 cursor-pointer select-none
+      active:scale-[0.98] active:translate-y-px active:opacity-95
       focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50
       disabled:opacity-50 disabled:cursor-not-allowed
     `;
