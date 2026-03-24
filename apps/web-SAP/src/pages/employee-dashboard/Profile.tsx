@@ -1,21 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { format } from "date-fns";
-import {
-	Mail,
-	Phone,
-	MapPin,
-	Calendar,
-	Building,
-	PhoneCall,
-	Clock,
-	TrendingUp,
-	Key,
-	User,
-	Edit2,
-} from "lucide-react";
+import { Calendar, Clock, TrendingUp, Key, User, Edit2 } from "lucide-react";
 import StatCard from "../../components/employee-dashboard/profile/StatCard";
 import ProfileHeader from "../../components/employee-dashboard/profile/ProfileHeader";
-import InfoSection from "../../components/employee-dashboard/profile/InfoCard";
 import ChangePasswordModal from "../../components/employee-dashboard/profile/ChangePasswordModal";
 import Modal from "../../components/common/Modal";
 import Button from "../../components/common/Button";
@@ -113,7 +99,9 @@ export default function Profile({ embedded = false }: Props) {
 		};
 	}, [avatarPreviewUrl]);
 
-	if (isLoading || !data) return null;
+	if (isLoading || !data) {
+		return <ProfileSkeleton embedded={embedded} />;
+	}
 
 	const stats = {
 		attendanceRate: data?.monthlyStats?.attendanceRate ?? 0,
@@ -174,7 +162,7 @@ export default function Profile({ embedded = false }: Props) {
 	};
 
 	return (
-		<div className="min-h-screen bg-gray-50 ">
+		<div className={containerClass}>
 			<div className="space-y-6">
 				{/* HEADER */}
 				<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -239,104 +227,88 @@ export default function Profile({ embedded = false }: Props) {
 				</div>
 			</div>
 
-				{/* EDIT PROFILE MODAL */}
-				<Modal
-					isOpen={isEditModalOpen}
-					onClose={() => setIsEditModalOpen(false)}
-					title="Edit Profile"
-					icon={<User className="w-5 h-5 text-white" />}
-					footer={
-						<div className="flex justify-end gap-3">
-							<Button
-								variant="secondary"
-								onClick={() => setIsEditModalOpen(false)}
-							>
-								Cancel
-							</Button>
+			{/* EDIT PROFILE MODAL */}
+			<Modal
+				isOpen={isEditModalOpen}
+				onClose={() => setIsEditModalOpen(false)}
+				title="Edit Profile"
+				icon={<User className="w-5 h-5 text-white" />}
+				footer={
+					<div className="flex justify-end gap-3">
+						<Button
+							variant="secondary"
+							onClick={() => setIsEditModalOpen(false)}
+						>
+							Cancel
+						</Button>
 
-							<Button variant="dark" onClick={handleSave}>
-								Save
-							</Button>
+						<Button variant="dark" onClick={handleSave}>
+							Save
+						</Button>
+					</div>
+				}
+			>
+				<div className="space-y-5">
+					<div className="flex sm:flex-col sm:items-center gap-4">
+						<div className="w-20 h-20 max-sm:w-25 max-sm:h-25 rounded-2xl bg-gray-100 border border-gray-200 overflow-hidden flex items-center justify-center shrink-0 relative">
+							{avatarPreviewUrl || data.avatar ? (
+								<img
+									src={avatarPreviewUrl ?? (data.avatar as string)}
+									alt="Profile"
+									className="w-full h-full object-cover"
+								/>
+							) : (
+								<User className="w-8 h-8 text-gray-400" />
+							)}
+							<div className="absolute right-1 bottom-1 flex items-center gap-2 flex-wrap">
+								<button className="cursor-pointer" onClick={handlePickAvatar}>
+									<Edit2 className="w-4 h-4" />
+								</button>
+								{avatarFile && <></>}
+							</div>
 						</div>
-					}
-				>
-					<div className="space-y-5">
-						<div className="flex sm:flex-col  sm:items-center gap-4 ">
-							<div className="w-20 h-20 max-sm:w-25 max-sm:h-25  rounded-2xl bg-gray-100 border border-gray-200 overflow-hidden flex items-center justify-center shrink-0 relative">
-								{avatarPreviewUrl || data.avatar ? (
-									<img
-										src={avatarPreviewUrl ?? (data.avatar as string)}
-										alt="Profile"
-										className="w-full h-full object-cover "
-									/>
-								) : (
-									<User className="w-8 h-8 text-gray-400" />
-								)}
-								<div className="absolute right-1 bottom-1 flex items-center gap-2 flex-wrap">
-									<button className="cursor-pointer" onClick={handlePickAvatar}>
-										<Edit2 className="w-4 h-4" />
-									</button>
-									{avatarFile && <></>}
-								</div>
-							</div>
 
-							<div className="min-w-0">
-								<p className="text-sm max-sm:ml-1 sm:text-center font-medium text-gray-800">
-									Profile photo
-								</p>
-								{/* <p className="text-xs  max-sm:ml-1 text-gray-500 mt-1 sm:text-center">
-									PNG, JPG up to 5MB
-								</p> */}
-							</div>
+						<div className="min-w-0">
+							<p className="text-sm max-sm:ml-1 sm:text-center font-medium text-gray-800">
+								Profile photo
+							</p>
+							{/* <p className="text-xs max-sm:ml-1 text-gray-500 mt-1 sm:text-center">
+								PNG, JPG up to 5MB
+							</p> */}
+						</div>
 
+						<input
+							ref={fileInputRef}
+							type="file"
+							accept="image/*"
+							className="hidden"
+							onChange={(e) => handleAvatarChange(e.target.files?.[0] ?? null)}
+						/>
+					</div>
+					<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+						<div className="sm:col-span-2">
+							<label className="ml-1 text-sm font-medium text-gray-700">
+								Name
+							</label>
 							<input
-								ref={fileInputRef}
-								type="file"
-								accept="image/*"
-								className="hidden"
-								onChange={(e) =>
-									handleAvatarChange(e.target.files?.[0] ?? null)
-								}
+								value={form.name}
+								placeholder="Enter your name"
+								onChange={(e) => setForm({ ...form, name: e.target.value })}
+								className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
 							/>
 						</div>
-						<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-							<div className="sm:col-span-2">
-								<label className="ml-1 text-sm font-medium text-gray-700">
-									Name
-								</label>
-								<input
-									value={form.name}
-									placeholder="Enter your name"
-									onChange={(e) => setForm({ ...form, name: e.target.value })}
-									className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
-								/>
-							</div>
 
-							<div className="sm:col-span-2">
-								<label className="ml-1 text-sm font-medium text-gray-700">
-									Phone Number
-								</label>
-								<input
-									value={form.contact}
-									placeholder="Enter phone number"
-									onChange={(e) =>
-										setForm({ ...form, contact: e.target.value })
-									}
-									className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
-								/>
-							</div>
+						<div className="sm:col-span-2">
+							<label className="ml-1 text-sm font-medium text-gray-700">
+								Phone Number
+							</label>
+							<input
+								value={form.contact}
+								placeholder="Enter phone number"
+								onChange={(e) => setForm({ ...form, contact: e.target.value })}
+								className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+							/>
 						</div>
-					</div>
-
-					<div>
-						<label className="text-sm font-medium text-gray-700">
-							Phone Number
-						</label>
-						<input
-							value={form.contact}
-							onChange={(e) => setForm({ ...form, contact: e.target.value })}
-							className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
-						/>
 					</div>
 				</div>
 			</Modal>
