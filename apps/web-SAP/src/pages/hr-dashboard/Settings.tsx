@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
 	Settings,
 	Globe,
@@ -24,13 +24,13 @@ const menuItems = [
 ];
 
 export default function HRSettings() {
-	const disabledItems = menuItems.filter((item) => !item.section);
-
 	const getSectionFromHash = (hashValue: string): SettingsSection => {
 		const hash = hashValue.replace(/^#/, "");
 		if (hash === "workspace") return "workspace";
 		return "profile";
 	};
+
+	const contentRef = useRef<HTMLElement | null>(null);
 
 	const [section, setSection] = useState<SettingsSection>(() => {
 		if (typeof window === "undefined") return "workspace";
@@ -61,11 +61,22 @@ export default function HRSettings() {
 
 	const openSection = (next: SettingsSection) => {
 		if (typeof window === "undefined") return;
+		setSection(next);
 		window.location.hash = next;
+
+		// Mobile: auto-scroll to content after switching section
+		if (window.innerWidth < 1024) {
+			window.requestAnimationFrame(() => {
+				contentRef.current?.scrollIntoView({
+					behavior: "smooth",
+					block: "start",
+				});
+			});
+		}
 	};
 
 	return (
-		<div className="flex flex-col lg:flex-row gap-4 lg:gap-8 h-full min-h-0">
+		<div className="flex flex-col lg:flex-row gap-4 lg:gap-8 min-h-0 lg:h-full">
 			<aside className="lg:w-64 lg:shrink-0 border-b lg:border-b-0 lg:border-r border-gray-200 pb-4 lg:pb-0 lg:pr-4 min-h-0">
 				<div className="px-0">
 					<h2 className="text-lg font-semibold text-gray-900 mb-1">Settings</h2>
@@ -74,62 +85,15 @@ export default function HRSettings() {
 					</p>
 				</div>
 
-				{/* Mobile: section switcher */}
-				<div className="lg:hidden">
-					<div className="grid grid-cols-2 gap-2">
-						<button
-							type="button"
-							onClick={() => openSection("profile")}
-							className={`cursor-pointer px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
-								section === "profile"
-									? "bg-gray-900 text-white"
-									: "bg-gray-100 text-gray-700 hover:bg-gray-200"
-							}`}
-						>
-							My Profile
-						</button>
-						<button
-							type="button"
-							onClick={() => openSection("workspace")}
-							className={`cursor-pointer px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
-								section === "workspace"
-									? "bg-gray-900 text-white"
-									: "bg-gray-100 text-gray-700 hover:bg-gray-200"
-							}`}
-						>
-							Workplace
-						</button>
-					</div>
-
-					{/* Mobile: disabled shortcuts */}
-					{disabledItems.length > 0 && (
-						<div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2">
-							{disabledItems.map((item, index) => (
-								<button
-									key={`${item.label}-${index}`}
-									type="button"
-									disabled
-									className="flex items-center gap-2 px-3 py-2 rounded-lg text-left text-sm text-gray-400 bg-gray-50 border border-gray-200 cursor-not-allowed"
-								>
-									<item.icon className="w-4 h-4 shrink-0" />
-									<span className="font-medium leading-tight">
-										{item.label}
-									</span>
-								</button>
-							))}
-						</div>
-					)}
-				</div>
-
-				{/* Desktop: full menu */}
-				<nav className="hidden lg:block space-y-1 min-h-0 overflow-y-auto pr-1">
+				{/* Menu (same on mobile + desktop) */}
+				<nav className="flex gap-2 overflow-x-auto pb-1 lg:pb-0 lg:flex-col lg:gap-1 lg:overflow-y-auto lg:pr-1">
 					{menuItems.map((item, index) =>
 						item.section ? (
 							<button
 								key={index}
 								type="button"
 								onClick={() => openSection(item.section)}
-								className={`cursor-pointer w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-colors ${
+								className={`cursor-pointer flex items-center gap-2 lg:gap-3 whitespace-nowrap rounded-lg text-left transition-colors px-3 py-2 lg:w-full lg:px-4 lg:py-3 ${
 									section === item.section
 										? "bg-gray-900 text-white"
 										: "text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
@@ -143,7 +107,7 @@ export default function HRSettings() {
 								key={index}
 								type="button"
 								disabled
-								className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-colors text-gray-400 cursor-not-allowed"
+								className="flex items-center gap-2 lg:gap-3 whitespace-nowrap rounded-lg text-left transition-colors px-3 py-2 lg:w-full lg:px-4 lg:py-3 text-gray-400 cursor-not-allowed"
 							>
 								<item.icon className="w-5 h-5" />
 								<span className="font-medium">{item.label}</span>
@@ -153,31 +117,33 @@ export default function HRSettings() {
 				</nav>
 			</aside>
 
-			<main className="flex-1 min-h-0">
+			<main ref={contentRef} className="flex-1 min-h-0">
 				{section === "profile" ? (
-					<div className="h-full overflow-y-auto">
+					<div className="max-h-[70vh] overflow-y-auto lg:max-h-none lg:h-full lg:overflow-y-auto">
 						<div className="p-4 sm:p-6 lg:p-8 rounded-2xl">
 							<Profile embedded />
 						</div>
 					</div>
 				) : (
-					<div className="p-4 sm:p-6 lg:p-8 rounded-2xl">
-						<div className="mb-6 lg:mb-8">
-							<h3 className="text-xl font-semibold text-gray-900">
-								Workspace Settings
-							</h3>
-							<p className="text-sm text-gray-600">
-								Configure your organization defaults
-							</p>
+					<div className="max-h-[70vh] overflow-y-auto lg:max-h-none lg:h-full lg:overflow-y-auto">
+						<div className="p-4 sm:p-6 lg:p-8 rounded-2xl">
+							<div className="mb-6 lg:mb-8">
+								<h3 className="text-xl font-semibold text-gray-900">
+									Workspace Settings
+								</h3>
+								<p className="text-sm text-gray-600">
+									Configure your organization defaults
+								</p>
+							</div>
+
+							{/* <SettingsForm
+									initialData={settings}
+									onSave={handleSave}
+									onCancel={handleCancel}
+							/> */}
+
+							<DangerZone />
 						</div>
-
-						{/* <SettingsForm
-								initialData={settings}
-								onSave={handleSave}
-								onCancel={handleCancel}
-						/> */}
-
-						<DangerZone />
 					</div>
 				)}
 			</main>

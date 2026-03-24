@@ -420,53 +420,24 @@ export function HrDashboardReportsSkeleton() {
 export function HrDashboardSettingsSkeleton() {
 	return (
 		<div
-			className="flex flex-col lg:flex-row gap-4 lg:gap-8 h-full min-h-0"
+			className="flex flex-col lg:flex-row gap-4 lg:gap-8 min-h-0 lg:h-full"
 			aria-busy="true"
 		>
 			<aside className="lg:w-64 lg:shrink-0 border-b lg:border-b-0 lg:border-r border-gray-200 pb-4 lg:pb-0 lg:pr-4 min-h-0">
 				<Skeleton className="h-6 w-28 mb-2" />
 				<Skeleton className="h-4 w-48 mb-4 lg:mb-6" />
-
-				{/* Mobile: section switcher */}
-				<div className="lg:hidden">
-					<div className="grid grid-cols-2 gap-2">
-						<Skeleton className="h-12 w-full rounded-lg" />
-						<Skeleton className="h-12 w-full rounded-lg" />
-					</div>
-
-					<div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2">
-						{Array.from({ length: 5 }).map((_, index) => (
-							<Skeleton key={index} className="h-10 w-full rounded-lg" />
-						))}
-					</div>
-				</div>
-
-				{/* Desktop: full menu */}
-				<nav className="hidden lg:block space-y-1 min-h-0 overflow-y-auto pr-1">
-					<div className="w-full flex items-center gap-3 px-4 py-3 rounded-lg bg-gray-900">
-						<Skeleton className="w-5 h-5 rounded-md bg-gray-700" />
-						<Skeleton className="h-4 w-24 bg-gray-700" />
-					</div>
-
-					<div className="w-full flex items-center gap-3 px-4 py-3 rounded-lg">
-						<Skeleton className="w-5 h-5 rounded-md" />
-						<Skeleton className="h-4 w-28" />
-					</div>
-
-					{Array.from({ length: 4 }).map((_, index) => (
-						<div
+				<nav className="flex gap-2 overflow-hidden pb-1 lg:pb-0 lg:flex-col lg:gap-1 lg:overflow-y-auto lg:pr-1">
+					{Array.from({ length: 7 }).map((_, index) => (
+						<Skeleton
 							key={index}
-							className="w-full flex items-center gap-3 px-4 py-3 rounded-lg opacity-60"
-						>
-							<Skeleton className="w-5 h-5 rounded-md" />
-							<Skeleton className="h-4 w-28" />
-						</div>
+							className="h-10 w-32 rounded-lg shrink-0 lg:w-full"
+						/>
 					))}
 				</nav>
 			</aside>
 
 			<main className="flex-1 min-h-0">
-				<div className="h-full overflow-y-auto">
+				<div className="max-h-[70vh] overflow-y-auto lg:max-h-none lg:h-full lg:overflow-y-auto">
 					<div className="p-4 sm:p-6 lg:p-8 rounded-2xl space-y-6">
 						<div className="space-y-2">
 							<Skeleton className="h-7 w-28" />
