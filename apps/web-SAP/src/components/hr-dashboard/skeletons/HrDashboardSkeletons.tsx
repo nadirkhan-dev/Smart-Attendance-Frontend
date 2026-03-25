@@ -145,10 +145,7 @@ function PaginationSkeleton() {
 
 export function HrDashboardDashboardSkeleton() {
 	return (
-		<div
-			className="cu w-full max-w-[1600px] mx-auto space-y-6"
-			aria-busy="true"
-		>
+		<div className="cu w-full  mx-auto space-y-6" aria-busy="true">
 			<StatsGridSkeleton />
 
 			<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -219,7 +216,7 @@ export function HrDashboardDashboardSkeleton() {
 
 export function HrDashboardEmployeesSkeleton() {
 	return (
-		<div className="w-full max-w-[1600px] mx-auto space-y-6" aria-busy="true">
+		<div className="w-full  mx-auto space-y-6" aria-busy="true">
 			{/* HEADER (matches pages/hr-dashboard/Employees.tsx) */}
 			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 				<div className="space-y-2">
@@ -263,7 +260,7 @@ export function HrDashboardEmployeesSkeleton() {
 
 export function HrDashboardAttendanceSkeleton() {
 	return (
-		<div className="w-full max-w-[1600px] mx-auto space-y-6" aria-busy="true">
+		<div className="w-full  mx-auto space-y-6" aria-busy="true">
 			{/* Alert banner placeholder */}
 			<Skeleton className="h-12 w-full rounded-xl" />
 
@@ -313,7 +310,7 @@ export function HrDashboardAttendanceSkeleton() {
 
 export function HrDashboardRequestsSkeleton() {
 	return (
-		<div className="w-full max-w-7xl mx-auto space-y-6" aria-busy="true">
+		<div className="w-full  mx-auto space-y-6" aria-busy="true">
 			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 				<div className="space-y-2">
 					<Skeleton className="h-6 w-44" />
@@ -363,7 +360,7 @@ export function HrDashboardRequestsSkeleton() {
 
 export function HrDashboardReportsSkeleton() {
 	return (
-		<div className="w-full max-w-[1600px] mx-auto space-y-6" aria-busy="true">
+		<div className="w-full  mx-auto space-y-6" aria-busy="true">
 			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 				<div className="space-y-2">
 					<Skeleton className="h-6 w-48" />

@@ -11,9 +11,11 @@ import {
 	LogOut,
 	X,
 } from "lucide-react";
+import { useState } from "react";
 import { useAuthStore } from "../../store/auth/auth.store";
 import { useLogoutMutation } from "../../store/auth/auth.hooks";
 import { useSidebarStore } from "../../store/sidebar.store";
+import InviteEmployeeModal from "../hr-dashboard/employees/InviteEmployeeModal";
 
 const hrMenuItems = [
 	{ to: "/hr-dashboard", icon: Home, label: "Dashboard" },
@@ -45,6 +47,7 @@ export default function Sidebar() {
 	const { isOpen, close, toggle } = useSidebarStore();
 	const role = useAuthStore((s) => s.user?.role);
 	const logoutMutation = useLogoutMutation();
+	const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
 	const isEmployee = isEmployeeRole(role);
 
@@ -62,6 +65,14 @@ export default function Sidebar() {
     md:hidden
     xl:inline
   `;
+
+	const requestLogout = () => setShowLogoutConfirm(true);
+	const cancelLogout = () => setShowLogoutConfirm(false);
+	const confirmLogout = () => {
+		setShowLogoutConfirm(false);
+		close();
+		logoutMutation.mutate();
+	};
 
 	return (
 		<>
@@ -146,7 +157,8 @@ export default function Sidebar() {
 							)}
 
 							<button
-								onClick={() => logoutMutation.mutate()}
+								type="button"
+								onClick={requestLogout}
 								className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium bg-gray-200 hover:bg-red-500 hover:text-white cursor-pointer"
 							>
 								<LogOut className="w-5 h-5" />
@@ -242,7 +254,8 @@ export default function Sidebar() {
 						)}
 
 						<button
-							onClick={() => logoutMutation.mutate()}
+							type="button"
+							onClick={requestLogout}
 							className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium bg-gray-200 hover:bg-red-500 hover:text-white cursor-pointer md:justify-center md:px-0 xl:justify-start xl:px-4"
 						>
 							<LogOut className="w-5 h-5" />
@@ -259,6 +272,14 @@ export default function Sidebar() {
 					className="fixed inset-0 bg-black/40 z-30 md:hidden"
 				/>
 			)}
+
+			<InviteEmployeeModal
+				variant="logout"
+				open={showLogoutConfirm}
+				onClose={cancelLogout}
+				onConfirm={confirmLogout}
+				isLoading={logoutMutation.isPending}
+			/>
 		</>
 	);
 }
