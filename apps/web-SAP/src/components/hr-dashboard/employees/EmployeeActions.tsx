@@ -1,9 +1,12 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
-import { MoreVertical } from "lucide-react";
+import { MoreVertical, Shield, Trash2, User } from "lucide-react";
 import { useHrEmployeesStore } from "../../../store/hr-dashboard/hrEmployees.store";
 import { useAuthStore } from "../../../store/auth/auth.store";
 import type { Employee } from "../types/employeeTypes";
+import Modal from "../../common/Modal";
+import Button from "../../common/Button";
+import Input from "../../common/Input";
 
 export default function EmployeeActions({ employee }: { employee: Employee }) {
 	const { deleteUser, updateUser, updateUserRole } = useHrEmployeesStore();
@@ -23,9 +26,6 @@ export default function EmployeeActions({ employee }: { employee: Employee }) {
 	const dropdownRef = useRef<HTMLDivElement>(null);
 	const menuRef = useRef<HTMLDivElement>(null);
 	const buttonRef = useRef<HTMLButtonElement>(null);
-	const deleteModalRef = useRef<HTMLDivElement>(null);
-	const updateNameModalRef = useRef<HTMLDivElement>(null);
-	const updateRoleModalRef = useRef<HTMLDivElement>(null);
 	const [menuPosition, setMenuPosition] = useState<{
 		top: number;
 		left: number;
@@ -76,21 +76,6 @@ export default function EmployeeActions({ employee }: { employee: Employee }) {
 
 			if (!clickedInsideTrigger && !clickedInsideMenu) {
 				setOpen(false);
-			}
-			if (deleteModalRef.current && !deleteModalRef.current.contains(target)) {
-				setShowDeleteModal(false);
-			}
-			if (
-				updateNameModalRef.current &&
-				!updateNameModalRef.current.contains(target)
-			) {
-				setShowUpdateNameModal(false);
-			}
-			if (
-				updateRoleModalRef.current &&
-				!updateRoleModalRef.current.contains(target)
-			) {
-				setShowUpdateRoleModal(false);
 			}
 		};
 		document.addEventListener("mousedown", handleClickOutside);
@@ -204,107 +189,99 @@ export default function EmployeeActions({ employee }: { employee: Employee }) {
 
 			{/* ---------- DELETE CONFIRMATION MODAL ---------- */}
 			{showDeleteModal && (
-				<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-					<div
-						ref={deleteModalRef}
-						className="bg-white rounded-xl shadow-lg p-6 w-full max-w-md text-center"
-					>
-						<h3 className="text-lg font-semibold text-gray-900 mb-4">
-							Delete Employee
-						</h3>
-						<p className="text-gray-600 mb-6">
-							Are you sure you want to delete{" "}
-							<span className="font-medium">{employee.name}</span>?
-						</p>
-						<div className="flex flex-col sm:flex-row justify-center gap-4">
-							<button
-								onClick={handleDelete}
-								className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
-							>
-								Yes
-							</button>
-							<button
+				<Modal
+					isOpen={showDeleteModal}
+					onClose={() => setShowDeleteModal(false)}
+					title="Delete Employee"
+					icon={<Trash2 className="w-5 h-5 text-white" />}
+					size="sm"
+					footer={
+						<div className="flex flex-col-reverse sm:flex-row justify-center gap-4">
+							<Button
+								type="button"
+								variant="secondary"
 								onClick={() => setShowDeleteModal(false)}
-								className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
 							>
 								No
-							</button>
+							</Button>
+							<Button type="button" variant="red" onClick={handleDelete}>
+								Yes
+							</Button>
 						</div>
-					</div>
-				</div>
+					}
+				>
+					<p className="text-gray-600">
+						Are you sure you want to delete{" "}
+						<span className="font-medium text-gray-900">{employee.name}</span>?
+					</p>
+				</Modal>
 			)}
 
 			{/* ---------- UPDATE NAME MODAL ---------- */}
 			{showUpdateNameModal && (
-				<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-					<div
-						ref={updateNameModalRef}
-						className="bg-white rounded-xl shadow-lg p-6 w-full max-w-md text-center"
-					>
-						<h3 className="text-lg font-semibold text-gray-900 mb-4">
-							Update Employee Name
-						</h3>
-						<input
-							type="text"
-							className="w-full border border-gray-300 rounded-lg px-3 py-2 mb-4 text-sm"
-							value={newName}
-							onChange={(event) => setNewName(event.target.value)}
-						/>
-						<div className="flex flex-col sm:flex-row justify-center gap-4">
-							<button
-								onClick={handleUpdateName}
-								className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
-							>
-								Save
-							</button>
-							<button
+				<Modal
+					isOpen={showUpdateNameModal}
+					onClose={() => setShowUpdateNameModal(false)}
+					title="Update Employee Name"
+					icon={<User className="w-5 h-5 text-white" />}
+					size="sm"
+					footer={
+						<div className="flex flex-col-reverse sm:flex-row justify-center gap-4">
+							<Button
+								type="button"
+								variant="secondary"
 								onClick={() => setShowUpdateNameModal(false)}
-								className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
 							>
 								Cancel
-							</button>
+							</Button>
+							<Button type="button" variant="dark" onClick={handleUpdateName}>
+								Save
+							</Button>
 						</div>
-					</div>
-				</div>
+					}
+				>
+					<Input
+						value={newName}
+						onChange={(event) => setNewName(event.target.value)}
+					/>
+				</Modal>
 			)}
 
 			{/* ---------- UPDATE ROLE MODAL ---------- */}
 			{showUpdateRoleModal && (
-				<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-					<div
-						ref={updateRoleModalRef}
-						className="bg-white rounded-xl shadow-lg p-6 w-full max-w-md text-center"
-					>
-						<h3 className="text-lg font-semibold text-gray-900 mb-4">
-							Update Role
-						</h3>
-						<select
-							className="w-full border border-gray-300 rounded-lg px-3 py-2 mb-4 text-sm"
-							value={newRole}
-							onChange={(e) => setNewRole(e.target.value)}
-						>
-							{roleOptions.map((role) => (
-								<option key={role} value={role}>
-									{role}
-								</option>
-							))}
-						</select>
-						<div className="flex flex-col sm:flex-row justify-center gap-4">
-							<button
-								onClick={handleUpdateRole}
-								className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
-							>
-								Save
-							</button>
-							<button
+				<Modal
+					isOpen={showUpdateRoleModal}
+					onClose={() => setShowUpdateRoleModal(false)}
+					title="Update Role"
+					icon={<Shield className="w-5 h-5 text-white" />}
+					size="sm"
+					footer={
+						<div className="flex flex-col-reverse sm:flex-row justify-center gap-4">
+							<Button
+								type="button"
+								variant="secondary"
 								onClick={() => setShowUpdateRoleModal(false)}
-								className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
 							>
 								Cancel
-							</button>
+							</Button>
+							<Button type="button" variant="dark" onClick={handleUpdateRole}>
+								Save
+							</Button>
 						</div>
-					</div>
-				</div>
+					}
+				>
+					<select
+						className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+						value={newRole}
+						onChange={(event) => setNewRole(event.target.value)}
+					>
+						{roleOptions.map((role) => (
+							<option key={role} value={role}>
+								{role}
+							</option>
+						))}
+					</select>
+				</Modal>
 			)}
 		</>
 	);

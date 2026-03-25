@@ -1,9 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { LogOut, User, type LucideIcon } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuthStore } from "../../store/auth/auth.store";
 import { useLogoutMutation } from "../../store/auth/auth.hooks";
 import { isHr } from "../../services/roles.utils";
+import InviteEmployeeModal from "../hr-dashboard/employees/InviteEmployeeModal";
 
 type Props = {
 	onClose: () => void;
@@ -19,6 +20,7 @@ type MenuLink = {
 export default function UserMenuDropdown({ onClose }: Props) {
 	const ref = useRef<HTMLDivElement>(null);
 	const logoutMutation = useLogoutMutation();
+	const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 	const user = useAuthStore((s) => s.user);
 	const role = user?.role;
 	const isHrRole = isHr(role);
@@ -142,7 +144,7 @@ export default function UserMenuDropdown({ onClose }: Props) {
 
 					<button
 						type="button"
-						onClick={() => logoutMutation.mutate()}
+						onClick={() => setShowLogoutConfirm(true)}
 						className="cursor-pointer w-full flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-red-600 hover:bg-red-50 disabled:opacity-60"
 						disabled={logoutMutation.isPending}
 					>
@@ -151,6 +153,21 @@ export default function UserMenuDropdown({ onClose }: Props) {
 					</button>
 				</div>
 			</div>
+
+			<InviteEmployeeModal
+				variant="logout"
+				open={showLogoutConfirm}
+				onClose={() => {
+					setShowLogoutConfirm(false);
+					onClose();
+				}}
+				onConfirm={() => {
+					setShowLogoutConfirm(false);
+					logoutMutation.mutate();
+					onClose();
+				}}
+				isLoading={logoutMutation.isPending}
+			/>
 		</>
 	);
 }

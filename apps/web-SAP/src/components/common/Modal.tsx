@@ -22,23 +22,25 @@ export default function Modal({
 	size = "md",
 	showHeader = true,
 }: ModalProps) {
-	if (!isOpen) return null;
-
 	useEffect(() => {
+		if (!isOpen) return;
 		const handler = (event: KeyboardEvent) => {
 			if (event.key === "Escape") onClose();
 		};
 		window.addEventListener("keydown", handler);
 		return () => window.removeEventListener("keydown", handler);
-	}, [onClose]);
+	}, [isOpen, onClose]);
 
 	useEffect(() => {
+		if (!isOpen) return;
 		const previousOverflow = document.body.style.overflow;
 		document.body.style.overflow = "hidden";
 		return () => {
 			document.body.style.overflow = previousOverflow;
 		};
-	}, []);
+	}, [isOpen]);
+
+	if (!isOpen) return null;
 
 	const sizeClass = {
 		sm: "max-w-md",

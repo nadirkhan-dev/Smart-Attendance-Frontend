@@ -7,13 +7,13 @@ import {
 	Calendar,
 	Building,
 	PhoneCall,
-	Clock,
-	TrendingUp,
+	// Clock,
+	// TrendingUp,
 	Key,
 	User,
 	Edit2,
 } from "lucide-react";
-import StatCard from "../../components/employee-dashboard/profile/StatCard";
+// import StatCard from "../../components/employee-dashboard/profile/StatCard";
 import ProfileHeader from "../../components/employee-dashboard/profile/ProfileHeader";
 import InfoSection from "../../components/employee-dashboard/profile/InfoCard";
 import ChangePasswordModal from "../../components/employee-dashboard/profile/ChangePasswordModal";
@@ -53,14 +53,6 @@ export default function Profile() {
 	}, [avatarPreviewUrl]);
 
 	if (isLoading || !data) return null;
-
-	const stats = {
-		attendanceRate: data?.monthlyStats?.attendanceRate ?? 0,
-		daysPresent: data?.monthlyStats?.daysPresent ?? 0,
-		workingDays: data?.monthlyStats?.workingDays ?? 0,
-		totalHours: data?.monthlyStats?.totalHours ?? 0,
-		onTimePercentage: data?.monthlyStats?.onTimePercentage ?? 0,
-	};
 
 	const openEditModal = () => {
 		setForm({
@@ -211,44 +203,6 @@ export default function Profile() {
 					<div className="space-y-6">
 						<div className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-100">
 							<h3 className="text-sm font-semibold text-gray-900 mb-4">
-								This Month
-							</h3>
-
-							<div className="space-y-4">
-								<StatCard
-									icon={
-										<div className="w-5 h-5 bg-primary-light rounded-full flex items-center justify-center">
-											<div className="w-2 h-2 bg-primary rounded-full" />
-										</div>
-									}
-									label="Attendance Rate"
-									value={`${stats.attendanceRate}%`}
-									progress={stats.attendanceRate}
-									color="bg-primary"
-								/>
-
-								<StatCard
-									icon={<Calendar className="w-5 h-5 text-gray-400" />}
-									label="Days Present"
-									value={`${stats.daysPresent} / ${stats.workingDays}`}
-								/>
-
-								<StatCard
-									icon={<Clock className="w-5 h-5 text-gray-400" />}
-									label="Total Hours"
-									value={`${stats.totalHours}h`}
-								/>
-
-								<StatCard
-									icon={<TrendingUp className="w-5 h-5 text-primary" />}
-									label="On-time Rate"
-									value={`${stats.onTimePercentage}%`}
-								/>
-							</div>
-						</div>
-
-						<div className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-100">
-							<h3 className="text-sm font-semibold text-gray-900 mb-4">
 								Security
 							</h3>
 
@@ -326,9 +280,6 @@ export default function Profile() {
 								<p className="text-sm max-sm:ml-1 sm:text-center font-medium text-gray-800">
 									Profile photo
 								</p>
-								{/* <p className="text-xs  max-sm:ml-1 text-gray-500 mt-1 sm:text-center">
-									PNG, JPG up to 5MB
-								</p> */}
 							</div>
 
 							<input

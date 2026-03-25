@@ -1,15 +1,33 @@
 import { Outlet, useRouterState } from "@tanstack/react-router";
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Skeleton from "../common/Skeleton";
-import { HrDashboardSettingsSkeleton } from "../hr-dashboard/skeletons/HrDashboardSkeletons";
+import {
+	HrDashboardAttendanceSkeleton,
+	HrDashboardDashboardSkeleton,
+	HrDashboardEmployeesSkeleton,
+	HrDashboardReportsSkeleton,
+	HrDashboardRequestsSkeleton,
+	HrDashboardSettingsSkeleton,
+} from "../hr-dashboard/skeletons/HrDashboardSkeletons";
+
+const NAV_FALLBACK_DELAY_MS = 250;
 
 function RouteFallback() {
 	const pathname = useRouterState({
 		select: (s) => s.location.pathname,
 	});
 
+	if (pathname === "/hr-dashboard") return <HrDashboardDashboardSkeleton />;
+	if (pathname === "/hr-dashboard/employees")
+		return <HrDashboardEmployeesSkeleton />;
+	if (pathname === "/hr-dashboard/attendance")
+		return <HrDashboardAttendanceSkeleton />;
+	if (pathname === "/hr-dashboard/requests")
+		return <HrDashboardRequestsSkeleton />;
+	if (pathname === "/hr-dashboard/reports")
+		return <HrDashboardReportsSkeleton />;
 	if (pathname === "/hr-dashboard/settings")
 		return <HrDashboardSettingsSkeleton />;
 
@@ -50,6 +68,21 @@ export default function Layout() {
 		select: (s) => s.status === "pending",
 	});
 
+	const [showNavigationFallback, setShowNavigationFallback] = useState(false);
+
+	useEffect(() => {
+		if (!isNavigating) {
+			setShowNavigationFallback(false);
+			return;
+		}
+
+		const timeout = window.setTimeout(() => {
+			setShowNavigationFallback(true);
+		}, NAV_FALLBACK_DELAY_MS);
+
+		return () => window.clearTimeout(timeout);
+	}, [isNavigating]);
+
 	const pathname = useRouterState({
 		select: (s) => s.location.pathname,
 	});
@@ -72,7 +105,7 @@ export default function Layout() {
 					}`}
 				>
 					<div className="p-4 sm:p-6 h-full min-h-0">
-						{isNavigating ? (
+						{showNavigationFallback ? (
 							<RouteFallback />
 						) : (
 							<Suspense fallback={<RouteFallback />}>
