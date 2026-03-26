@@ -258,6 +258,47 @@ export function HrDashboardEmployeesSkeleton() {
 	);
 }
 
+export function HrDashboardShiftsSkeleton() {
+	return (
+		<div className="w-full  mx-auto space-y-6" aria-busy="true">
+			{/* HEADER (matches pages/hr-dashboard/Shifts.tsx) */}
+			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+				<div className="space-y-2">
+					<Skeleton className="h-6 w-44" />
+					<Skeleton className="h-4 w-64" />
+				</div>
+				<Skeleton className="h-10 w-full sm:w-40 rounded-xl" />
+			</div>
+
+			{/* FILTER CARD (matches pages/hr-dashboard/Shifts.tsx) */}
+			<div className="space-y-4 bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
+				<div className="flex gap-3 flex-wrap">
+					<Skeleton className="h-10 flex-1 min-w-[200px] rounded-xl" />
+					<Skeleton className="h-10 w-48 min-w-[150px] rounded-xl" />
+					<Skeleton className="h-10 w-40 min-w-[130px] rounded-xl" />
+					<Skeleton className="h-10 w-40 min-w-[130px] rounded-xl" />
+				</div>
+			</div>
+
+			{/* STATS (matches pages/hr-dashboard/Shifts.tsx) */}
+			<StatsGridSkeleton count={4} />
+
+			{/* TABLE (matches pages/hr-dashboard/Shifts.tsx) */}
+			<div className="w-full rounded-xl shadow bg-white border border-gray-200 overflow-hidden">
+				<div className="overflow-auto">
+					<DataTableSkeleton
+						rows={8}
+						cols={8}
+						mobileCards={8}
+						mobileFields={6}
+					/>
+				</div>
+			</div>
+			<PaginationSkeleton />
+		</div>
+	);
+}
+
 export function HrDashboardAttendanceSkeleton() {
 	return (
 		<div className="w-full  mx-auto space-y-6" aria-busy="true">

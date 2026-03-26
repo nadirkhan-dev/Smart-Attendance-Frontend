@@ -10,6 +10,7 @@ import {
 	HrDashboardReportsSkeleton,
 	HrDashboardRequestsSkeleton,
 	HrDashboardSettingsSkeleton,
+	HrDashboardShiftsSkeleton,
 } from "../hr-dashboard/skeletons/HrDashboardSkeletons";
 
 const NAV_FALLBACK_DELAY_MS = 250;
@@ -22,6 +23,7 @@ function RouteFallback() {
 	if (pathname === "/hr-dashboard") return <HrDashboardDashboardSkeleton />;
 	if (pathname === "/hr-dashboard/employees")
 		return <HrDashboardEmployeesSkeleton />;
+	if (pathname === "/hr-dashboard/shifts") return <HrDashboardShiftsSkeleton />;
 	if (pathname === "/hr-dashboard/attendance")
 		return <HrDashboardAttendanceSkeleton />;
 	if (pathname === "/hr-dashboard/requests")

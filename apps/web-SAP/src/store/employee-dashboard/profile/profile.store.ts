@@ -4,6 +4,7 @@ import {
 	updateProfileApi,
 	updateProfileAvatarApi,
 } from "./profile.api";
+import { useAuthStore } from "../../auth/auth.store";
 import type { UpdateProfileRequest } from "./profile.types";
 
 export const PROFILE_KEY = ["profile-me"];
@@ -23,7 +24,14 @@ export const useUpdateProfileMutation = () => {
 
 	return useMutation({
 		mutationFn: (body: UpdateProfileRequest) => updateProfileApi(body),
-		onSuccess: () => {
+		onSuccess: (updated) => {
+			qc.setQueryData(PROFILE_KEY, updated);
+
+			const auth = useAuthStore.getState();
+			if (auth.user) {
+				auth.setUser({ ...auth.user, name: updated.name });
+			}
+
 			qc.invalidateQueries({ queryKey: PROFILE_KEY });
 		},
 	});
@@ -34,7 +42,14 @@ export const useUpdateProfileAvatarMutation = () => {
 
 	return useMutation({
 		mutationFn: (file: File) => updateProfileAvatarApi(file),
-		onSuccess: () => {
+		onSuccess: (updated) => {
+			qc.setQueryData(PROFILE_KEY, updated);
+
+			const auth = useAuthStore.getState();
+			if (auth.user && updated.name) {
+				auth.setUser({ ...auth.user, name: updated.name });
+			}
+
 			qc.invalidateQueries({ queryKey: PROFILE_KEY });
 		},
 	});

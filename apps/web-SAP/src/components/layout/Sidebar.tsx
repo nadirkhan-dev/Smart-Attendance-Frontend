@@ -20,6 +20,7 @@ import InviteEmployeeModal from "../hr-dashboard/employees/InviteEmployeeModal";
 const hrMenuItems = [
 	{ to: "/hr-dashboard", icon: Home, label: "Dashboard" },
 	{ to: "/hr-dashboard/employees", icon: Users, label: "Employees" },
+	{ to: "/hr-dashboard/shifts", icon: Users, label: "Shifts" },
 	{ to: "/hr-dashboard/attendance", icon: Calendar, label: "Attendance" },
 	{ to: "/hr-dashboard/requests", icon: Briefcase, label: "Requests" },
 	{ to: "/hr-dashboard/reports", icon: FileText, label: "Reports" },

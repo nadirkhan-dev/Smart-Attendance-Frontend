@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, useEffect } from "react";
 import { Download, Filter, UserPlus } from "lucide-react";
 import toast from "react-hot-toast";
+import { useRouter } from "@tanstack/react-router";
 import FilterChips from "../../components/common/FilterChips";
 import Button from "../../components/common/Button";
 import SearchBar from "../../components/common/SearchBar";
@@ -29,6 +30,7 @@ const MONTHS = [
 ];
 
 export default function HREmployees() {
+	const router = useRouter();
 	const { employees, fetchEmployees, loading } = useHrEmployeesStore();
 
 	const [selectedDept, setSelectedDept] = useState("All Departments");
@@ -96,18 +98,24 @@ export default function HREmployees() {
 					filename: `employees-${date}.csv`,
 					rows: finalFiltered,
 					columns: [
-						{ header: "Name", value: (e) => e.name },
-						{ header: "Email", value: (e) => e.email },
-						{ header: "Department", value: (e) => e.department },
-						{ header: "Role", value: (e) => e.role },
+						{ header: "Name", value: (employee) => employee.name },
+						{ header: "Email", value: (employee) => employee.email },
+						{
+							header: "Department",
+							value: (employee) => employee.department,
+						},
+						{ header: "Role", value: (employee) => employee.role },
 						{
 							header: "Status",
-							value: (e) => (e.status === "ACTIVE" ? "Active" : "Inactive"),
+							value: (employee) =>
+								employee.status === "ACTIVE" ? "Active" : "Inactive",
 						},
 						{
 							header: "Created At",
-							value: (e) =>
-								e.createdAt ? new Date(e.createdAt).toLocaleString() : "",
+							value: (employee) =>
+								employee.createdAt
+									? new Date(employee.createdAt).toLocaleString()
+									: "",
 						},
 					],
 				});
@@ -181,15 +189,6 @@ export default function HREmployees() {
 							displayLabel={(value) => (value === "All" ? "All Months" : value)}
 						/>
 
-						{/* <Button
- 							variant="secondary"
- 							size="sm"
-							className="w-full sm:w-48 h-10"
- 							onClick={() => setSelectedDept("All Departments")}
- 						>
- 							All Departments
- 						</Button> */}
-
 						<Button
 							variant="secondary"
 							size="sm"
@@ -215,6 +214,12 @@ export default function HREmployees() {
 				data={finalFiltered}
 				rowKey="id"
 				perPage={10}
+				onRowClick={(employee) => {
+					void router.navigate({
+						to: "/hr-dashboard/History",
+						search: { employeeId: employee.id, employeeName: employee.name },
+					});
+				}}
 				tableContainerClassName="w-full rounded-xl shadow bg-white border border-gray-200 overflow-hidden"
 			/>
 
