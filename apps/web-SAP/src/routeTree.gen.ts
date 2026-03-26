@@ -19,12 +19,14 @@ import { Route as ProtectedHrDashboardRouteImport } from "./routes/_protected/hr
 import { Route as ProtectedEmployeeDashboardRouteImport } from "./routes/_protected/employee-dashboard";
 import { Route as ProtectedHrDashboardIndexRouteImport } from "./routes/_protected/hr-dashboard/index";
 import { Route as ProtectedEmployeeDashboardIndexRouteImport } from "./routes/_protected/employee-dashboard/index";
+import { Route as ProtectedHrDashboardShiftsRouteImport } from "./routes/_protected/hr-dashboard/shifts";
 import { Route as ProtectedHrDashboardSettingsRouteImport } from "./routes/_protected/hr-dashboard/settings";
 import { Route as ProtectedHrDashboardRequestsRouteImport } from "./routes/_protected/hr-dashboard/requests";
 import { Route as ProtectedHrDashboardReportsRouteImport } from "./routes/_protected/hr-dashboard/reports";
 import { Route as ProtectedHrDashboardProfileRouteImport } from "./routes/_protected/hr-dashboard/profile";
 import { Route as ProtectedHrDashboardEmployeesRouteImport } from "./routes/_protected/hr-dashboard/employees";
 import { Route as ProtectedHrDashboardAttendanceRouteImport } from "./routes/_protected/hr-dashboard/attendance";
+import { Route as ProtectedHrDashboardHistoryRouteImport } from "./routes/_protected/hr-dashboard/History";
 import { Route as ProtectedEmployeeDashboardWfhRequestsRouteImport } from "./routes/_protected/employee-dashboard/wfh-requests";
 import { Route as ProtectedEmployeeDashboardProfileRouteImport } from "./routes/_protected/employee-dashboard/profile";
 import { Route as ProtectedEmployeeDashboardHistoryRouteImport } from "./routes/_protected/employee-dashboard/history";
@@ -82,6 +84,12 @@ const ProtectedEmployeeDashboardIndexRoute =
 		path: "/",
 		getParentRoute: () => ProtectedEmployeeDashboardRoute,
 	} as any);
+const ProtectedHrDashboardShiftsRoute =
+	ProtectedHrDashboardShiftsRouteImport.update({
+		id: "/shifts",
+		path: "/shifts",
+		getParentRoute: () => ProtectedHrDashboardRoute,
+	} as any);
 const ProtectedHrDashboardSettingsRoute =
 	ProtectedHrDashboardSettingsRouteImport.update({
 		id: "/settings",
@@ -116,6 +124,12 @@ const ProtectedHrDashboardAttendanceRoute =
 	ProtectedHrDashboardAttendanceRouteImport.update({
 		id: "/attendance",
 		path: "/attendance",
+		getParentRoute: () => ProtectedHrDashboardRoute,
+	} as any);
+const ProtectedHrDashboardHistoryRoute =
+	ProtectedHrDashboardHistoryRouteImport.update({
+		id: "/History",
+		path: "/History",
 		getParentRoute: () => ProtectedHrDashboardRoute,
 	} as any);
 const ProtectedEmployeeDashboardWfhRequestsRoute =
@@ -155,12 +169,14 @@ export interface FileRoutesByFullPath {
 	"/employee-dashboard/history": typeof ProtectedEmployeeDashboardHistoryRoute;
 	"/employee-dashboard/profile": typeof ProtectedEmployeeDashboardProfileRoute;
 	"/employee-dashboard/wfh-requests": typeof ProtectedEmployeeDashboardWfhRequestsRoute;
+	"/hr-dashboard/History": typeof ProtectedHrDashboardHistoryRoute;
 	"/hr-dashboard/attendance": typeof ProtectedHrDashboardAttendanceRoute;
 	"/hr-dashboard/employees": typeof ProtectedHrDashboardEmployeesRoute;
 	"/hr-dashboard/profile": typeof ProtectedHrDashboardProfileRoute;
 	"/hr-dashboard/reports": typeof ProtectedHrDashboardReportsRoute;
 	"/hr-dashboard/requests": typeof ProtectedHrDashboardRequestsRoute;
 	"/hr-dashboard/settings": typeof ProtectedHrDashboardSettingsRoute;
+	"/hr-dashboard/shifts": typeof ProtectedHrDashboardShiftsRoute;
 	"/employee-dashboard/": typeof ProtectedEmployeeDashboardIndexRoute;
 	"/hr-dashboard/": typeof ProtectedHrDashboardIndexRoute;
 }
@@ -174,12 +190,14 @@ export interface FileRoutesByTo {
 	"/employee-dashboard/history": typeof ProtectedEmployeeDashboardHistoryRoute;
 	"/employee-dashboard/profile": typeof ProtectedEmployeeDashboardProfileRoute;
 	"/employee-dashboard/wfh-requests": typeof ProtectedEmployeeDashboardWfhRequestsRoute;
+	"/hr-dashboard/History": typeof ProtectedHrDashboardHistoryRoute;
 	"/hr-dashboard/attendance": typeof ProtectedHrDashboardAttendanceRoute;
 	"/hr-dashboard/employees": typeof ProtectedHrDashboardEmployeesRoute;
 	"/hr-dashboard/profile": typeof ProtectedHrDashboardProfileRoute;
 	"/hr-dashboard/reports": typeof ProtectedHrDashboardReportsRoute;
 	"/hr-dashboard/requests": typeof ProtectedHrDashboardRequestsRoute;
 	"/hr-dashboard/settings": typeof ProtectedHrDashboardSettingsRoute;
+	"/hr-dashboard/shifts": typeof ProtectedHrDashboardShiftsRoute;
 	"/employee-dashboard": typeof ProtectedEmployeeDashboardIndexRoute;
 	"/hr-dashboard": typeof ProtectedHrDashboardIndexRoute;
 }
@@ -197,12 +215,14 @@ export interface FileRoutesById {
 	"/_protected/employee-dashboard/history": typeof ProtectedEmployeeDashboardHistoryRoute;
 	"/_protected/employee-dashboard/profile": typeof ProtectedEmployeeDashboardProfileRoute;
 	"/_protected/employee-dashboard/wfh-requests": typeof ProtectedEmployeeDashboardWfhRequestsRoute;
+	"/_protected/hr-dashboard/History": typeof ProtectedHrDashboardHistoryRoute;
 	"/_protected/hr-dashboard/attendance": typeof ProtectedHrDashboardAttendanceRoute;
 	"/_protected/hr-dashboard/employees": typeof ProtectedHrDashboardEmployeesRoute;
 	"/_protected/hr-dashboard/profile": typeof ProtectedHrDashboardProfileRoute;
 	"/_protected/hr-dashboard/reports": typeof ProtectedHrDashboardReportsRoute;
 	"/_protected/hr-dashboard/requests": typeof ProtectedHrDashboardRequestsRoute;
 	"/_protected/hr-dashboard/settings": typeof ProtectedHrDashboardSettingsRoute;
+	"/_protected/hr-dashboard/shifts": typeof ProtectedHrDashboardShiftsRoute;
 	"/_protected/employee-dashboard/": typeof ProtectedEmployeeDashboardIndexRoute;
 	"/_protected/hr-dashboard/": typeof ProtectedHrDashboardIndexRoute;
 }
@@ -220,12 +240,14 @@ export interface FileRouteTypes {
 		| "/employee-dashboard/history"
 		| "/employee-dashboard/profile"
 		| "/employee-dashboard/wfh-requests"
+		| "/hr-dashboard/History"
 		| "/hr-dashboard/attendance"
 		| "/hr-dashboard/employees"
 		| "/hr-dashboard/profile"
 		| "/hr-dashboard/reports"
 		| "/hr-dashboard/requests"
 		| "/hr-dashboard/settings"
+		| "/hr-dashboard/shifts"
 		| "/employee-dashboard/"
 		| "/hr-dashboard/";
 	fileRoutesByTo: FileRoutesByTo;
@@ -239,12 +261,14 @@ export interface FileRouteTypes {
 		| "/employee-dashboard/history"
 		| "/employee-dashboard/profile"
 		| "/employee-dashboard/wfh-requests"
+		| "/hr-dashboard/History"
 		| "/hr-dashboard/attendance"
 		| "/hr-dashboard/employees"
 		| "/hr-dashboard/profile"
 		| "/hr-dashboard/reports"
 		| "/hr-dashboard/requests"
 		| "/hr-dashboard/settings"
+		| "/hr-dashboard/shifts"
 		| "/employee-dashboard"
 		| "/hr-dashboard";
 	id:
@@ -261,12 +285,14 @@ export interface FileRouteTypes {
 		| "/_protected/employee-dashboard/history"
 		| "/_protected/employee-dashboard/profile"
 		| "/_protected/employee-dashboard/wfh-requests"
+		| "/_protected/hr-dashboard/History"
 		| "/_protected/hr-dashboard/attendance"
 		| "/_protected/hr-dashboard/employees"
 		| "/_protected/hr-dashboard/profile"
 		| "/_protected/hr-dashboard/reports"
 		| "/_protected/hr-dashboard/requests"
 		| "/_protected/hr-dashboard/settings"
+		| "/_protected/hr-dashboard/shifts"
 		| "/_protected/employee-dashboard/"
 		| "/_protected/hr-dashboard/";
 	fileRoutesById: FileRoutesById;
@@ -352,6 +378,13 @@ declare module "@tanstack/react-router" {
 			preLoaderRoute: typeof ProtectedEmployeeDashboardIndexRouteImport;
 			parentRoute: typeof ProtectedEmployeeDashboardRoute;
 		};
+		"/_protected/hr-dashboard/shifts": {
+			id: "/_protected/hr-dashboard/shifts";
+			path: "/shifts";
+			fullPath: "/hr-dashboard/shifts";
+			preLoaderRoute: typeof ProtectedHrDashboardShiftsRouteImport;
+			parentRoute: typeof ProtectedHrDashboardRoute;
+		};
 		"/_protected/hr-dashboard/settings": {
 			id: "/_protected/hr-dashboard/settings";
 			path: "/settings";
@@ -392,6 +425,13 @@ declare module "@tanstack/react-router" {
 			path: "/attendance";
 			fullPath: "/hr-dashboard/attendance";
 			preLoaderRoute: typeof ProtectedHrDashboardAttendanceRouteImport;
+			parentRoute: typeof ProtectedHrDashboardRoute;
+		};
+		"/_protected/hr-dashboard/History": {
+			id: "/_protected/hr-dashboard/History";
+			path: "/History";
+			fullPath: "/hr-dashboard/History";
+			preLoaderRoute: typeof ProtectedHrDashboardHistoryRouteImport;
 			parentRoute: typeof ProtectedHrDashboardRoute;
 		};
 		"/_protected/employee-dashboard/wfh-requests": {
@@ -452,22 +492,26 @@ const ProtectedEmployeeDashboardRouteWithChildren =
 	);
 
 interface ProtectedHrDashboardRouteChildren {
+	ProtectedHrDashboardHistoryRoute: typeof ProtectedHrDashboardHistoryRoute;
 	ProtectedHrDashboardAttendanceRoute: typeof ProtectedHrDashboardAttendanceRoute;
 	ProtectedHrDashboardEmployeesRoute: typeof ProtectedHrDashboardEmployeesRoute;
 	ProtectedHrDashboardProfileRoute: typeof ProtectedHrDashboardProfileRoute;
 	ProtectedHrDashboardReportsRoute: typeof ProtectedHrDashboardReportsRoute;
 	ProtectedHrDashboardRequestsRoute: typeof ProtectedHrDashboardRequestsRoute;
 	ProtectedHrDashboardSettingsRoute: typeof ProtectedHrDashboardSettingsRoute;
+	ProtectedHrDashboardShiftsRoute: typeof ProtectedHrDashboardShiftsRoute;
 	ProtectedHrDashboardIndexRoute: typeof ProtectedHrDashboardIndexRoute;
 }
 
 const ProtectedHrDashboardRouteChildren: ProtectedHrDashboardRouteChildren = {
+	ProtectedHrDashboardHistoryRoute: ProtectedHrDashboardHistoryRoute,
 	ProtectedHrDashboardAttendanceRoute: ProtectedHrDashboardAttendanceRoute,
 	ProtectedHrDashboardEmployeesRoute: ProtectedHrDashboardEmployeesRoute,
 	ProtectedHrDashboardProfileRoute: ProtectedHrDashboardProfileRoute,
 	ProtectedHrDashboardReportsRoute: ProtectedHrDashboardReportsRoute,
 	ProtectedHrDashboardRequestsRoute: ProtectedHrDashboardRequestsRoute,
 	ProtectedHrDashboardSettingsRoute: ProtectedHrDashboardSettingsRoute,
+	ProtectedHrDashboardShiftsRoute: ProtectedHrDashboardShiftsRoute,
 	ProtectedHrDashboardIndexRoute: ProtectedHrDashboardIndexRoute,
 };
 

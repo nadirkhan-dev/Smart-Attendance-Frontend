@@ -9,6 +9,7 @@ import { api } from "../api/axios";
 // AttendanceRecord type
 export interface AttendanceRecord {
 	id: string;
+	userId: string;
 	name: string;
 	department: string;
 	location: string;
@@ -71,6 +72,7 @@ export const useAttendance = () => {
 				if (!a) {
 					return {
 						id: u.id,
+						userId: u.id,
 						name: u.name,
 						department: u.department,
 						location: "-",
@@ -84,6 +86,7 @@ export const useAttendance = () => {
 				if (missingSet.has(u.id)) {
 					return {
 						id: a.id,
+						userId: u.id,
 						name: a.user.name,
 						department: a.user.department,
 						location: a.checkInLocation ?? "HQ",
@@ -96,6 +99,7 @@ export const useAttendance = () => {
 
 				return {
 					id: a.id,
+					userId: u.id,
 					name: a.user.name,
 					department: a.user.department,
 					location: a.checkInLocation ?? "HQ",

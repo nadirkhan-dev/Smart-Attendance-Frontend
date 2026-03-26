@@ -10,10 +10,19 @@ import toast from "react-hot-toast";
 import { X } from "lucide-react";
 import Button from "../../common/Button";
 import { useHrEmployeesStore } from "../../../store/hr-dashboard/hrEmployees.store";
+import { useHrShifts } from "../../../store/hr-dashboard/shifts/hr-shifts.hooks";
 
 type BaseProps = {
 	open: boolean;
 	onClose: () => void;
+	children?: ReactNode;
+	ui?: Partial<{
+		overlay: string;
+		overlayBg: string;
+		cardBase: string;
+		glow: string;
+		cardWidthClass: string;
+	}>;
 };
 
 type InviteVariantProps = BaseProps & {
@@ -28,67 +37,21 @@ type LogoutVariantProps = BaseProps & {
 
 type Props = InviteVariantProps | LogoutVariantProps;
 
-export default function InviteEmployeeModal(props: Props) {
-	const { open, onClose } = props;
-
-	useEffect(() => {
-		if (!open) return;
-
-		const onKeyDown = (event: KeyboardEvent) => {
-			if (event.key === "Escape") onClose();
-		};
-
-		window.addEventListener("keydown", onKeyDown);
-
-		const previousOverflow = document.body.style.overflow;
-		document.body.style.overflow = "hidden";
-
-		return () => {
-			window.removeEventListener("keydown", onKeyDown);
-			document.body.style.overflow = previousOverflow;
-		};
-	}, [open, onClose]);
-
-	const ui = useMemo(() => {
-		const overlay =
-			"fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6";
-		const overlayBg = "absolute inset-0 bg-slate-900/50 backdrop-blur-sm";
-		const glow =
-			"pointer-events-none absolute -inset-24 opacity-70 blur-3xl bg-[radial-gradient(circle_at_top,rgba(59,130,246,0.22),transparent_55%),radial-gradient(circle_at_bottom,rgba(168,85,247,0.18),transparent_55%)]";
-		const cardBase =
-			"relative w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_25px_60px_-20px_rgba(0,0,0,0.35)] animate-[fadeSlideDown_.25s_ease-out]";
-
-		return { overlay, overlayBg, cardBase, glow };
-	}, []);
-
-	const handleOverlayClick = () => onClose();
-
-	if (!open) return null;
-
-	const isLogout = props.variant === "logout";
-	const cardWidthClass = isLogout ? "max-w-xl" : "max-w-2xl";
-
+function Field({ label, children }: { label: string; children: ReactNode }) {
 	return (
-		<div className={ui.overlay} role="dialog" aria-modal="true">
-			<div className={ui.overlayBg} onClick={handleOverlayClick} />
-
-			<div
-				className={`${ui.cardBase} ${cardWidthClass}`}
-				onClick={(event) => event.stopPropagation()}
-			>
-				<div className={ui.glow} />
-
-				{isLogout ? (
-					<LogoutConfirmContent
-						onClose={onClose}
-						onConfirm={props.onConfirm}
-						isLoading={props.isLoading}
-					/>
-				) : (
-					<InviteEmployeeContent onClose={onClose} />
-				)}
-			</div>
+		<div>
+			<label className="text-sm font-medium text-slate-700">{label}</label>
+			{children}
 		</div>
+	);
+}
+
+function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
+	return (
+		<input
+			{...props}
+			className={`mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none ${props.className ?? ""}`}
+		/>
 	);
 }
 
@@ -106,7 +69,7 @@ function Header({
 	closeDisabled?: boolean;
 }) {
 	return (
-		<div className="relative border-b border-slate-200 px-6 py-5">
+		<div className="relative border-b border-slate-200 px-6 py-4">
 			<div className="flex items-start justify-between gap-4">
 				<div className="flex items-center gap-3">
 					{leading ? (
@@ -146,7 +109,7 @@ function LogoutConfirmContent({
 	isLoading?: boolean;
 }) {
 	return (
-		<div className="relative ">
+		<div className="relative">
 			<Header
 				title="Logout"
 				description="Are you sure you want to logout?"
@@ -154,8 +117,8 @@ function LogoutConfirmContent({
 				closeDisabled={isLoading}
 			/>
 
-			<div className="relative p-6">
-				<div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
+			<div className="relative px-6 pt-4 pb-5">
+				<div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
 					<Button
 						variant="secondary"
 						type="button"
@@ -181,8 +144,37 @@ function LogoutConfirmContent({
 	);
 }
 
+type ApiErrorLike = {
+	message?: unknown;
+	response?: {
+		data?: {
+			message?: unknown;
+		};
+	};
+};
+
+function errorToMessage(error: unknown): string {
+	if (typeof error === "string" && error.trim()) return error;
+
+	if (error && typeof error === "object") {
+		const asApiError = error as ApiErrorLike;
+		const responseMessage = asApiError.response?.data?.message;
+		if (typeof responseMessage === "string" && responseMessage.trim()) {
+			return responseMessage;
+		}
+
+		const message = asApiError.message;
+		if (typeof message === "string" && message.trim()) return message;
+	}
+
+	return "Failed to send invitation";
+}
+
 function InviteEmployeeContent({ onClose }: { onClose: () => void }) {
 	const { inviteEmployee } = useHrEmployeesStore();
+	const { data: shifts = [], isLoading: shiftsLoading } = useHrShifts({
+		activeOnly: true,
+	});
 
 	const [form, setForm] = useState({
 		name: "",
@@ -190,6 +182,7 @@ function InviteEmployeeContent({ onClose }: { onClose: () => void }) {
 		department: "",
 		role: "USER",
 		contact: "",
+		shiftId: "",
 	});
 
 	const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -206,19 +199,39 @@ function InviteEmployeeContent({ onClose }: { onClose: () => void }) {
 		}));
 	};
 
-	const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+	const handleShiftChange = (event: ChangeEvent<HTMLSelectElement>) => {
+		setForm((previous) => ({
+			...previous,
+			shiftId: event.target.value,
+		}));
+	};
+
+	const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
-		const promise = inviteEmployee(form);
+
+		const payload = {
+			...form,
+			shiftId: form.shiftId ? form.shiftId : undefined,
+		};
+
+		const invitePromise = inviteEmployee(payload);
 		onClose();
-		toast.promise(promise, {
+		void toast.promise(invitePromise, {
 			loading: "Sending invitation...",
 			success: "Invitation sent",
-			error: (error) =>
-				(error as any)?.response?.data?.message ??
-				(error as Error)?.message ??
-				"Failed to send invitation",
+			error: (error) => errorToMessage(error),
 		});
 	};
+
+	const shiftOptions = useMemo(() => {
+		return [...shifts].sort((a, b) => {
+			const nameCompare = a.name.localeCompare(b.name);
+			if (nameCompare !== 0) return nameCompare;
+			const branchCompare = a.branch.localeCompare(b.branch);
+			if (branchCompare !== 0) return branchCompare;
+			return String(a.id).localeCompare(String(b.id));
+		});
+	}, [shifts]);
 
 	return (
 		<div className="relative">
@@ -277,6 +290,35 @@ function InviteEmployeeContent({ onClose }: { onClose: () => void }) {
 							<option value="HR">HR</option>
 						</select>
 					</div>
+
+					<div className="sm:col-span-2">
+						<label className="text-sm font-medium text-slate-700">
+							Assign Shift (optional)
+						</label>
+						<select
+							name="shiftId"
+							className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none disabled:bg-slate-50 disabled:text-slate-400"
+							onChange={handleShiftChange}
+							value={form.shiftId}
+							disabled={shiftsLoading}
+						>
+							<option value="">
+								{shiftsLoading ? "Loading shifts..." : "No shift"}
+							</option>
+							{shiftOptions.map((shift) => (
+								<option key={String(shift.id)} value={String(shift.id)}>
+									{shift.name} • {shift.branch} • {shift.type} •{" "}
+									{shift.timeStart} - {shift.timeEnd}
+								</option>
+							))}
+						</select>
+						{!shiftsLoading && shifts.length === 0 ? (
+							<p className="mt-2 text-xs text-slate-500">
+								No shifts found. Create one from the Shifts page to assign it
+								here.
+							</p>
+						) : null}
+					</div>
 				</div>
 
 				<div className="flex flex-col-reverse gap-3 pt-5 border-t border-slate-200 sm:flex-row sm:justify-end">
@@ -293,20 +335,74 @@ function InviteEmployeeContent({ onClose }: { onClose: () => void }) {
 	);
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
-	return (
-		<div>
-			<label className="text-sm font-medium text-slate-700">{label}</label>
-			{children}
-		</div>
-	);
-}
+export default function InviteEmployeeModal(props: Props) {
+	const { open, onClose } = props;
 
-function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
+	useEffect(() => {
+		if (!open) return;
+
+		const onKeyDown = (event: KeyboardEvent) => {
+			if (event.key === "Escape") onClose();
+		};
+
+		window.addEventListener("keydown", onKeyDown);
+
+		const previousOverflow = document.body.style.overflow;
+		document.body.style.overflow = "hidden";
+
+		return () => {
+			window.removeEventListener("keydown", onKeyDown);
+			document.body.style.overflow = previousOverflow;
+		};
+	}, [open, onClose]);
+
+	const ui = useMemo(() => {
+		const overlay =
+			"fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6";
+		const overlayBg = "absolute inset-0 bg-slate-900/50 backdrop-blur-sm";
+		const glow =
+			"pointer-events-none absolute -inset-24 opacity-70 blur-3xl bg-[radial-gradient(circle_at_top,rgba(59,130,246,0.22),transparent_55%),radial-gradient(circle_at_bottom,rgba(168,85,247,0.18),transparent_55%)]";
+		const cardBase =
+			"relative w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_25px_60px_-20px_rgba(0,0,0,0.35)] animate-[fadeSlideDown_.25s_ease-out]";
+
+		return { overlay, overlayBg, cardBase, glow };
+	}, []);
+
+	const handleOverlayClick = () => onClose();
+
+	if (!open) return null;
+
+	const isLogout = props.variant === "logout";
+	const cardWidthClass =
+		props.ui?.cardWidthClass ?? (isLogout ? "max-w-xl" : "max-w-2xl");
+
+	const overlayClass = props.ui?.overlay ?? ui.overlay;
+	const overlayBgClass = props.ui?.overlayBg ?? ui.overlayBg;
+	const cardBaseClass = props.ui?.cardBase ?? ui.cardBase;
+	const glowClass = props.ui?.glow ?? ui.glow;
+
 	return (
-		<input
-			{...props}
-			className={`mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none ${props.className ?? ""}`}
-		/>
+		<div className={overlayClass} role="dialog" aria-modal="true">
+			<div className={overlayBgClass} onClick={handleOverlayClick} />
+
+			<div
+				className={`${cardBaseClass} ${cardWidthClass}`}
+				onClick={(event) => event.stopPropagation()}
+			>
+				{glowClass ? <div className={glowClass} /> : null}
+
+				{props.children ? (
+					props.children
+				) : isLogout ? (
+					<LogoutConfirmContent
+						onClose={onClose}
+						onConfirm={props.onConfirm}
+						isLoading={props.isLoading}
+					/>
+				) : (
+					<InviteEmployeeContent onClose={onClose} />
+				)}
+			</div>
+		</div>
 	);
 }
