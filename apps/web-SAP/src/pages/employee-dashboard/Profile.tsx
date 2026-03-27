@@ -276,8 +276,8 @@ export default function Profile() {
 					}
 				>
 					<div className="space-y-5">
-						<div className="flex sm:flex-col  sm:items-center gap-4 ">
-							<div className="w-20 h-20 max-sm:w-25 max-sm:h-25  rounded-2xl bg-gray-100 border border-gray-200 overflow-hidden flex items-center justify-center shrink-0 relative">
+						<div className="flex flex-col  items-center gap-4 ">
+							<div className="w-25 h-25  rounded-2xl bg-gray-100 border  border-gray-200 overflow-hidden flex items-center justify-center shrink-0 relative">
 								{avatarPreviewUrl || data.avatar ? (
 									<img
 										src={avatarPreviewUrl ?? (data.avatar as string)}
@@ -287,8 +287,11 @@ export default function Profile() {
 								) : (
 									<User className="w-8 h-8 text-gray-400" />
 								)}
-								<div className="absolute right-1 bottom-1 flex items-center gap-2 flex-wrap">
-									<button className="cursor-pointer" onClick={handlePickAvatar}>
+								<div className="absolute right-0 bottom-0 flex items-center gap-2 flex-wrap">
+									<button
+										className="cursor-pointer  bg-slate-900/10 backdrop-blur-sm p-1 rounded hover:scale-105"
+										onClick={handlePickAvatar}
+									>
 										<Edit2 className="w-4 h-4" />
 									</button>
 									{avatarFile && <></>}
@@ -296,7 +299,7 @@ export default function Profile() {
 							</div>
 
 							<div className="min-w-0">
-								<p className="text-sm max-sm:ml-1 sm:text-center font-medium text-gray-800">
+								<p className="ml-1 text-sm font-medium text-gray-700">
 									Profile photo
 								</p>
 								{/* <p className="text-xs  max-sm:ml-1 text-gray-500 mt-1 sm:text-center">

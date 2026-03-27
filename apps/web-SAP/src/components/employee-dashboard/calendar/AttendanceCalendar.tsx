@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import Button from "../../common/Button";
+import Skeleton from "../../common/Skeleton";
 import { useAttendanceCalendar } from "../../../store/employee-dashboard/calendar/calendar.store";
 import { useProfileQuery } from "../../../store/employee-dashboard/profile/profile.store";
 
@@ -62,6 +63,63 @@ const formatTime = (iso: string) =>
 		hour: "2-digit",
 		minute: "2-digit",
 	});
+
+function CalendarSkeleton() {
+	return (
+		<div className="bg-gray-50" aria-busy="true">
+			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6">
+				<div className="space-y-2">
+					<Skeleton className="h-6 w-56" />
+					<Skeleton className="h-4 w-64" />
+				</div>
+				<Skeleton className="h-10 w-full sm:w-48 rounded-lg" />
+			</div>
+
+			<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+				<div className="lg:col-span-2 bg-white rounded-2xl p-4 sm:p-6 shadow-sm">
+					<div className="flex items-center justify-between sm:justify-center mb-6">
+						<Skeleton className="h-9 w-9 rounded-lg" />
+						<Skeleton className="h-6 w-44" />
+						<Skeleton className="h-9 w-9 rounded-lg" />
+					</div>
+
+					<div className="grid grid-cols-7 gap-1 sm:gap-2 mb-2">
+						{Array.from({ length: 7 }).map((_, index) => (
+							<Skeleton key={index} className="h-4 w-full rounded-md" />
+						))}
+					</div>
+
+					<div className="grid grid-cols-7 gap-1 sm:gap-2">
+						{Array.from({ length: 35 }).map((_, index) => (
+							<Skeleton
+								key={index}
+								className="aspect-square w-full rounded-xl"
+							/>
+						))}
+					</div>
+
+					<div className="flex flex-wrap justify-center gap-4 mt-6">
+						{Array.from({ length: 4 }).map((_, index) => (
+							<div key={index} className="flex items-center gap-2">
+								<Skeleton className="h-3 w-3 rounded-full" />
+								<Skeleton className="h-4 w-16" />
+							</div>
+						))}
+					</div>
+				</div>
+
+				<div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm">
+					<div className="space-y-3">
+						<Skeleton className="h-6 w-40" />
+						<Skeleton className="h-4 w-28" />
+						<Skeleton className="h-4 w-44" />
+						<Skeleton className="h-24 w-full rounded-xl" />
+					</div>
+				</div>
+			</div>
+		</div>
+	);
+}
 
 export default function AttendanceCalendar() {
 	const today = new Date();
@@ -147,6 +205,8 @@ export default function AttendanceCalendar() {
 		...Array(firstDay).fill(null),
 		...Array.from({ length: daysInMonth }, (_, i) => i + 1),
 	];
+
+	if (isLoading) return <CalendarSkeleton />;
 
 	return (
 		<div className="bg-gray-50 ">
@@ -261,10 +321,6 @@ export default function AttendanceCalendar() {
 							</div>
 						))}
 					</div>
-
-					{isLoading && (
-						<p className="text-center mt-4 text-sm text-gray-500">Loading…</p>
-					)}
 				</div>
 
 				{/* DETAILS */}

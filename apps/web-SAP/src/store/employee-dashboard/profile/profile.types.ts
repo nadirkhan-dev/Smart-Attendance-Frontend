@@ -6,6 +6,27 @@ export interface MonthlyStats {
 	workingDays: number;
 }
 
+export interface UserShift {
+	id: string;
+	name: string;
+	type?: string | null;
+	startTime: string;
+	endTime: string;
+	breakDurationMinutes?: number | null;
+	lateThresholdMinutes?: number | null;
+	daysOfWeek?: string[] | null;
+	locationType?: string | null;
+	locationName?: string | null;
+	breakPolicy?: string | null;
+	locationRequirements?: string | null;
+}
+
+export interface Organization {
+	id: string;
+	name: string;
+	domain?: string | null;
+}
+
 export interface ProfileUser {
 	id: string;
 	name: string;
@@ -14,6 +35,10 @@ export interface ProfileUser {
 	department: string;
 	contact: string;
 	status: string;
+	organizationId?: string;
+	emailVerified?: boolean;
+	shift?: UserShift | null;
+	organization?: Organization | null;
 	createdAt: string;
 	updatedAt: string;
 	avatar?: string | null;

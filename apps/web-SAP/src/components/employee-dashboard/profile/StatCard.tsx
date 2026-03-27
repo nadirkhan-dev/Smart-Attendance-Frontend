@@ -26,7 +26,7 @@ export default function StatCard({
 						className={`text-sm text-gray-500 leading-snug min-w-0 ${
 							singleLineLabel
 								? "whitespace-nowrap overflow-hidden text-ellipsis"
-								: "break-words"
+								: "wrap-break-word"
 						}`}
 					>
 						{label}

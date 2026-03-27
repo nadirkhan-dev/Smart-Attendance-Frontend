@@ -10,6 +10,7 @@ import {
 	User,
 	LogOut,
 	X,
+	CalendarSync,
 } from "lucide-react";
 import { useState } from "react";
 import { useAuthStore } from "../../store/auth/auth.store";
@@ -36,6 +37,7 @@ const userMenuItems = [
 		icon: Briefcase,
 		label: "WFH Requests",
 	},
+	{ to: "/employee-dashboard/shifts", icon: CalendarSync, label: "Shift" },
 	{ to: "/employee-dashboard/profile", icon: User, label: "Profile" },
 ];
 
@@ -179,8 +181,8 @@ export default function Sidebar() {
           ${isOpen ? "translate-x-0" : "-translate-x-full"}
           w-64
 
-          md:sticky md:top-0 md:h-screen md:h-[100dvh] md:translate-x-0 md:w-20
-          xl:w-64 xl:h-screen xl:h-[100dvh]
+          md:sticky md:top-0 md:h-screen  md:translate-x-0 md:w-20
+          xl:w-64 xl:h-screen 
         `}
 			>
 				<div className="flex flex-col h-full min-h-0">

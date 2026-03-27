@@ -14,11 +14,113 @@ import { normalizeHomeStats } from "../../helpers/normalizeHomeStats";
 import { deriveRecentActivity } from "../../helpers/deriveRecentActivity";
 import { deriveTodayBreakDuration } from "../../helpers/deriveTodayBreakDuration";
 import { AttendanceStatusData } from "../../components/employee-dashboard/types/attendanceStatus";
+import Skeleton from "../../components/common/Skeleton";
 
 type AttendanceStatusQuery = {
 	ui: AttendanceStatusData;
 	raw: any;
 };
+
+function AttendanceStatusSkeleton() {
+	return (
+		<div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm">
+			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+				<div className="space-y-2">
+					<Skeleton className="h-5 w-40" />
+					<Skeleton className="h-4 w-52" />
+				</div>
+				<div className="space-y-2 sm:text-right">
+					<Skeleton className="h-4 w-28 sm:ml-auto" />
+					<Skeleton className="h-7 w-32 sm:ml-auto" />
+				</div>
+			</div>
+
+			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+				<div className="space-y-2">
+					<Skeleton className="h-6 w-36" />
+					<Skeleton className="h-4 w-40" />
+				</div>
+
+				<div className="flex flex-col min-[425px]:flex-row gap-2 w-full sm:w-auto">
+					<Skeleton className="h-10 w-full sm:w-28 rounded-lg" />
+					<Skeleton className="h-10 w-full sm:w-28 rounded-lg" />
+				</div>
+			</div>
+
+			<div className="mt-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+				<Skeleton className="h-4 w-40" />
+				<Skeleton className="h-4 w-32" />
+			</div>
+		</div>
+	);
+}
+
+function StatsCardsSkeleton() {
+	return (
+		<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+			{Array.from({ length: 4 }).map((_, index) => (
+				<div
+					key={index}
+					className="bg-white rounded-xl px-4 py-4 sm:py-6 shadow-sm"
+				>
+					<div className="flex items-center justify-between mb-2">
+						<Skeleton className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg" />
+						<Skeleton className="h-3 w-16 rounded-full" />
+					</div>
+					<Skeleton className="h-4 w-28 mt-4" />
+					<Skeleton className="h-7 w-20 mt-4" />
+				</div>
+			))}
+		</div>
+	);
+}
+
+function RecentActivitySkeleton() {
+	return (
+		<div className="rounded-2xl border border-slate-200/60 bg-white p-4 shadow-sm ring-1 ring-black/5 sm:p-6">
+			<div className="flex items-start sm:items-center justify-between mb-4 gap-2">
+				<div className="space-y-2">
+					<Skeleton className="h-5 w-36" />
+					<Skeleton className="h-4 w-40" />
+				</div>
+				<Skeleton className="h-8 w-24 rounded-full" />
+			</div>
+
+			<div className="space-y-3">
+				{Array.from({ length: 4 }).map((_, index) => (
+					<div
+						key={index}
+						className="rounded-2xl border border-slate-200/60 bg-linear-to-br from-white to-slate-50/60 p-3 sm:p-4 shadow-sm ring-1 ring-black/5"
+					>
+						<div className="flex justify-between items-center gap-3">
+							<div className="flex gap-3">
+								<Skeleton className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl" />
+								<div className="space-y-2">
+									<Skeleton className="h-3 w-28" />
+									<Skeleton className="h-4 w-40" />
+								</div>
+							</div>
+							<div className="flex flex-col gap-2 items-center sm:flex-row sm:items-center sm:justify-end">
+								<Skeleton className="h-4 w-20" />
+								<Skeleton className="h-6 w-16 rounded-full" />
+							</div>
+						</div>
+					</div>
+				))}
+			</div>
+		</div>
+	);
+}
+
+function DashboardSkeleton() {
+	return (
+		<div className="space-y-6" aria-busy="true">
+			<AttendanceStatusSkeleton />
+			<StatsCardsSkeleton />
+			<RecentActivitySkeleton />
+		</div>
+	);
+}
 
 export default function Dashboard() {
 	const qc = useQueryClient();
@@ -97,7 +199,8 @@ export default function Dashboard() {
 		onSuccess: refresh,
 	});
 
-	if (statusQuery.isLoading || statsQuery.isLoading) return null;
+	if (statusQuery.isLoading || statsQuery.isLoading)
+		return <DashboardSkeleton />;
 	if (!statusQuery.data || !statsQuery.data) return null;
 	const logs = deriveRecentActivity(statusQuery.data.raw);
 	const stepOutDuration = deriveTodayBreakDuration(statusQuery.data.raw);
