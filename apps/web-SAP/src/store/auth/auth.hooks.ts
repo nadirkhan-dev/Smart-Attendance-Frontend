@@ -1,8 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
-import { useRouter } from "@tanstack/react-router";
 import { authApi } from "./auth.api";
 import { useAuthStore } from "./auth.store";
 import type { AxiosError } from "axios";
+import { useRouter } from "@tanstack/react-router";
 
 /* ================= REFRESH ================= */
 export function useRefreshMutation() {
@@ -32,12 +32,23 @@ export function useRefreshMutation() {
 /* ================= LOGOUT ================= */
 export function useLogoutMutation() {
 	const router = useRouter();
-	const clearSession = useAuthStore((s) => s.clearSession);
 	return useMutation({
-		mutationFn: () => authApi.logout(),
-		onSettled: () => {
-			clearSession();
-			router.history.push("/login");
+		mutationFn: async () => {
+			// Don't block logout UX on a slow/stuck network call.
+			// Fire-and-forget server logout, then immediately clear local session.
+			void authApi.logout().catch(() => {});
+			try {
+				useAuthStore.getState().clearSession();
+			} catch {
+				// ignore
+			}
+
+			// Prefer SPA navigation to avoid full reload / route-mask quirks.
+			try {
+				await router.navigate({ to: "/login", replace: true });
+			} catch {
+				window.location.replace("/login");
+			}
 		},
 	});
 }

@@ -7,7 +7,7 @@ import SearchBar from "../../components/common/SearchBar";
 import Button from "../../components/common/Button";
 import { attendanceColumns } from "../../components/hr-dashboard/attendance/AttendanceTable";
 import { useAttendance } from "../../store/hr-dashboard/hrAttendance.store";
-import type { AttendanceRecord } from "../../store/hr-dashboard/hrAttendance.store";
+import type { AttendanceRecord } from "../../components/hr-dashboard/types/attendanceTypes";
 import PaginatedTable from "../../components/common/PaginatedTable";
 import BulkEditModal from "../../components/hr-dashboard/attendance/BulkEditModal";
 import type { Column } from "../../components/common/Table";
@@ -129,10 +129,7 @@ export default function HRAttendance() {
 			),
 		};
 
-		return [
-			selectColumn,
-			...(attendanceColumns as Column<AttendanceRecord>[]),
-		] as Column<AttendanceRecord>[];
+		return [selectColumn, ...attendanceColumns] as Column<AttendanceRecord>[];
 	}, [selectedRows]);
 
 	const handleExport = () => {

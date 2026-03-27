@@ -13,7 +13,8 @@ export default function HrRequestCard({
 		REJECTED: "bg-red-100 text-red-700",
 	};
 
-	const isDisabled = request.status !== "PENDING";
+	const isDisabled =
+		request.status !== "PENDING" || request.actionable === false;
 
 	return (
 		<div
@@ -27,11 +28,13 @@ export default function HrRequestCard({
       `}
 		>
 			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-				{/* LEFT */}
 				<div className="min-w-0">
-					<p className="font-medium truncate">
-						{request.user.name} — {request.type}
-					</p>
+					<div className="flex items-center gap-2 min-w-0">
+						<p className="font-medium truncate">{request.user.name}</p>
+						<span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-slate-700">
+							{request.type}
+						</span>
+					</div>
 
 					<p className="text-sm text-gray-600">
 						{request.startDate} → {request.endDate}
@@ -42,7 +45,6 @@ export default function HrRequestCard({
 					</p>
 				</div>
 
-				{/* STATUS */}
 				<span
 					className={`self-start sm:self-center px-3 py-1 rounded-full text-xs sm:text-sm font-semibold ${statusColor[request.status]}`}
 				>

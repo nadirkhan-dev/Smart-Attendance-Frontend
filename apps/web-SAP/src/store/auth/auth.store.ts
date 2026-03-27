@@ -47,7 +47,11 @@ export const useAuthStore = create<AuthState>((set) => {
 			}),
 
 		clearSession: () => {
-			localStorage.removeItem(KEY);
+			try {
+				localStorage.removeItem(KEY);
+			} catch {
+				// ignore storage failures (blocked/disabled storage)
+			}
 			set({ user: null, accessToken: null, refreshToken: null });
 		},
 	};

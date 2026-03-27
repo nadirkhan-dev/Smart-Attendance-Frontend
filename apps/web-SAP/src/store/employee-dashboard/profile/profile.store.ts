@@ -5,7 +5,10 @@ import {
 	updateProfileAvatarApi,
 } from "./profile.api";
 import { useAuthStore } from "../../auth/auth.store";
-import type { UpdateProfileRequest } from "./profile.types";
+import { useHrEmployeesStore } from "../../hr-dashboard/hrEmployees.store";
+import { isHr } from "../../../services/roles.utils";
+import type { AttendanceRecord } from "../../hr-dashboard/hrAttendance.store";
+import type { ProfileUser, UpdateProfileRequest } from "./profile.types";
 
 export const PROFILE_KEY = ["profile-me"];
 
@@ -24,14 +27,82 @@ export const useUpdateProfileMutation = () => {
 
 	return useMutation({
 		mutationFn: (body: UpdateProfileRequest) => updateProfileApi(body),
+		onMutate: async (body) => {
+			await qc.cancelQueries({ queryKey: PROFILE_KEY });
+
+			const previous = qc.getQueryData<ProfileUser>(PROFILE_KEY);
+
+			qc.setQueryData<ProfileUser>(PROFILE_KEY, (current) => {
+				const base = current ?? previous;
+				return base ? { ...base, ...body } : base;
+			});
+
+			const auth = useAuthStore.getState();
+			if (auth.user && body.name?.trim()) {
+				auth.setUser({ ...auth.user, name: body.name });
+
+				if (isHr(auth.user.role)) {
+					// Keep HR employees table in sync without waiting for a refetch.
+					useHrEmployeesStore.setState((state) => ({
+						employees: state.employees.map((employee) =>
+							String(employee.id) === String(auth.user?.id)
+								? { ...employee, name: body.name }
+								: employee
+						),
+					}));
+
+					// Update HR attendance table instantly too (it otherwise waits for refetch).
+					qc.setQueryData<AttendanceRecord[]>(
+						["attendance-table"],
+						(previousRows) => {
+							if (!Array.isArray(previousRows)) return previousRows;
+							return previousRows.map((row) =>
+								String(row.id) === String(auth.user?.id)
+									? { ...row, name: body.name }
+									: row
+							);
+						}
+					);
+				}
+			}
+
+			return { previous };
+		},
+		onError: (_error, _body, context) => {
+			if (context?.previous) {
+				qc.setQueryData(PROFILE_KEY, context.previous);
+				const auth = useAuthStore.getState();
+				if (auth.user) {
+					auth.setUser({ ...auth.user, name: context.previous.name });
+				}
+			}
+		},
 		onSuccess: (updated) => {
 			qc.setQueryData(PROFILE_KEY, updated);
 
 			const auth = useAuthStore.getState();
 			if (auth.user) {
-				auth.setUser({ ...auth.user, name: updated.name });
+				auth.setUser({ ...auth.user, name: updated.name ?? auth.user.name });
 			}
 
+			if (auth.user && isHr(auth.user.role)) {
+				// Refresh HR employees list so name updates without manual reload.
+				void useHrEmployeesStore.getState().fetchEmployees({
+					force: true,
+					silent: true,
+				});
+
+				qc.invalidateQueries({ queryKey: ["attendance-table"] });
+				// If the Attendance page is open, refetch immediately.
+				void qc.refetchQueries({
+					queryKey: ["attendance-table"],
+					type: "active",
+				});
+			}
+			qc.invalidateQueries({ queryKey: ["attendance-status"] });
+			qc.invalidateQueries({ queryKey: ["mobile-home-stats"] });
+			qc.invalidateQueries({ queryKey: ["history"] });
+			qc.invalidateQueries({ queryKey: ["attendance-calendar"] });
 			qc.invalidateQueries({ queryKey: PROFILE_KEY });
 		},
 	});
@@ -46,10 +117,26 @@ export const useUpdateProfileAvatarMutation = () => {
 			qc.setQueryData(PROFILE_KEY, updated);
 
 			const auth = useAuthStore.getState();
-			if (auth.user && updated.name) {
-				auth.setUser({ ...auth.user, name: updated.name });
+			if (auth.user) {
+				auth.setUser({ ...auth.user, name: updated.name ?? auth.user.name });
 			}
 
+			if (auth.user && isHr(auth.user.role)) {
+				void useHrEmployeesStore.getState().fetchEmployees({
+					force: true,
+					silent: true,
+				});
+
+				qc.invalidateQueries({ queryKey: ["attendance-table"] });
+				void qc.refetchQueries({
+					queryKey: ["attendance-table"],
+					type: "active",
+				});
+			}
+			qc.invalidateQueries({ queryKey: ["attendance-status"] });
+			qc.invalidateQueries({ queryKey: ["mobile-home-stats"] });
+			qc.invalidateQueries({ queryKey: ["history"] });
+			qc.invalidateQueries({ queryKey: ["attendance-calendar"] });
 			qc.invalidateQueries({ queryKey: PROFILE_KEY });
 		},
 	});

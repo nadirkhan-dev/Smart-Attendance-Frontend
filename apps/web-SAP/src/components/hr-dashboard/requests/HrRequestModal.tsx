@@ -23,10 +23,20 @@ export default function HrRequestModal({
 	onReject,
 }: Props) {
 	const [comment, setComment] = useState("");
+	const [activeAction, setActiveAction] = useState<"approve" | "reject" | null>(
+		null
+	);
 
 	useEffect(() => {
-		if (isOpen) setComment("");
+		if (isOpen) {
+			setComment("");
+			setActiveAction(null);
+		}
 	}, [isOpen, request?.id]);
+
+	useEffect(() => {
+		if (!isSubmitting) setActiveAction(null);
+	}, [isSubmitting]);
 
 	const formatDate = (d?: string | null) => {
 		if (!d) return "";
@@ -63,20 +73,30 @@ export default function HrRequestModal({
 
 					<Button
 						variant="red"
-						onClick={() => onReject(comment)}
+						onClick={() => {
+							setActiveAction("reject");
+							onReject(comment);
+						}}
 						disabled={isSubmitting}
 						className="w-full sm:w-auto"
 					>
-						{isSubmitting ? "Processing..." : "Reject"}
+						{isSubmitting && activeAction === "reject"
+							? "Processing..."
+							: "Reject"}
 					</Button>
 
 					<Button
 						variant="primary"
-						onClick={() => onApprove(comment)}
+						onClick={() => {
+							setActiveAction("approve");
+							onApprove(comment);
+						}}
 						disabled={isSubmitting}
 						className="w-full sm:w-auto"
 					>
-						{isSubmitting ? "Processing..." : "Approve"}
+						{isSubmitting && activeAction === "approve"
+							? "Processing..."
+							: "Approve"}
 					</Button>
 				</div>
 			}

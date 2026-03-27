@@ -1,5 +1,5 @@
 export type HrRequestStatus = "PENDING" | "APPROVED" | "REJECTED";
-export type HrRequestType = "WFH" | "LEAVE" | "HALF_DAY";
+export type HrRequestType = "WFH" | "LEAVE" | "HALF_DAY" | "SHIFT";
 
 export interface HrRequest {
 	id: string;
@@ -15,4 +15,6 @@ export interface HrRequest {
 	status: HrRequestStatus;
 	createdAt: string;
 	hrComment?: string;
+	actionable?: boolean;
+	source?: "wfh" | "shift";
 }
