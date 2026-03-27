@@ -56,4 +56,13 @@ export const shiftRequestsApi = {
 			handleError(err);
 		}
 	},
+
+	remove: async (id: string | number) => {
+		try {
+			const res = await api.delete(`/api/shift-requests/${id}`);
+			return res.data;
+		} catch (err) {
+			handleError(err);
+		}
+	},
 };

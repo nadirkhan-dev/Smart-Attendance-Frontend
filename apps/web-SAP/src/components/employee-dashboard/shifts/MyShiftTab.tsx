@@ -2,6 +2,7 @@ import { Clock, MapPin, FileText } from "lucide-react";
 import Button from "../../common/Button";
 import Skeleton from "../../common/Skeleton";
 import { useProfileQuery } from "../../../store/employee-dashboard/profile/profile.store";
+import { useMyShiftRequests } from "../../../store/employee-dashboard/shifts/shifts.store";
 import type { UserShift } from "../../../store/employee-dashboard/profile/profile.types";
 type MyShiftTabProps = {
 	onRequestShiftChange: () => void;
@@ -64,6 +65,10 @@ function MyShiftSkeleton() {
 
 export default function MyShiftTab({ onRequestShiftChange }: MyShiftTabProps) {
 	const { data: profile, isLoading, isError, error } = useProfileQuery();
+	const { data: requests = [] } = useMyShiftRequests();
+	const hasPendingShiftRequest = requests.some(
+		(request) => request.status === "pending"
+	);
 
 	if (isLoading) return <MyShiftSkeleton />;
 	if (isError) {
@@ -180,15 +185,17 @@ export default function MyShiftTab({ onRequestShiftChange }: MyShiftTabProps) {
 			</div>
 
 			{/* Pending Notice */}
-			<div className="flex items-start gap-3 rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-100 space-y-4 text-amber-600">
-				<Clock className="w-4 h-4 mt-0.5" />
-				<div>
-					<p className="text-sm font-semibold">Shift Change Pending</p>
-					<p className="text-xs text-black">
-						You have a pending shift change request under review.
-					</p>
+			{hasPendingShiftRequest && (
+				<div className="flex items-start gap-3 rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-100 space-y-4 text-amber-600">
+					<Clock className="w-4 h-4 mt-0.5" />
+					<div>
+						<p className="text-sm font-semibold">Shift Change Pending</p>
+						<p className="text-xs text-black">
+							You have a pending shift change request under review.
+						</p>
+					</div>
 				</div>
-			</div>
+			)}
 
 			{/* CTA Button & clicks to requestChange tab */}
 			<Button
