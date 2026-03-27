@@ -50,7 +50,7 @@ function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
 	return (
 		<input
 			{...props}
-			className={`mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none ${props.className ?? ""}`}
+			className={`mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-black focus:ring-2 focus:ring-black focus:outline-none ${props.className ?? ""}`}
 		/>
 	);
 }
@@ -87,7 +87,7 @@ function Header({
 
 				<button
 					onClick={onClose}
-					className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-rose-600 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-60"
+					className="cursor-pointer inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-rose-600 focus:outline-none focus:ring-2 focus:ring-black disabled:opacity-60"
 					aria-label="Close"
 					type="button"
 					disabled={closeDisabled}
@@ -282,7 +282,7 @@ function InviteEmployeeContent({ onClose }: { onClose: () => void }) {
 						<label className="text-sm font-medium text-slate-700">Role</label>
 						<select
 							name="role"
-							className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+							className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm transition focus:border-black focus:ring-2 focus:ring-black focus:outline-none"
 							onChange={handleRoleChange}
 							value={form.role}
 						>
@@ -297,7 +297,7 @@ function InviteEmployeeContent({ onClose }: { onClose: () => void }) {
 						</label>
 						<select
 							name="shiftId"
-							className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none disabled:bg-slate-50 disabled:text-slate-400"
+							className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm transition focus:border-black focus:ring-2 focus:ring-black focus:outline-none disabled:bg-slate-50 disabled:text-slate-400"
 							onChange={handleShiftChange}
 							value={form.shiftId}
 							disabled={shiftsLoading}

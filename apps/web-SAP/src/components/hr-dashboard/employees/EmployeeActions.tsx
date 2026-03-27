@@ -138,6 +138,14 @@ export default function EmployeeActions({ employee }: { employee: Employee }) {
 					createPortal(
 						<div
 							ref={menuRef}
+							onMouseDown={(event) => {
+								event.preventDefault();
+								event.stopPropagation();
+							}}
+							onClick={(event) => {
+								event.preventDefault();
+								event.stopPropagation();
+							}}
 							style={{
 								position: "fixed",
 								top: menuPosition?.top ?? -9999,
@@ -150,7 +158,10 @@ export default function EmployeeActions({ employee }: { employee: Employee }) {
 						>
 							<button
 								className="cursor-pointer w-full text-left px-3 py-2 hover:bg-gray-100 text-sm"
-								onClick={() => {
+								type="button"
+								onClick={(event) => {
+									event.preventDefault();
+									event.stopPropagation();
 									setNewName(employee.name);
 									setShowUpdateNameModal(true);
 									setOpen(false);
@@ -161,7 +172,10 @@ export default function EmployeeActions({ employee }: { employee: Employee }) {
 
 							<button
 								className="cursor-pointer w-full text-left px-3 py-2 hover:bg-gray-100 text-sm"
-								onClick={() => {
+								type="button"
+								onClick={(event) => {
+									event.preventDefault();
+									event.stopPropagation();
 									const nextRole = roleOptions.includes(employee.role)
 										? employee.role
 										: (roleOptions[0] ?? "USER");
@@ -175,7 +189,10 @@ export default function EmployeeActions({ employee }: { employee: Employee }) {
 
 							<button
 								className="cursor-pointer w-full text-left px-3 py-2 text-red-600 hover:bg-red-50 text-sm"
-								onClick={() => {
+								type="button"
+								onClick={(event) => {
+									event.preventDefault();
+									event.stopPropagation();
 									setShowDeleteModal(true);
 									setOpen(false);
 								}}
