@@ -136,10 +136,6 @@ const shiftColumns = ({
 				{(
 					[
 						{
-							icon: <EyeIcon />,
-							title: "View",
-						},
-						{
 							icon: <EditIcon />,
 							title: "Edit",
 							onClick: () => onEdit(shift),
@@ -183,21 +179,6 @@ function SearchIcon() {
 		>
 			<circle cx="11" cy="11" r="8" />
 			<path d="M21 21l-4.35-4.35" />
-		</svg>
-	);
-}
-
-function EyeIcon() {
-	return (
-		<svg
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			strokeWidth={1.8}
-			className="cursor-pointer w-4 h-4"
-		>
-			<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-			<circle cx="12" cy="12" r="3" />
 		</svg>
 	);
 }
@@ -393,7 +374,7 @@ function CreateShiftContent({
 						onChange={(e: ChangeEvent<HTMLInputElement>) =>
 							setForm((p) => ({ ...p, startTime: e.target.value }))
 						}
-						className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-black transition"
+						className="cursor-pointer w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-black transition"
 					/>
 				</div>
 				<div>
@@ -406,7 +387,7 @@ function CreateShiftContent({
 						onChange={(e: ChangeEvent<HTMLInputElement>) =>
 							setForm((p) => ({ ...p, endTime: e.target.value }))
 						}
-						className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-black transition"
+						className="cursor-pointer w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-black transition"
 					/>
 				</div>
 				<div>
@@ -534,9 +515,10 @@ function ShiftDetailContent({
 		employeesAssigned: number;
 		breakDurationMinutes: number;
 		lateThresholdMinutes: number;
-	}) => void;
+	}) => void | Promise<void>;
 }) {
 	const [isEditing, setIsEditing] = useState(initialEditing);
+	const [isSaving, setIsSaving] = useState(false);
 	const [draft, setDraft] = useState(() => ({
 		shiftName,
 		location,
@@ -569,7 +551,7 @@ function ShiftDetailContent({
 		setIsEditing(true);
 	};
 
-	const saveEdit = () => {
+	const saveEdit = async () => {
 		const next = {
 			shiftName: draft.shiftName.trim() || shiftName,
 			location,
@@ -582,40 +564,78 @@ function ShiftDetailContent({
 			breakDurationMinutes: Number(draft.breakDurationMinutes) || 0,
 			lateThresholdMinutes: Number(draft.lateThresholdMinutes) || 0,
 		};
-		onUpdate?.(next);
-		setIsEditing(false);
+		if (!onUpdate) {
+			setIsEditing(false);
+			return;
+		}
+
+		setIsSaving(true);
+		try {
+			await onUpdate(next);
+			setIsEditing(false);
+		} catch {
+			// Keep editing mode if save fails.
+		} finally {
+			setIsSaving(false);
+		}
 	};
 
 	return (
 		<div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl overflow-hidden z-10">
-			<div className="bg-gradient-to-r from-emerald-400 to-teal-500 px-6 py-5">
-				{isEditing ? (
-					<div className="space-y-2">
-						<input
-							value={draft.shiftName}
-							onChange={(e: ChangeEvent<HTMLInputElement>) =>
-								setDraft((p) => ({ ...p, shiftName: e.target.value }))
-							}
-							placeholder="Shift name"
-							className="w-full bg-white/10 text-white placeholder:text-emerald-50/70 rounded-xl px-4 py-2.5 text-xl font-bold tracking-tight focus:outline-none focus:ring-2 focus:ring-white/60"
-						/>
-						<p className="text-emerald-100 text-sm font-medium px-1">
-							{location || "—"}
-						</p>
-					</div>
-				) : (
-					<>
-						<h2 className="text-2xl font-bold text-white tracking-tight">
-							{formatShiftNameForDisplay(shiftName)}
-						</h2>
-						<p className="text-emerald-100 text-sm mt-0.5 font-medium">
-							{location || "—"}
-						</p>
-					</>
-				)}
+			<div className="px-7 pt-7 pb-5 border-b border-slate-100 flex items-center justify-between">
+				<div>
+					<h2 className="text-xl font-bold text-slate-900 tracking-tight">
+						Update Shift
+					</h2>
+					<p className="text-sm text-slate-400 mt-0.5">
+						Review details or edit and save changes
+					</p>
+				</div>
+				<button
+					onClick={onClose}
+					disabled={isSaving}
+					className="cursor-pointer w-9 h-9 flex items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors text-xl leading-none disabled:opacity-60 disabled:cursor-not-allowed"
+					type="button"
+					aria-label="Close"
+				>
+					×
+				</button>
 			</div>
 
-			<div className="px-6 py-6">
+			<div className="px-7 py-6">
+				<div className="mb-5">
+					{isEditing ? (
+						<>
+							<label className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">
+								Shift Name
+							</label>
+							<input
+								value={draft.shiftName}
+								onChange={(e: ChangeEvent<HTMLInputElement>) =>
+									setDraft((p) => ({ ...p, shiftName: e.target.value }))
+								}
+								placeholder="Shift name"
+								className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-black"
+							/>
+							<p className="text-xs text-slate-400 font-medium mt-2">
+								{location || "—"}
+							</p>
+						</>
+					) : (
+						<>
+							<p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
+								Shift
+							</p>
+							<p className="text-slate-900 font-bold text-xl tracking-tight">
+								{formatShiftNameForDisplay(shiftName)}
+							</p>
+							<p className="text-slate-400 text-sm mt-0.5 font-medium">
+								{location || "—"}
+							</p>
+						</>
+					)}
+				</div>
+
 				<div className="grid grid-cols-2 gap-x-8 gap-y-6">
 					<div>
 						<p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
@@ -630,7 +650,7 @@ function ShiftDetailContent({
 										shiftType: e.target.value as ShiftType,
 									}))
 								}
-								className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-black"
+								className="cursor-pointer w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-black"
 							>
 								<option value="Morning">Morning</option>
 								<option value="Evening">Evening</option>
@@ -674,7 +694,7 @@ function ShiftDetailContent({
 								onChange={(e: ChangeEvent<HTMLInputElement>) =>
 									setDraft((p) => ({ ...p, startTime: e.target.value }))
 								}
-								className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-black"
+								className="cursor-pointer w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-black"
 							/>
 						) : (
 							<p className="text-slate-800 font-bold text-xl tabular-nums">
@@ -694,7 +714,7 @@ function ShiftDetailContent({
 								onChange={(e: ChangeEvent<HTMLInputElement>) =>
 									setDraft((p) => ({ ...p, endTime: e.target.value }))
 								}
-								className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-black"
+								className="cursor-pointer w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-black"
 							/>
 						) : (
 							<p className="text-slate-800 font-bold text-xl tabular-nums">
@@ -772,17 +792,19 @@ function ShiftDetailContent({
 			<div className="px-6 py-4 flex justify-end gap-3">
 				<button
 					onClick={onClose}
-					className="px-5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-semibold shadow-sm hover:bg-slate-50 hover:border-slate-300 hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 transition-all focus:outline-none focus:ring-2 focus:ring-black"
+					disabled={isSaving}
+					className="cursor-pointer px-5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-semibold shadow-sm hover:bg-slate-50 hover:border-slate-300 hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-black disabled:opacity-60 disabled:cursor-not-allowed"
 					type="button"
 				>
 					Close
 				</button>
 				<button
 					onClick={isEditing ? saveEdit : beginEdit}
-					className="px-5 py-2.5 rounded-xl bg-black text-white text-sm font-semibold shadow-md hover:bg-gray-900 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all focus:outline-none focus:ring-2 focus:ring-black"
+					disabled={isSaving}
+					className="cursor-pointer px-5 py-2.5 rounded-xl bg-black text-white text-sm font-semibold shadow-md hover:bg-gray-900 hover:shadow-lg transition-all focus:outline-none focus:ring-2 focus:ring-black disabled:opacity-60 disabled:cursor-not-allowed"
 					type="button"
 				>
-					{isEditing ? "Save Changes" : "Edit Shift"}
+					{isEditing ? (isSaving ? "Saving..." : "Save Changes") : "Edit Shift"}
 				</button>
 			</div>
 		</div>
@@ -1105,34 +1127,9 @@ export default function ShiftManagementDashboard() {
 						endTime={selectedShift.timeEnd}
 						duration={selectedShift.duration}
 						employeesAssigned={selectedShift.employees}
-						onUpdate={(next) => {
-							setSelectedShift((previous) =>
-								previous
-									? {
-											...previous,
-											name: next.shiftName,
-											branch: next.location,
-											type: next.shiftType,
-											status: next.status,
-											timeStart: next.startTime,
-											timeEnd: next.endTime,
-											duration: next.duration,
-											employees: next.employeesAssigned,
-										}
-									: previous
-							);
-
-							setShiftOverrides((previous) => ({
-								...previous,
-								[String(selectedShift.id)]: {
-									...previous[String(selectedShift.id)],
-									type: next.shiftType,
-									branch: next.location,
-								},
-							}));
-
-							updateMutation.mutate(
-								{
+						onUpdate={async (next) => {
+							try {
+								const updated = await updateMutation.mutateAsync({
 									id: selectedShift.id,
 									input: {
 										name: next.shiftName,
@@ -1141,21 +1138,40 @@ export default function ShiftManagementDashboard() {
 										breakDurationMinutes: next.breakDurationMinutes,
 										lateThresholdMinutes: next.lateThresholdMinutes,
 									},
-								},
-								{
-									onSuccess: (updated) => {
-										toast.success("Shift updated");
-										setSelectedShift(updated as Shift);
+								});
+
+								toast.success("Shift updated");
+
+								setSelectedShift((previous) =>
+									previous
+										? {
+												...previous,
+												...(updated as Shift),
+												name: next.shiftName,
+												branch: next.location,
+												type: next.shiftType,
+												timeStart: next.startTime,
+												timeEnd: next.endTime,
+											}
+										: (updated as Shift)
+								);
+
+								setShiftOverrides((previous) => ({
+									...previous,
+									[String(selectedShift.id)]: {
+										...previous[String(selectedShift.id)],
+										type: next.shiftType,
+										branch: next.location,
 									},
-									onError: (error) => {
-										toast.error(
-											(error as any)?.response?.data?.message ??
-												(error as Error)?.message ??
-												"Failed to update shift"
-										);
-									},
-								}
-							);
+								}));
+							} catch (error) {
+								toast.error(
+									(error as any)?.response?.data?.message ??
+										(error as Error)?.message ??
+										"Failed to update shift"
+								);
+								throw error;
+							}
 						}}
 						onClose={() => {
 							setSelectedShift(null);
