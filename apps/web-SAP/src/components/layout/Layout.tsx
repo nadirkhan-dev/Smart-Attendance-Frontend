@@ -1,8 +1,9 @@
-import { Outlet, useRouterState } from "@tanstack/react-router";
+import { Outlet, useRouter, useRouterState } from "@tanstack/react-router";
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
 import { Suspense, useEffect, useState } from "react";
 import Skeleton from "../common/Skeleton";
+import { useAuthStore } from "../../store/auth/auth.store";
 import {
 	HrDashboardAttendanceSkeleton,
 	HrDashboardDashboardSkeleton,
@@ -66,6 +67,9 @@ function RouteFallback() {
 }
 
 export default function Layout() {
+	const router = useRouter();
+	const accessToken = useAuthStore((s) => s.accessToken);
+
 	const isNavigating = useRouterState({
 		select: (s) => s.status === "pending",
 	});
@@ -89,6 +93,20 @@ export default function Layout() {
 		select: (s) => s.location.pathname,
 	});
 
+	useEffect(() => {
+		// If the session is cleared while already inside protected routes,
+		// ensure we immediately redirect to login.
+		if (!accessToken) {
+			(async () => {
+				try {
+					await router.navigate({ to: "/login", replace: true });
+				} catch {
+					window.location.replace("/login");
+				}
+			})();
+		}
+	}, [accessToken, router]);
+
 	const isHrSettings = pathname === "/hr-dashboard/settings";
 
 	return (
@@ -103,7 +121,9 @@ export default function Layout() {
 				<Navbar />
 				<main
 					className={`flex-1 bg-gray-50 ${
-						isHrSettings ? "overflow-hidden" : "overflow-y-auto"
+						isHrSettings
+							? "overflow-hidden"
+							: "overflow-y-auto overflow-x-hidden"
 					}`}
 				>
 					<div className="p-4 sm:p-6 h-full min-h-0">
