@@ -9,14 +9,15 @@ import { api } from "../api/axios";
 // AttendanceRecord type
 export interface AttendanceRecord {
 	id: string;
-	userId: string;
 	name: string;
-	department: string;
+	department: string | null;
 	location: string;
-	status: "Present" | "Absent" | "Late" | "Missing Checkout";
-	checkIn?: string;
-	checkOut?: string;
-	duration?: string;
+	status: "Present" | "Absent" | "Late" | "Missing Checkout" | "Remote";
+	checkInTime: string | null;
+	checkOutTime: string | null;
+	checkIn: string;
+	checkOut: string;
+	duration: string;
 }
 
 export interface BulkUpdatePayload {
@@ -35,6 +36,10 @@ export const useAttendance = () => {
 	return useQuery<AttendanceRecord[]>({
 		queryKey: ["attendance-table"],
 		staleTime: 1000 * 60 * 5,
+		// Avoid noisy re-fetches while the user is interacting with the page.
+		refetchOnWindowFocus: false,
+		refetchOnMount: false,
+		retry: 1,
 		queryFn: async () => {
 			const [usersRes, attendanceRes, missingRes] = await Promise.all([
 				api.get("/api/users"),
@@ -68,15 +73,17 @@ export const useAttendance = () => {
 
 			return users.map((u: any): AttendanceRecord => {
 				const a = attendanceMap.get(u.id);
+				const userId = String(u.id);
 
 				if (!a) {
 					return {
-						id: u.id,
-						userId: u.id,
+						id: userId,
 						name: u.name,
-						department: u.department,
+						department: u.department ?? null,
 						location: "-",
 						status: "Absent",
+						checkInTime: null,
+						checkOutTime: null,
 						checkIn: "—",
 						checkOut: "—",
 						duration: "—",
@@ -85,30 +92,80 @@ export const useAttendance = () => {
 
 				if (missingSet.has(u.id)) {
 					return {
-						id: a.id,
-						userId: u.id,
+						id: userId,
 						name: a.user.name,
-						department: a.user.department,
+						department: a.user.department ?? null,
 						location: a.checkInLocation ?? "HQ",
 						status: "Missing Checkout",
+						checkInTime: a.checkInTime ?? null,
+						checkOutTime: a.checkOutTime ?? null,
 						checkIn: formatTime(a.checkInTime),
 						checkOut: "—",
 						duration: "—",
 					};
 				}
 
+				const isRemote = Boolean(
+					a.workFromHome ?? a.workFromhome ?? a.isRemote ?? a.remote
+				);
+
 				return {
-					id: a.id,
-					userId: u.id,
+					id: userId,
 					name: a.user.name,
-					department: a.user.department,
+					department: a.user.department ?? null,
 					location: a.checkInLocation ?? "HQ",
-					status: a.status === "LATE" ? "Late" : "Present",
+					status: isRemote
+						? "Remote"
+						: a.status === "LATE"
+							? "Late"
+							: "Present",
+					checkInTime: a.checkInTime ?? null,
+					checkOutTime: a.checkOutTime ?? null,
 					checkIn: formatTime(a.checkInTime),
 					checkOut: formatTime(a.checkOutTime),
 					duration: calcDuration(a.checkInTime, a.checkOutTime),
 				};
 			});
+		},
+	});
+};
+
+export type AttendanceCalendarEvent = {
+	id: string;
+	checkInTime?: string | null;
+	checkOutTime?: string | null;
+	status?: "PRESENT" | "LATE" | "ABSENT";
+	workFromHome?: boolean;
+	notes?: string;
+	// backend may include locations
+	checkInLocation?: string | null;
+	checkOutLocation?: string | null;
+	// backend may include a date field for ABSENT days
+	date?: string;
+};
+
+export const useEmployeeAttendanceCalendar = (
+	employeeId: string,
+	year: number,
+	month: number
+) => {
+	return useQuery<AttendanceCalendarEvent[]>({
+		queryKey: ["attendance-calendar", employeeId, year, month],
+		enabled: Boolean(employeeId),
+		staleTime: 1000 * 60 * 5,
+		gcTime: 1000 * 60 * 30,
+		refetchOnWindowFocus: false,
+		queryFn: async () => {
+			const res = await api.get(`/api/attendance/calendar/${employeeId}`, {
+				params: { year, month },
+			});
+
+			const raw = res.data as any;
+			const payload =
+				raw?.data?.data ?? raw?.data ?? raw?.data?.data?.data ?? raw;
+			return Array.isArray(payload)
+				? (payload as AttendanceCalendarEvent[])
+				: [];
 		},
 	});
 };
