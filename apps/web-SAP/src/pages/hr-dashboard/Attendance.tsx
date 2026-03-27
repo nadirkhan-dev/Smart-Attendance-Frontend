@@ -117,6 +117,7 @@ export default function HRAttendance() {
 				<input
 					type="checkbox"
 					checked={selectedRows.includes(item.id)}
+					onClick={(event) => event.stopPropagation()}
 					onChange={() =>
 						setSelectedRows((previous) =>
 							previous.includes(item.id)
@@ -127,7 +128,11 @@ export default function HRAttendance() {
 				/>
 			),
 		};
-		return [selectColumn, ...attendanceColumns] as Column<AttendanceRecord>[];
+
+		return [
+			selectColumn,
+			...(attendanceColumns as Column<AttendanceRecord>[]),
+		] as Column<AttendanceRecord>[];
 	}, [selectedRows]);
 
 	const handleExport = () => {

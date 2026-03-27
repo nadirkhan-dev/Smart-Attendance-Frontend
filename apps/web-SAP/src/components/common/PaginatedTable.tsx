@@ -10,6 +10,7 @@ interface Props<T extends TableData> {
 	emptyMessage?: string;
 	tableContainerClassName?: string;
 	className?: string;
+	onRowClick?: (item: T) => void;
 }
 
 export default function PaginatedTable<T extends TableData>({
@@ -20,6 +21,7 @@ export default function PaginatedTable<T extends TableData>({
 	emptyMessage,
 	tableContainerClassName,
 	className,
+	onRowClick,
 }: Props<T>) {
 	const [page, setPage] = useState(1);
 
@@ -44,6 +46,7 @@ export default function PaginatedTable<T extends TableData>({
 						data={paginated}
 						rowKey={rowKey}
 						emptyMessage={emptyMessage}
+						onRowClick={onRowClick}
 					/>
 				</div>
 			</div>

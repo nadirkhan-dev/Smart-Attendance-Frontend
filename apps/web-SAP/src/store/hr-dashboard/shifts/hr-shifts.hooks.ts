@@ -1,0 +1,117 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { hrShiftsApi } from "./hr-shifts.api";
+import type {
+	CreateHrShiftInput,
+	HrShift,
+	UpdateHrShiftInput,
+} from "./hr-shifts.type";
+
+export const useHrShiftStats = () =>
+	useQuery({
+		queryKey: ["hr-shift-stats"],
+		queryFn: () => hrShiftsApi.stats(),
+		staleTime: 1000 * 60 * 5,
+		gcTime: 1000 * 60 * 30,
+		refetchOnWindowFocus: false,
+		refetchOnMount: false,
+	});
+
+export const useHrShifts = (params: { activeOnly?: boolean } = {}) =>
+	useQuery({
+		queryKey: ["hr-shifts", params],
+		queryFn: () => hrShiftsApi.listAll(params),
+		staleTime: 1000 * 60 * 5,
+		gcTime: 1000 * 60 * 30,
+		refetchOnWindowFocus: false,
+		refetchOnMount: false,
+	});
+
+export const useCreateHrShift = () => {
+	const qc = useQueryClient();
+
+	return useMutation({
+		mutationFn: (input: CreateHrShiftInput) => hrShiftsApi.create(input),
+		onSuccess: () => {
+			qc.invalidateQueries({ queryKey: ["hr-shifts"] });
+			qc.invalidateQueries({ queryKey: ["hr-shift-stats"] });
+		},
+	});
+};
+
+export const useUpdateHrShift = () => {
+	const qc = useQueryClient();
+
+	return useMutation({
+		mutationFn: ({
+			id,
+			input,
+		}: {
+			id: string | number;
+			input: UpdateHrShiftInput;
+		}) => hrShiftsApi.update(id, input),
+		onMutate: async ({ id, input }) => {
+			await qc.cancelQueries({ queryKey: ["hr-shifts"] });
+
+			const snapshots = qc.getQueriesData<HrShift[]>({
+				queryKey: ["hr-shifts"],
+			});
+
+			qc.setQueriesData<HrShift[]>({ queryKey: ["hr-shifts"] }, (previous) => {
+				if (!previous) return previous;
+				return previous.map((s) =>
+					String(s.id) === String(id)
+						? {
+								...s,
+								name: input.name ?? s.name,
+								timeStart: input.startTime ?? s.timeStart,
+								timeEnd: input.endTime ?? s.timeEnd,
+							}
+						: s
+				);
+			});
+
+			return { snapshots };
+		},
+		onError: (_error, _variables, context) => {
+			for (const [key, data] of context?.snapshots ?? []) {
+				qc.setQueryData(key, data);
+			}
+		},
+		onSuccess: () => {
+			qc.invalidateQueries({ queryKey: ["hr-shifts"] });
+			qc.invalidateQueries({ queryKey: ["hr-shift-stats"] });
+		},
+	});
+};
+
+export const useDeleteHrShift = () => {
+	const qc = useQueryClient();
+
+	return useMutation({
+		mutationFn: (id: string | number) => hrShiftsApi.delete(id),
+		onMutate: async (id) => {
+			await qc.cancelQueries({ queryKey: ["hr-shifts"] });
+
+			const snapshots = qc.getQueriesData<HrShift[]>({
+				queryKey: ["hr-shifts"],
+			});
+
+			qc.setQueriesData<HrShift[]>({ queryKey: ["hr-shifts"] }, (previous) => {
+				if (!previous) return previous;
+				return previous.filter((s) => String(s.id) !== String(id));
+			});
+
+			return { snapshots };
+		},
+		onError: (_error, _variables, context) => {
+			for (const [key, data] of context?.snapshots ?? []) {
+				qc.setQueryData(key, data);
+			}
+		},
+		onSuccess: () => {
+			qc.invalidateQueries({ queryKey: ["hr-shift-stats"] });
+		},
+		// Backend appears to soft-delete (mark as inactive). Avoid refetching here,
+		// otherwise the "deleted" shift can immediately reappear as Inactive.
+	});
+};

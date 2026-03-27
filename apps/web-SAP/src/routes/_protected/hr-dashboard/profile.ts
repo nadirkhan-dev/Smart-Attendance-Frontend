@@ -1,6 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
-import HrProfile from "../../../pages/hr-dashboard/Profile";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_protected/hr-dashboard/profile")({
-	component: HrProfile,
+	beforeLoad: () => {
+		throw redirect({
+			to: "/hr-dashboard/settings",
+			hash: "profile",
+		});
+	},
 });

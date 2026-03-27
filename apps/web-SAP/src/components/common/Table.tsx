@@ -20,6 +20,7 @@ interface DataTableProps<T extends TableData> {
 	data: T[];
 	rowKey: keyof T | ((item: T) => string | number);
 	emptyMessage?: string;
+	onRowClick?: (item: T) => void;
 }
 
 export default function DataTable<T extends TableData>({
@@ -27,6 +28,7 @@ export default function DataTable<T extends TableData>({
 	data,
 	rowKey,
 	emptyMessage = "No records found",
+	onRowClick,
 }: DataTableProps<T>) {
 	if (data.length === 0) {
 		return (
@@ -63,7 +65,11 @@ export default function DataTable<T extends TableData>({
 									typeof rowKey === "function" ? rowKey(item) : item[rowKey];
 
 								return (
-									<tr key={String(keyValue)} className="hover:bg-gray-50">
+									<tr
+										key={String(keyValue)}
+										className={`hover:bg-gray-50 ${onRowClick ? "cursor-pointer" : ""}`}
+										onClick={() => onRowClick?.(item)}
+									>
 										{columns.map((col) => (
 											<td
 												key={String(col.key)}
@@ -93,7 +99,8 @@ export default function DataTable<T extends TableData>({
 					return (
 						<div
 							key={String(keyValue)}
-							className="rounded-2xl border border-slate-200/60 bg-linear-to-br from-white to-slate-50/60 p-4 shadow-sm ring-1 ring-black/5 transition-shadow hover:shadow-md"
+							className={`rounded-2xl border border-slate-200/60 bg-linear-to-br from-white to-slate-50/60 p-4 shadow-sm ring-1 ring-black/5 transition-shadow hover:shadow-md ${onRowClick ? "cursor-pointer" : ""}`}
+							onClick={() => onRowClick?.(item)}
 						>
 							<div className="divide-y divide-slate-100/80">
 								{columns

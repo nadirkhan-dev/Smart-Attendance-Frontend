@@ -201,10 +201,16 @@ export default function EmployeeActions({ employee }: { employee: Employee }) {
 								type="button"
 								variant="secondary"
 								onClick={() => setShowDeleteModal(false)}
+								className="w-full sm:w-28"
 							>
 								No
 							</Button>
-							<Button type="button" variant="red" onClick={handleDelete}>
+							<Button
+								type="button"
+								variant="dark"
+								onClick={handleDelete}
+								className="w-full sm:w-28"
+							>
 								Yes
 							</Button>
 						</div>
