@@ -132,16 +132,20 @@ export default function Dashboard() {
 			ui: normalizeAttendanceStatus(api),
 			raw: api,
 		}),
+		staleTime: 1000 * 60 * 5,
+		gcTime: 1000 * 60 * 30,
 		refetchOnWindowFocus: false,
-		refetchOnMount: "always",
+		refetchOnMount: false,
 	});
 
 	const statsQuery = useQuery({
 		queryKey: ["mobile-home-stats"],
 		queryFn: getMobileHomeStats,
 		select: normalizeHomeStats,
+		staleTime: 1000 * 60 * 5,
+		gcTime: 1000 * 60 * 30,
 		refetchOnWindowFocus: false,
-		refetchOnMount: "always",
+		refetchOnMount: false,
 	});
 
 	const getPayload = async () => {

@@ -113,7 +113,7 @@ export function useMyShiftRequests() {
 		staleTime: 1000 * 30,
 		gcTime: 1000 * 60 * 5,
 		refetchOnWindowFocus: false,
-		refetchOnMount: "always",
+		refetchOnMount: false,
 	});
 }
 
@@ -197,6 +197,6 @@ export function useAvailableShifts() {
 		staleTime: 1000 * 60 * 5,
 		gcTime: 1000 * 60 * 30,
 		refetchOnWindowFocus: false,
-		refetchOnMount: "always",
+		refetchOnMount: false,
 	});
 }

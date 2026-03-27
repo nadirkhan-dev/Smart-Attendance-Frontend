@@ -1,6 +1,27 @@
-import { Clock, TrendingUp, CircleCheckBig } from "lucide-react";
-import { useState } from "react";
+import {
+	Calendar,
+	ChevronLeft,
+	ChevronRight,
+	Clock,
+	TrendingUp,
+	CircleCheckBig,
+} from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+	addMonths,
+	eachDayOfInterval,
+	endOfMonth,
+	endOfWeek,
+	format,
+	isSameDay,
+	isSameMonth,
+	isToday,
+	parseISO,
+	startOfMonth,
+	startOfWeek,
+	subMonths,
+} from "date-fns";
 import toast from "react-hot-toast";
 import Button from "../../common/Button";
 import { shiftRequestsApi } from "../../../store/employee-dashboard/shifts/shifts.api";
@@ -17,13 +38,18 @@ type RequestShiftChangeTabProps = {
 	onSubmitted?: () => void;
 };
 
+const weekDayLabels = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+
 export default function RequestShiftChangeTab({
 	onCancel,
 	onSubmitted,
 }: RequestShiftChangeTabProps) {
 	const [selectedShift, setSelectedShift] = useState<ShiftUi | null>(null);
 	const [effectiveDate, setEffectiveDate] = useState("");
+	const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+	const [calendarMonth, setCalendarMonth] = useState(() => new Date());
 	const [reason, setReason] = useState("");
+	const calendarRef = useRef<HTMLDivElement | null>(null);
 	const qc = useQueryClient();
 
 	const profileQuery = useProfileQuery();
@@ -40,6 +66,40 @@ export default function RequestShiftChangeTab({
 	const availableShiftOptions = (shiftsQuery.data ?? []).filter(
 		(s) => !currentShift?.id || s.id !== currentShift.id
 	);
+	const selectedDate = useMemo(
+		() => (effectiveDate ? parseISO(effectiveDate) : null),
+		[effectiveDate]
+	);
+	const calendarDays = useMemo(() => {
+		const monthStart = startOfMonth(calendarMonth);
+		const monthEnd = endOfMonth(calendarMonth);
+		const gridStart = startOfWeek(monthStart);
+		const gridEnd = endOfWeek(monthEnd);
+		return eachDayOfInterval({ start: gridStart, end: gridEnd });
+	}, [calendarMonth]);
+
+	useEffect(() => {
+		if (!selectedDate || Number.isNaN(selectedDate.getTime())) return;
+		setCalendarMonth(selectedDate);
+	}, [selectedDate]);
+
+	useEffect(() => {
+		if (!isCalendarOpen) return;
+
+		const handleOutsideClick = (event: MouseEvent) => {
+			if (
+				calendarRef.current &&
+				!calendarRef.current.contains(event.target as Node)
+			) {
+				setIsCalendarOpen(false);
+			}
+		};
+
+		document.addEventListener("mousedown", handleOutsideClick);
+		return () => {
+			document.removeEventListener("mousedown", handleOutsideClick);
+		};
+	}, [isCalendarOpen]);
 
 	const submitMutation = useMutation({
 		mutationFn: async () => {
@@ -140,7 +200,7 @@ export default function RequestShiftChangeTab({
 						{Array.from({ length: 2 }).map((_, index) => (
 							<div
 								key={index}
-								className="w-full bg-white border border-gray-200 rounded-xl p-4"
+								className="w-full bg-white border border-gray-200 rounded-xl p-4 "
 							>
 								<div className="space-y-2">
 									<Skeleton className="h-4 w-40" />
@@ -169,13 +229,14 @@ export default function RequestShiftChangeTab({
 								if (shift.active === false) return;
 								setSelectedShift(shift);
 							}}
-							className={`w-full text-left bg-white border rounded-xl p-4 transition-all ${
-								shift.active === false
-									? "border-gray-200 opacity-60 cursor-not-allowed"
-									: selectedShift?.id === shift.id
-										? "border-black "
-										: "border-gray-200 hover:border-gray-300"
-							}`}
+							className={` w-full text-left border rounded-xl p-4 transition-all
+  							${
+									shift.active === false
+										? "border-gray-200 opacity-60 cursor-not-allowed bg-white"
+										: selectedShift?.id === shift.id
+											? "cursor-pointer bg-gray-300 border-black"
+											: "cursor-pointer bg-white hover:bg-gray-100 border-gray-200 hover:border-gray-300"
+								}`}
 						>
 							<div className="flex items-center justify-between gap-3 mb-1">
 								<p className="text-sm font-semibold text-gray-800">
@@ -215,12 +276,93 @@ export default function RequestShiftChangeTab({
 				<p className="text-xs text-gray-400">
 					When should this change take effect?
 				</p>
-				<input
-					type="date"
-					value={effectiveDate}
-					onChange={(e) => setEffectiveDate(e.target.value)}
-					className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700   "
-				/>
+				<div className="relative" ref={calendarRef}>
+					<button
+						type="button"
+						onClick={() => setIsCalendarOpen((open) => !open)}
+						className="cursor-pointer hover:bg-gray-200 flex w-full items-center justify-between rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-700"
+					>
+						<span className={effectiveDate ? "text-gray-700" : "text-gray-400"}>
+							{selectedDate ? format(selectedDate, "MM/dd/yyyy") : "mm/dd/yyyy"}
+						</span>
+						<Calendar className="h-4 w-4 text-gray-500" />
+					</button>
+
+					{isCalendarOpen && (
+						<div className="absolute right-0 z-20 mt-2 w-80 rounded-2xl border border-gray-200 bg-white p-4 shadow-xl">
+							<div className="mb-4 flex items-center justify-between">
+								<button
+									type="button"
+									onClick={() =>
+										setCalendarMonth((month) => subMonths(month, 1))
+									}
+									className="cursor-pointer rounded-lg p-2 text-gray-500 transition hover:bg-gray-100 hover:text-gray-700"
+								>
+									<ChevronLeft className="h-4 w-4" />
+								</button>
+								<p className="text-sm font-semibold text-gray-900">
+									{format(calendarMonth, "MMMM yyyy")}
+								</p>
+								<button
+									type="button"
+									onClick={() =>
+										setCalendarMonth((month) => addMonths(month, 1))
+									}
+									className="cursor-pointer rounded-lg p-2 text-gray-500 transition hover:bg-gray-100 hover:text-gray-700"
+								>
+									<ChevronRight className="h-4 w-4" />
+								</button>
+							</div>
+
+							<div className="mb-2 grid grid-cols-7 gap-1">
+								{weekDayLabels.map((label) => (
+									<div
+										key={label}
+										className="py-2 text-center text-xs font-medium text-gray-400"
+									>
+										{label}
+									</div>
+								))}
+							</div>
+
+							<div className="grid grid-cols-7 gap-1">
+								{calendarDays.map((day) => {
+									const isSelected =
+										selectedDate && isSameDay(day, selectedDate);
+									const isCurrentMonth = isSameMonth(day, calendarMonth);
+
+									return (
+										<button
+											key={day.toISOString()}
+											type="button"
+											onClick={() => {
+												setEffectiveDate(format(day, "yyyy-MM-dd"));
+												setIsCalendarOpen(false);
+											}}
+											className={`flex h-10 items-center justify-center rounded-xl text-sm cursor-pointer transition ${
+												isSelected
+													? "bg-black font-semibold text-white"
+													: isCurrentMonth
+														? "text-gray-700 hover:bg-gray-100"
+														: "text-gray-300 hover:bg-gray-50"
+											}`}
+										>
+											<span
+												className={
+													!isSelected && isToday(day)
+														? "rounded-full px-2 py-0.5 text-black ring-1 ring-gray-300"
+														: ""
+												}
+											>
+												{format(day, "d")}
+											</span>
+										</button>
+									);
+								})}
+							</div>
+						</div>
+					)}
+				</div>
 			</div>
 
 			{/* Reason for Change */}
@@ -234,25 +376,11 @@ export default function RequestShiftChangeTab({
 					value={reason}
 					onChange={(e) => setReason(e.target.value)}
 					placeholder="Please provide a reason for this shift change request (e.g., personal commitments, health reasons, transportation...)"
-					className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-700 placeholder-gray-400 resize-none focus:outline-none  focus:black focus:border-transparent"
+					className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-700 placeholder-gray-400 resize-none focus:ring-1  focus:black "
 				/>
 				<div className="flex justify-between text-xs text-gray-400">
 					<span>Be specific to help HR review your request</span>
 					<span>{reason.length}/500</span>
-				</div>
-			</div>
-
-			{/* Info Banner */}
-			<div className="flex items-start gap-3 bg-white  border-gray-200  border rounded-xl p-4">
-				<Clock className="w-4 h-4 mt-0.5" />
-				<div>
-					<p className="text-sm font-semibold ">
-						Your request will be reviewed by HR
-					</p>
-					<p className="text-xs  mt-0.5">
-						Estimated review time: 2-3 business days. You'll be notified via
-						email once your request is processed.
-					</p>
 				</div>
 			</div>
 

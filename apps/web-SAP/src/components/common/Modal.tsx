@@ -5,11 +5,15 @@ interface ModalProps {
 	isOpen: boolean;
 	onClose: () => void;
 	title: string;
-	icon: ReactNode;
+	icon?: ReactNode;
 	children: ReactNode;
 	footer?: ReactNode;
 	size?: "sm" | "md" | "lg";
 	showHeader?: boolean;
+	showHeaderBorder?: boolean;
+	headerClassName?: string;
+	bodyClassName?: string;
+	footerClassName?: string;
 }
 
 export default function Modal({
@@ -21,6 +25,10 @@ export default function Modal({
 	footer,
 	size = "md",
 	showHeader = true,
+	showHeaderBorder = true,
+	headerClassName = "",
+	bodyClassName = "",
+	footerClassName = "",
 }: ModalProps) {
 	useEffect(() => {
 		if (!isOpen) return;
@@ -63,11 +71,17 @@ export default function Modal({
 				onClick={(event) => event.stopPropagation()}
 			>
 				{showHeader && (
-					<div className="flex items-center justify-between p-6 border-b border-gray-100">
+					<div
+						className={`flex items-center justify-between p-6 ${
+							showHeaderBorder ? "border-b border-gray-100" : ""
+						} ${headerClassName}`}
+					>
 						<div className="flex items-center gap-3">
-							<div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
-								{icon}
-							</div>
+							{icon && (
+								<div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+									{icon}
+								</div>
+							)}
 							<h2 className="text-lg font-semibold text-gray-900">{title}</h2>
 						</div>
 						<button
@@ -80,8 +94,12 @@ export default function Modal({
 						</button>
 					</div>
 				)}
-				<div className="p-6 overflow-y-auto">{children}</div>
-				{footer && <div className="p-6 border-t border-gray-100">{footer}</div>}
+				<div className={`p-6 overflow-y-auto ${bodyClassName}`}>{children}</div>
+				{footer && (
+					<div className={`p-6 border-t border-gray-100 ${footerClassName}`}>
+						{footer}
+					</div>
+				)}
 			</div>
 		</div>
 	);
