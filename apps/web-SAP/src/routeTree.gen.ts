@@ -26,6 +26,7 @@ import { Route as ProtectedHrDashboardProfileRouteImport } from "./routes/_prote
 import { Route as ProtectedHrDashboardEmployeesRouteImport } from "./routes/_protected/hr-dashboard/employees";
 import { Route as ProtectedHrDashboardAttendanceRouteImport } from "./routes/_protected/hr-dashboard/attendance";
 import { Route as ProtectedEmployeeDashboardWfhRequestsRouteImport } from "./routes/_protected/employee-dashboard/wfh-requests";
+import { Route as ProtectedEmployeeDashboardShiftsRouteImport } from "./routes/_protected/employee-dashboard/shifts";
 import { Route as ProtectedEmployeeDashboardProfileRouteImport } from "./routes/_protected/employee-dashboard/profile";
 import { Route as ProtectedEmployeeDashboardHistoryRouteImport } from "./routes/_protected/employee-dashboard/history";
 import { Route as ProtectedEmployeeDashboardCalendarRouteImport } from "./routes/_protected/employee-dashboard/calendar";
@@ -124,6 +125,12 @@ const ProtectedEmployeeDashboardWfhRequestsRoute =
 		path: "/wfh-requests",
 		getParentRoute: () => ProtectedEmployeeDashboardRoute,
 	} as any);
+const ProtectedEmployeeDashboardShiftsRoute =
+	ProtectedEmployeeDashboardShiftsRouteImport.update({
+		id: "/shifts",
+		path: "/shifts",
+		getParentRoute: () => ProtectedEmployeeDashboardRoute,
+	} as any);
 const ProtectedEmployeeDashboardProfileRoute =
 	ProtectedEmployeeDashboardProfileRouteImport.update({
 		id: "/profile",
@@ -154,6 +161,7 @@ export interface FileRoutesByFullPath {
 	"/employee-dashboard/calendar": typeof ProtectedEmployeeDashboardCalendarRoute;
 	"/employee-dashboard/history": typeof ProtectedEmployeeDashboardHistoryRoute;
 	"/employee-dashboard/profile": typeof ProtectedEmployeeDashboardProfileRoute;
+	"/employee-dashboard/shifts": typeof ProtectedEmployeeDashboardShiftsRoute;
 	"/employee-dashboard/wfh-requests": typeof ProtectedEmployeeDashboardWfhRequestsRoute;
 	"/hr-dashboard/attendance": typeof ProtectedHrDashboardAttendanceRoute;
 	"/hr-dashboard/employees": typeof ProtectedHrDashboardEmployeesRoute;
@@ -173,6 +181,7 @@ export interface FileRoutesByTo {
 	"/employee-dashboard/calendar": typeof ProtectedEmployeeDashboardCalendarRoute;
 	"/employee-dashboard/history": typeof ProtectedEmployeeDashboardHistoryRoute;
 	"/employee-dashboard/profile": typeof ProtectedEmployeeDashboardProfileRoute;
+	"/employee-dashboard/shifts": typeof ProtectedEmployeeDashboardShiftsRoute;
 	"/employee-dashboard/wfh-requests": typeof ProtectedEmployeeDashboardWfhRequestsRoute;
 	"/hr-dashboard/attendance": typeof ProtectedHrDashboardAttendanceRoute;
 	"/hr-dashboard/employees": typeof ProtectedHrDashboardEmployeesRoute;
@@ -196,6 +205,7 @@ export interface FileRoutesById {
 	"/_protected/employee-dashboard/calendar": typeof ProtectedEmployeeDashboardCalendarRoute;
 	"/_protected/employee-dashboard/history": typeof ProtectedEmployeeDashboardHistoryRoute;
 	"/_protected/employee-dashboard/profile": typeof ProtectedEmployeeDashboardProfileRoute;
+	"/_protected/employee-dashboard/shifts": typeof ProtectedEmployeeDashboardShiftsRoute;
 	"/_protected/employee-dashboard/wfh-requests": typeof ProtectedEmployeeDashboardWfhRequestsRoute;
 	"/_protected/hr-dashboard/attendance": typeof ProtectedHrDashboardAttendanceRoute;
 	"/_protected/hr-dashboard/employees": typeof ProtectedHrDashboardEmployeesRoute;
@@ -219,6 +229,7 @@ export interface FileRouteTypes {
 		| "/employee-dashboard/calendar"
 		| "/employee-dashboard/history"
 		| "/employee-dashboard/profile"
+		| "/employee-dashboard/shifts"
 		| "/employee-dashboard/wfh-requests"
 		| "/hr-dashboard/attendance"
 		| "/hr-dashboard/employees"
@@ -238,6 +249,7 @@ export interface FileRouteTypes {
 		| "/employee-dashboard/calendar"
 		| "/employee-dashboard/history"
 		| "/employee-dashboard/profile"
+		| "/employee-dashboard/shifts"
 		| "/employee-dashboard/wfh-requests"
 		| "/hr-dashboard/attendance"
 		| "/hr-dashboard/employees"
@@ -260,6 +272,7 @@ export interface FileRouteTypes {
 		| "/_protected/employee-dashboard/calendar"
 		| "/_protected/employee-dashboard/history"
 		| "/_protected/employee-dashboard/profile"
+		| "/_protected/employee-dashboard/shifts"
 		| "/_protected/employee-dashboard/wfh-requests"
 		| "/_protected/hr-dashboard/attendance"
 		| "/_protected/hr-dashboard/employees"
@@ -401,6 +414,13 @@ declare module "@tanstack/react-router" {
 			preLoaderRoute: typeof ProtectedEmployeeDashboardWfhRequestsRouteImport;
 			parentRoute: typeof ProtectedEmployeeDashboardRoute;
 		};
+		"/_protected/employee-dashboard/shifts": {
+			id: "/_protected/employee-dashboard/shifts";
+			path: "/shifts";
+			fullPath: "/employee-dashboard/shifts";
+			preLoaderRoute: typeof ProtectedEmployeeDashboardShiftsRouteImport;
+			parentRoute: typeof ProtectedEmployeeDashboardRoute;
+		};
 		"/_protected/employee-dashboard/profile": {
 			id: "/_protected/employee-dashboard/profile";
 			path: "/profile";
@@ -429,6 +449,7 @@ interface ProtectedEmployeeDashboardRouteChildren {
 	ProtectedEmployeeDashboardCalendarRoute: typeof ProtectedEmployeeDashboardCalendarRoute;
 	ProtectedEmployeeDashboardHistoryRoute: typeof ProtectedEmployeeDashboardHistoryRoute;
 	ProtectedEmployeeDashboardProfileRoute: typeof ProtectedEmployeeDashboardProfileRoute;
+	ProtectedEmployeeDashboardShiftsRoute: typeof ProtectedEmployeeDashboardShiftsRoute;
 	ProtectedEmployeeDashboardWfhRequestsRoute: typeof ProtectedEmployeeDashboardWfhRequestsRoute;
 	ProtectedEmployeeDashboardIndexRoute: typeof ProtectedEmployeeDashboardIndexRoute;
 }
@@ -441,6 +462,8 @@ const ProtectedEmployeeDashboardRouteChildren: ProtectedEmployeeDashboardRouteCh
 			ProtectedEmployeeDashboardHistoryRoute,
 		ProtectedEmployeeDashboardProfileRoute:
 			ProtectedEmployeeDashboardProfileRoute,
+		ProtectedEmployeeDashboardShiftsRoute:
+			ProtectedEmployeeDashboardShiftsRoute,
 		ProtectedEmployeeDashboardWfhRequestsRoute:
 			ProtectedEmployeeDashboardWfhRequestsRoute,
 		ProtectedEmployeeDashboardIndexRoute: ProtectedEmployeeDashboardIndexRoute,

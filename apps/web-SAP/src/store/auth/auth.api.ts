@@ -47,7 +47,7 @@ export const authApi = {
 	},
 	/* ME */
 	me: async (): Promise<MeResponse> => {
-		const res = await api.get<MeResponse>("/api/auth/me");
+		const res = await api.get<MeResponse>("/api/users/me");
 		return res.data;
 	},
 };

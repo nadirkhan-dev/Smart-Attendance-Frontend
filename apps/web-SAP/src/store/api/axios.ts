@@ -3,9 +3,10 @@ import { useAuthStore } from "../auth/auth.store";
 import { authApi } from "../auth/auth.api";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, "");
+const NORMALIZED_BASE_URL = BASE_URL?.replace(/\/api$/i, "");
 
 export const api = axios.create({
-	baseURL: BASE_URL,
+	baseURL: NORMALIZED_BASE_URL,
 	withCredentials: true,
 	headers: { "Content-Type": "application/json" },
 });
