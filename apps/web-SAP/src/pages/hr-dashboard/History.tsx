@@ -166,8 +166,7 @@ export default function HrHistory() {
 		data: calendarEvents = [],
 		isLoading: calendarLoading,
 		isFetching: calendarFetching,
-	} =
-		useEmployeeAttendanceCalendar(employeeId, year, monthIndex + 1);
+	} = useEmployeeAttendanceCalendar(employeeId, year, monthIndex + 1);
 
 	const records = useMemo(() => {
 		const formatDate = (date: Date) =>
@@ -178,20 +177,20 @@ export default function HrHistory() {
 			});
 
 		const formatTime = (value?: string | null) => {
-			if (!value) return "â€”";
+			if (!value) return "-";
 			const d = new Date(value);
-			if (Number.isNaN(d.getTime())) return "â€”";
+			if (Number.isNaN(d.getTime())) return "-";
 			return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 		};
 
 		const calcDuration = (inT?: string | null, outT?: string | null) => {
-			if (!inT || !outT) return "â€”";
+			if (!inT || !outT) return "-";
 			const inDate = new Date(inT);
 			const outDate = new Date(outT);
 			if (Number.isNaN(inDate.getTime()) || Number.isNaN(outDate.getTime()))
-				return "â€”";
+				return "-";
 			const diff = outDate.getTime() - inDate.getTime();
-			if (!Number.isFinite(diff) || diff <= 0) return "â€”";
+			if (!Number.isFinite(diff) || diff <= 0) return "-";
 			const h = Math.floor(diff / 3600000);
 			const m = Math.floor((diff % 3600000) / 60000);
 			return `${h}h ${m}m`;

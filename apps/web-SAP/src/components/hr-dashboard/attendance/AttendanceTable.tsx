@@ -71,7 +71,7 @@ export const attendanceColumns: Column<AttendanceRecord>[] = [
 						{item.checkIn}
 					</div>
 				) : (
-					<span className="text-gray-400">—</span>
+					<span className="text-gray-400">-</span>
 				);
 
 			const checkOutValue =
@@ -81,7 +81,7 @@ export const attendanceColumns: Column<AttendanceRecord>[] = [
 						{item.checkOut}
 					</div>
 				) : (
-					<span className="text-gray-400">â€”</span>
+					<span className="text-gray-400">-</span>
 				);
 
 			return (
@@ -113,7 +113,7 @@ export const attendanceColumns: Column<AttendanceRecord>[] = [
 					{item.checkOut}
 				</div>
 			) : (
-				<span className="text-gray-400">—</span>
+				<span className="text-gray-400">-</span>
 			),
 	},
 	{
