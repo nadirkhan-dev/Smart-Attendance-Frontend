@@ -66,6 +66,33 @@ function normalizeShiftStatus(value: unknown): HrShiftStatus {
 	return "Active";
 }
 
+function formatMinutesDuration(value: unknown): string {
+	const minutes = Number(value);
+	if (!Number.isFinite(minutes) || minutes <= 0) return "";
+	const h = Math.floor(minutes / 60);
+	const m = Math.round(minutes % 60);
+	if (m === 0) return `${h}h`;
+	return `${h}h ${m}`;
+}
+
+function durationFromTimes(start: unknown, end: unknown): string {
+	const startStr = typeof start === "string" ? start : "";
+	const endStr = typeof end === "string" ? end : "";
+	if (!startStr || !endStr) return "";
+
+	const matchStart = startStr.match(/^(\d{1,2}):(\d{2})/);
+	const matchEnd = endStr.match(/^(\d{1,2}):(\d{2})/);
+	if (!matchStart || !matchEnd) return "";
+
+	const startMinutes = Number(matchStart[1]) * 60 + Number(matchStart[2]);
+	const endMinutes = Number(matchEnd[1]) * 60 + Number(matchEnd[2]);
+	if (!Number.isFinite(startMinutes) || !Number.isFinite(endMinutes)) return "";
+
+	const diff = endMinutes - startMinutes;
+	if (diff <= 0) return "";
+	return formatMinutesDuration(diff);
+}
+
 function toHrShift(input: any): HrShift {
 	const id = input?.id ?? input?._id ?? input?.shiftId ?? input?.uuid ?? "";
 	const name =
@@ -73,6 +100,7 @@ function toHrShift(input: any): HrShift {
 	const branch =
 		input?.branch?.name ??
 		input?.branch ??
+		input?.locationName ??
 		input?.location ??
 		input?.office ??
 		"";
@@ -84,9 +112,21 @@ function toHrShift(input: any): HrShift {
 		"";
 	const end =
 		input?.timeEnd ?? input?.endTime ?? input?.end_time ?? input?.to ?? "";
-	const duration = input?.duration ?? input?.shiftDuration ?? "";
+	const duration =
+		input?.duration ??
+		input?.shiftDuration ??
+		formatMinutesDuration(
+			input?.durationMinutes ??
+				input?.duration_minutes ??
+				input?.durationMins ??
+				undefined
+		) ??
+		durationFromTimes(start, end) ??
+		"";
 	const employees =
 		input?.employees ??
+		input?.employeeCount ??
+		input?._count?.users ??
 		input?.employeesAssigned ??
 		input?.assignedEmployees ??
 		input?.assignedEmployeesCount ??
@@ -108,7 +148,7 @@ function toHrShift(input: any): HrShift {
 		id,
 		name,
 		type: normalizeShiftType(type),
-		branch: String(branch ?? ""),
+		branch: String(branch ?? "") || "Main Office",
 		timeStart: String(start ?? ""),
 		timeEnd: String(end ?? ""),
 		duration: String(duration ?? ""),

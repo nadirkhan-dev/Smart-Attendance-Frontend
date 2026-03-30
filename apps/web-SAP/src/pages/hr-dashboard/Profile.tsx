@@ -19,6 +19,7 @@ import InfoSection from "../../components/employee-dashboard/profile/InfoCard";
 import ChangePasswordModal from "../../components/employee-dashboard/profile/ChangePasswordModal";
 import Modal from "../../components/common/Modal";
 import Button from "../../components/common/Button";
+import ProfilePageSkeleton from "../../components/common/ProfilePageSkeleton";
 import {
 	useProfileQuery,
 	useUpdateProfileMutation,
@@ -52,7 +53,13 @@ export default function Profile() {
 		};
 	}, [avatarPreviewUrl]);
 
-	if (isLoading || !data) return null;
+	if (isLoading) return <ProfilePageSkeleton />;
+	if (!data)
+		return (
+			<div className="min-h-screen bg-gray-50 p-6 text-sm text-gray-600">
+				Failed to load profile.
+			</div>
+		);
 
 	const openEditModal = () => {
 		setForm({

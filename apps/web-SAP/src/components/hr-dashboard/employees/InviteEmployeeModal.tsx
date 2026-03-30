@@ -1,16 +1,19 @@
 import {
 	useEffect,
 	useMemo,
+	useRef,
 	useState,
 	type ChangeEvent,
 	type FormEvent,
 	type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 import toast from "react-hot-toast";
 import { X } from "lucide-react";
 import Button from "../../common/Button";
 import { useHrEmployeesStore } from "../../../store/hr-dashboard/hrEmployees.store";
 import { useHrShifts } from "../../../store/hr-dashboard/shifts/hr-shifts.hooks";
+import { useProfileQuery } from "../../../store/employee-dashboard/profile/profile.store";
 
 type BaseProps = {
 	open: boolean;
@@ -175,6 +178,7 @@ function InviteEmployeeContent({ onClose }: { onClose: () => void }) {
 	const { data: shifts = [], isLoading: shiftsLoading } = useHrShifts({
 		activeOnly: true,
 	});
+	const profileQuery = useProfileQuery();
 
 	const [form, setForm] = useState({
 		name: "",
@@ -184,6 +188,8 @@ function InviteEmployeeContent({ onClose }: { onClose: () => void }) {
 		contact: "",
 		shiftId: "",
 	});
+
+	const didAutoSelectShiftRef = useRef(false);
 
 	const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
 		setForm((previous) => ({
@@ -200,11 +206,26 @@ function InviteEmployeeContent({ onClose }: { onClose: () => void }) {
 	};
 
 	const handleShiftChange = (event: ChangeEvent<HTMLSelectElement>) => {
+		didAutoSelectShiftRef.current = true;
 		setForm((previous) => ({
 			...previous,
 			shiftId: event.target.value,
 		}));
 	};
+
+	useEffect(() => {
+		if (didAutoSelectShiftRef.current) return;
+		if (!profileQuery.data?.shift?.id) return;
+		if (shiftsLoading) return;
+		if (form.shiftId) return;
+
+		const preferredShiftId = String(profileQuery.data.shift.id);
+		const exists = shifts.some((shift) => String(shift.id) === preferredShiftId);
+		if (!exists) return;
+
+		didAutoSelectShiftRef.current = true;
+		setForm((previous) => ({ ...previous, shiftId: preferredShiftId }));
+	}, [form.shiftId, profileQuery.data?.shift?.id, shifts, shiftsLoading]);
 
 	const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
@@ -377,11 +398,15 @@ export default function InviteEmployeeModal(props: Props) {
 		props.ui?.cardWidthClass ?? (isLogout ? "max-w-xl" : "max-w-2xl");
 
 	const overlayClass = props.ui?.overlay ?? ui.overlay;
-	const overlayBgClass = props.ui?.overlayBg ?? ui.overlayBg;
+	const overlayBgClass =
+		props.ui?.overlayBg ??
+		(isLogout
+			? "absolute inset-0 bg-slate-900/55 backdrop-blur-md"
+			: ui.overlayBg);
 	const cardBaseClass = props.ui?.cardBase ?? ui.cardBase;
 	const glowClass = props.ui?.glow ?? ui.glow;
 
-	return (
+	const modal = (
 		<div className={overlayClass} role="dialog" aria-modal="true">
 			<div className={overlayBgClass} onClick={handleOverlayClick} />
 
@@ -405,4 +430,7 @@ export default function InviteEmployeeModal(props: Props) {
 			</div>
 		</div>
 	);
+
+	if (typeof document === "undefined") return modal;
+	return createPortal(modal, document.body);
 }

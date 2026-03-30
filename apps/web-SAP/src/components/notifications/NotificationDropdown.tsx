@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
+import { useRouter } from "@tanstack/react-router";
 import { useNotificationStore } from "../../store/notifications/notification.store";
 
 interface Props {
@@ -7,6 +8,7 @@ interface Props {
 }
 
 export default function NotificationDropdown({ onClose }: Props) {
+	const router = useRouter();
 	const ref = useRef<HTMLDivElement>(null);
 	const { items, fetchAll, markAllRead, markSingleRead, loading } =
 		useNotificationStore();
@@ -24,6 +26,20 @@ export default function NotificationDropdown({ onClose }: Props) {
 	}, [onClose]);
 
 	const unread = items.filter((n) => !n.read).length;
+	const getTargetPath = (title: string, type: string) => {
+		const haystack = `${title} ${type}`.toLowerCase();
+		if (haystack.includes("request")) return "/hr-dashboard/requests";
+		if (haystack.includes("shift")) return "/hr-dashboard/requests";
+		if (haystack.includes("wfh")) return "/hr-dashboard/requests";
+		return null;
+	};
+
+	const handleNotificationClick = (id: string, title: string, type: string) => {
+		void markSingleRead(id);
+		onClose();
+		const target = getTargetPath(title, type);
+		if (target) void router.navigate({ to: target });
+	};
 
 	const handleReadAll = async () => {
 		await markAllRead();
@@ -58,7 +74,7 @@ export default function NotificationDropdown({ onClose }: Props) {
 					items.slice(0, 5).map((n) => (
 						<div
 							key={n.id}
-							onClick={() => markSingleRead(n.id)}
+							onClick={() => handleNotificationClick(n.id, n.title, n.type)}
 							className={`px-5 py-3 border-b border-gray-100 hover:bg-gray-50 cursor-pointer ${
 								!n.read ? "bg-purple-50" : ""
 							}`}

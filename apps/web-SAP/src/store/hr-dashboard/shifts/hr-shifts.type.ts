@@ -23,7 +23,13 @@ export interface CreateHrShiftInput {
 	lateThresholdMinutes: number;
 }
 
-export type UpdateHrShiftInput = Partial<CreateHrShiftInput>;
+export type UpdateHrShiftInput = Partial<
+	CreateHrShiftInput & {
+		type: HrShiftType | string | null;
+		active: boolean;
+		locationName: string | null;
+	}
+>;
 
 export interface HrShiftStats {
 	totalShifts: number;
