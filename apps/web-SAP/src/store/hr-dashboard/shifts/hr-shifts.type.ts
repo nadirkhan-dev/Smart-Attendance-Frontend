@@ -5,6 +5,8 @@ export interface HrShift {
 	id: string | number;
 	name: string;
 	type: HrShiftType;
+	isDefault: boolean;
+	active: boolean;
 	branch: string;
 	timeStart: string;
 	timeEnd: string;
@@ -23,7 +25,14 @@ export interface CreateHrShiftInput {
 	lateThresholdMinutes: number;
 }
 
-export type UpdateHrShiftInput = Partial<CreateHrShiftInput>;
+export type UpdateHrShiftInput = Partial<
+	CreateHrShiftInput & {
+		type: HrShiftType | string | null;
+		active: boolean;
+		isDefault: boolean;
+		locationName: string | null;
+	}
+>;
 
 export interface HrShiftStats {
 	totalShifts: number;

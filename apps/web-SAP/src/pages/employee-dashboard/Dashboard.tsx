@@ -205,7 +205,12 @@ export default function Dashboard() {
 
 	if (statusQuery.isLoading || statsQuery.isLoading)
 		return <DashboardSkeleton />;
-	if (!statusQuery.data || !statsQuery.data) return null;
+	if (!statusQuery.data || !statsQuery.data)
+		return (
+			<div className="rounded-2xl border border-gray-200 bg-white p-6 text-sm text-gray-600">
+				Unable to load dashboard right now.
+			</div>
+		);
 	const logs = deriveRecentActivity(statusQuery.data.raw);
 	const stepOutDuration = deriveTodayBreakDuration(statusQuery.data.raw);
 

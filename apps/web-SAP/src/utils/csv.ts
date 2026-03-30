@@ -12,7 +12,7 @@ function normalizeCellValue(value: unknown) {
 	if (
 		trimmed === "-" ||
 		trimmed === "—" ||
-		trimmed === "â€”" ||
+		trimmed === "-" ||
 		trimmed === "Ã¢â‚¬â€"
 	) {
 		return "";

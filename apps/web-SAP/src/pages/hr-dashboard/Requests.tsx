@@ -206,8 +206,17 @@ function normalizeShiftRequests(rows: unknown[]): HrRequest[] {
 }
 
 export default function HrRequests() {
-	const { data: requests, isLoading } = useHrRequests();
-	const { data: shiftRows = [] } = useShiftRequests();
+	const wfhQuery = useHrRequests();
+	const shiftQuery = useShiftRequests();
+
+	const requests = wfhQuery.data;
+	const shiftRows = shiftQuery.data ?? [];
+	const showSkeleton =
+		wfhQuery.isLoading ||
+		shiftQuery.isLoading ||
+		((wfhQuery.isFetching || shiftQuery.isFetching) &&
+			!wfhQuery.data &&
+			!shiftQuery.data);
 	const updateMutation = useUpdateHrRequestStatus();
 	const reviewShiftMutation = useReviewShiftRequest();
 
@@ -312,7 +321,7 @@ export default function HrRequests() {
 		setPage((p) => Math.min(Math.max(p, 1), totalPages));
 	}, [totalPages]);
 
-	if (isLoading) return <HrDashboardRequestsSkeleton />;
+	if (showSkeleton) return <HrDashboardRequestsSkeleton />;
 
 	return (
 		<div className="w-full  mx-auto space-y-6">
@@ -394,7 +403,7 @@ export default function HrRequests() {
 								<div
 									role="menu"
 									aria-label="Filter requests"
-									className="absolute right-0 mt-2 w-44 rounded-xl border border-gray-200 bg-white shadow-lg overflow-hidden z-20"
+									className="absolute right-0 mt-2 w-44 rounded-2xl border border-gray-200 bg-white shadow-xl ring-1 ring-black/5 overflow-hidden z-20"
 								>
 									{filterOptions.map((option) => (
 										<button
@@ -405,10 +414,10 @@ export default function HrRequests() {
 												setFilter(option.value);
 												setIsFilterOpen(false);
 											}}
-											className={`w-full text-left px-4 py-2 text-sm transition ${
+											className={`w-full text-left px-4 py-2.5 text-sm transition-colors ${
 												filter === option.value
-													? "bg-gray-900 text-white"
-													: "text-gray-700 hover:bg-gray-100"
+													? "bg-gray-100 text-gray-900 font-semibold"
+													: "text-gray-700 hover:bg-gray-50"
 											}`}
 										>
 											{option.label}

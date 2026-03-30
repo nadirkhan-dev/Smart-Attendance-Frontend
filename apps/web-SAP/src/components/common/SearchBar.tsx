@@ -8,6 +8,7 @@ interface SearchBarProps<T> {
 	className?: string;
 	onFilter: (filtered: T[]) => void;
 	formatSearchValue?: (query: string, item: T) => string;
+	onQueryChange?: (query: string) => void;
 }
 
 export default function SearchBar<T>({
@@ -17,12 +18,14 @@ export default function SearchBar<T>({
 	className = "",
 	onFilter,
 	formatSearchValue,
+	onQueryChange,
 }: SearchBarProps<T>) {
 	const [query, setQuery] = useState("");
 
 	useEffect(() => {
 		if (!query) {
 			onFilter(data);
+			onQueryChange?.("");
 		}
 	}, [data.length]);
 
@@ -53,6 +56,7 @@ export default function SearchBar<T>({
 	const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const value = e.target.value;
 		setQuery(value);
+		onQueryChange?.(value);
 		runFilter(value);
 	};
 

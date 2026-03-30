@@ -2,9 +2,9 @@ import { Link } from "@tanstack/react-router";
 import { LogOut, User, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useAuthStore } from "../../store/auth/auth.store";
-import { useLogoutMutation } from "../../store/auth/auth.hooks";
 import { isHr } from "../../services/roles.utils";
 import InviteEmployeeModal from "../hr-dashboard/employees/InviteEmployeeModal";
+import { useLogoutConfirm } from "./useLogoutConfirm";
 
 type Props = {
 	onClose: () => void;
@@ -19,8 +19,8 @@ type MenuLink = {
 
 export default function UserMenuDropdown({ onClose }: Props) {
 	const ref = useRef<HTMLDivElement>(null);
-	const logoutMutation = useLogoutMutation();
-	const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+	const logout = useLogoutConfirm(onClose);
+	const [menuOpen, setMenuOpen] = useState(true);
 	const user = useAuthStore((s) => s.user);
 	const role = user?.role;
 	const isHrRole = isHr(role);
@@ -49,12 +49,16 @@ export default function UserMenuDropdown({ onClose }: Props) {
 	useEffect(() => {
 		const handler = (e: MouseEvent) => {
 			if (ref.current && !ref.current.contains(e.target as Node)) {
+				setMenuOpen(false);
 				onClose();
 			}
 		};
 
 		const onKeyDown = (e: KeyboardEvent) => {
-			if (e.key === "Escape") onClose();
+			if (e.key === "Escape") {
+				setMenuOpen(false);
+				onClose();
+			}
 		};
 
 		document.addEventListener("mousedown", handler);
@@ -87,12 +91,15 @@ export default function UserMenuDropdown({ onClose }: Props) {
 
 	return (
 		<>
-			{!showLogoutConfirm ? (
+			{menuOpen && !logout.open ? (
 				<>
 					{/* mobile backdrop */}
 					<div
 						className="fixed inset-0 bg-black/20 sm:hidden z-40"
-						onClick={onClose}
+						onClick={() => {
+							setMenuOpen(false);
+							onClose();
+						}}
 					/>
 
 					<div
@@ -137,7 +144,10 @@ export default function UserMenuDropdown({ onClose }: Props) {
 									key={`${item.to}-${item.hash ?? ""}`}
 									to={item.to}
 									hash={item.hash}
-									onClick={onClose}
+									onClick={() => {
+										setMenuOpen(false);
+										onClose();
+									}}
 									className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
 								>
 									<item.icon className="w-4 h-4 text-gray-500" />
@@ -147,9 +157,12 @@ export default function UserMenuDropdown({ onClose }: Props) {
 
 							<button
 								type="button"
-								onClick={() => setShowLogoutConfirm(true)}
+								onClick={() => {
+									setMenuOpen(false);
+									logout.openConfirm();
+								}}
 								className="cursor-pointer w-full flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-red-600 hover:bg-red-50 disabled:opacity-60"
-								disabled={logoutMutation.isPending}
+								disabled={logout.isPending}
 							>
 								<LogOut className="w-4 h-4" />
 								Logout
@@ -161,23 +174,13 @@ export default function UserMenuDropdown({ onClose }: Props) {
 
 			<InviteEmployeeModal
 				variant="logout"
-				open={showLogoutConfirm}
-				onClose={() => {
-					setShowLogoutConfirm(false);
-					onClose();
-				}}
+				open={logout.open}
+				onClose={logout.close}
 				onConfirm={() => {
-					setShowLogoutConfirm(false);
+					logout.confirm();
 					// Clear local session immediately (don’t rely on network).
-					try {
-						useAuthStore.getState().clearSession();
-					} catch {
-						// ignore
-					}
-					logoutMutation.mutate();
-					onClose();
 				}}
-				isLoading={logoutMutation.isPending}
+				isLoading={logout.isPending}
 			/>
 		</>
 	);

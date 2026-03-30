@@ -8,17 +8,24 @@ import {
 	HrDashboardAttendanceSkeleton,
 	HrDashboardDashboardSkeleton,
 	HrDashboardEmployeesSkeleton,
+	HrDashboardHistorySkeleton,
 	HrDashboardReportsSkeleton,
 	HrDashboardRequestsSkeleton,
 	HrDashboardSettingsSkeleton,
 	HrDashboardShiftsSkeleton,
 } from "../hr-dashboard/skeletons/HrDashboardSkeletons";
 
-const NAV_FALLBACK_DELAY_MS = 250;
+const NAV_FALLBACK_DELAY_MS = 0;
 
 function RouteFallback() {
 	const pathname = useRouterState({
-		select: (s) => s.location.pathname,
+		select: (s) => {
+			const state = s as unknown as {
+				location: { pathname: string };
+				pendingLocation?: { pathname?: string } | null;
+			};
+			return state.pendingLocation?.pathname ?? state.location.pathname;
+		},
 	});
 
 	if (pathname === "/hr-dashboard") return <HrDashboardDashboardSkeleton />;
@@ -27,6 +34,8 @@ function RouteFallback() {
 	if (pathname === "/hr-dashboard/shifts") return <HrDashboardShiftsSkeleton />;
 	if (pathname === "/hr-dashboard/attendance")
 		return <HrDashboardAttendanceSkeleton />;
+	if (pathname === "/hr-dashboard/History" || pathname === "/hr-dashboard/history")
+		return <HrDashboardHistorySkeleton />;
 	if (pathname === "/hr-dashboard/requests")
 		return <HrDashboardRequestsSkeleton />;
 	if (pathname === "/hr-dashboard/reports")
@@ -79,6 +88,11 @@ export default function Layout() {
 	useEffect(() => {
 		if (!isNavigating) {
 			setShowNavigationFallback(false);
+			return;
+		}
+
+		if (NAV_FALLBACK_DELAY_MS <= 0) {
+			setShowNavigationFallback(true);
 			return;
 		}
 

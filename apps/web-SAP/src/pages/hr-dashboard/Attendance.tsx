@@ -16,7 +16,7 @@ import { HrDashboardAttendanceSkeleton } from "../../components/hr-dashboard/ske
 import { downloadCsv } from "../../utils/csv";
 
 export default function HRAttendance() {
-	const { data: allRecords = [], isLoading } = useAttendance();
+	const { data: allRecords = [], isLoading, isFetching } = useAttendance();
 
 	const [statusFilter, setStatusFilter] = useState<
 		AttendanceRecord["status"] | "All"
@@ -25,6 +25,8 @@ export default function HRAttendance() {
 		useState("All Departments");
 	const [selectedLocation, setSelectedLocation] = useState("All Locations");
 	const [filteredData, setFilteredData] = useState<AttendanceRecord[]>([]);
+	const [searchQuery, setSearchQuery] = useState("");
+	const [hasManualFilter, setHasManualFilter] = useState(false);
 	const [selectedRows, setSelectedRows] = useState<string[]>([]);
 	const [bulkEditVisible, setBulkEditVisible] = useState(false);
 	const [isExporting, setIsExporting] = useState(false);
@@ -32,8 +34,10 @@ export default function HRAttendance() {
 	const exportResetTimerRef = useRef<number | null>(null);
 	const applyResetTimerRef = useRef<number | null>(null);
 
-	// Sync filtered data
-	useEffect(() => setFilteredData(allRecords), [allRecords]);
+	const effectiveFilteredData = useMemo(() => {
+		if (!hasManualFilter && searchQuery.trim().length === 0) return allRecords;
+		return filteredData;
+	}, [allRecords, filteredData, hasManualFilter, searchQuery]);
 
 	useEffect(() => {
 		return () => {
@@ -50,6 +54,7 @@ export default function HRAttendance() {
 	const applyFilters = () => {
 		if (isApplying) return;
 		setIsApplying(true);
+		setHasManualFilter(true);
 
 		let result = allRecords;
 		if (selectedDepartment !== "All Departments")
@@ -67,9 +72,9 @@ export default function HRAttendance() {
 	const finalData = useMemo(
 		() =>
 			statusFilter === "All"
-				? filteredData
-				: filteredData.filter((r) => r.status === statusFilter),
-		[filteredData, statusFilter]
+				? effectiveFilteredData
+				: effectiveFilteredData.filter((r) => r.status === statusFilter),
+		[effectiveFilteredData, statusFilter]
 	);
 
 	const departmentOptions = useMemo(
@@ -112,6 +117,7 @@ export default function HRAttendance() {
 			key: "id" as keyof AttendanceRecord,
 			header: "",
 			hideHeaderOnMobile: true,
+			hideOnMobile: true,
 			width: "50px",
 			render: (item: AttendanceRecord) => (
 				<input
@@ -175,7 +181,8 @@ export default function HRAttendance() {
 		}, 0);
 	};
 
-	if (isLoading) return <HrDashboardAttendanceSkeleton />;
+	if (isLoading || (isFetching && allRecords.length === 0))
+		return <HrDashboardAttendanceSkeleton />;
 
 	return (
 		<div className="w-full mx-auto space-y-6">
@@ -227,7 +234,13 @@ export default function HRAttendance() {
 					<SearchBar
 						data={allRecords}
 						searchKeys={["name", "department", "location", "status"]}
-						onFilter={setFilteredData}
+						onFilter={(next) => {
+							setFilteredData(next);
+						}}
+						onQueryChange={(q) => {
+							setSearchQuery(q);
+							setHasManualFilter((previous) => previous || q.trim().length > 0);
+						}}
 						className="w-full lg:max-w-md"
 					/>
 

@@ -41,6 +41,15 @@ export const useCreateHrShift = () => {
 export const useUpdateHrShift = () => {
 	const qc = useQueryClient();
 
+	const formatMinutesDuration = (value: unknown) => {
+		const minutes = Number(value);
+		if (!Number.isFinite(minutes) || minutes <= 0) return "";
+		const h = Math.floor(minutes / 60);
+		const m = Math.round(minutes % 60);
+		if (m === 0) return `${h}h`;
+		return `${h}h ${m}`;
+	};
+
 	return useMutation({
 		mutationFn: ({
 			id,
@@ -58,15 +67,44 @@ export const useUpdateHrShift = () => {
 
 			qc.setQueriesData<HrShift[]>({ queryKey: ["hr-shifts"] }, (previous) => {
 				if (!previous) return previous;
+				const isDefaultUpdate =
+					typeof (input as any).isDefault === "boolean"
+						? Boolean((input as any).isDefault)
+						: null;
+
 				return previous.map((s) =>
 					String(s.id) === String(id)
 						? {
 								...s,
 								name: input.name ?? s.name,
+								type: (input as any).type ?? s.type,
+								branch: (input as any).locationName ?? s.branch,
 								timeStart: input.startTime ?? s.timeStart,
 								timeEnd: input.endTime ?? s.timeEnd,
+								duration:
+									typeof (input as any).durationMinutes === "number"
+										? formatMinutesDuration((input as any).durationMinutes)
+										: s.duration,
+								employees:
+									typeof (input as any).employeeCount === "number"
+										? (input as any).employeeCount
+										: s.employees,
+								status:
+									typeof (input as any).active === "boolean"
+										? (input as any).active
+											? "Active"
+											: "Inactive"
+										: s.status,
+								active:
+									typeof (input as any).active === "boolean"
+										? Boolean((input as any).active)
+										: s.active,
+								isDefault:
+									isDefaultUpdate === null ? s.isDefault : isDefaultUpdate,
 							}
-						: s
+						: isDefaultUpdate === true
+							? { ...s, isDefault: false }
+							: s
 				);
 			});
 

@@ -21,7 +21,7 @@ import InviteEmployeeModal from "../hr-dashboard/employees/InviteEmployeeModal";
 const hrMenuItems = [
 	{ to: "/hr-dashboard", icon: Home, label: "Dashboard" },
 	{ to: "/hr-dashboard/employees", icon: Users, label: "Employees" },
-	{ to: "/hr-dashboard/shifts", icon: Users, label: "Shifts" },
+	{ to: "/hr-dashboard/shifts", icon: CalendarSync, label: "Shifts" },
 	{ to: "/hr-dashboard/attendance", icon: Calendar, label: "Attendance" },
 	{ to: "/hr-dashboard/requests", icon: Briefcase, label: "Requests" },
 	{ to: "/hr-dashboard/reports", icon: FileText, label: "Reports" },
@@ -92,7 +92,7 @@ export default function Sidebar() {
 
 	return (
 		<>
-			{/* Hide sidebar completely while showing logout confirm (so it doesn't appear behind the modal). */}
+			{/* Hide sidebar completely while showing logout confirm (full-screen logout modal). */}
 			{!showLogoutConfirm ? (
 				<>
 					{/* Tablet overlay panel (md -> <xl). Rail stays visible underneath. */}
@@ -102,14 +102,14 @@ export default function Sidebar() {
 						}`}
 					>
 						<div
-							className={`absolute inset-0 bg-black/40 transition-opacity duration-200 ${
+							className={`absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-200 ${
 								isOpen ? "opacity-100" : "opacity-0"
 							}`}
 							onClick={close}
 						/>
 
 						<div
-							className={`absolute left-0 inset-y-0 w-64 bg-white border-r border-gray-100 transition-transform duration-300 ease-in-out ${
+							className={`absolute left-0 inset-y-0 w-64 bg-slate-100/80 backdrop-blur-md border-r border-gray-100 transition-transform duration-300 ease-in-out ${
 								isOpen ? "translate-x-0" : "-translate-x-full"
 							}`}
 							onClick={(event) => event.stopPropagation()}
@@ -195,14 +195,14 @@ export default function Sidebar() {
 					{/* Rail on tablet + full sidebar on desktop; off-canvas on mobile */}
 					<aside
 						className={`
-          fixed inset-y-0 left-0 bg-white border-r border-gray-100 z-40
+          fixed inset-y-0 left-0 bg-slate-100/80 backdrop-blur-md border-r border-gray-100 z-40
           transition-transform duration-300 ease-in-out
 
           ${isOpen ? "translate-x-0" : "-translate-x-full"}
           w-64
 
           md:sticky md:top-0 md:h-screen  md:translate-x-0 md:w-20
-          xl:w-64 xl:h-screen 
+          xl:w-64 xl:h-screen
         `}
 					>
 						<div className="flex flex-col h-full min-h-0">
@@ -292,7 +292,7 @@ export default function Sidebar() {
 					{isOpen && (
 						<div
 							onClick={close}
-							className="fixed inset-0 bg-black/40 z-30 md:hidden"
+							className="fixed inset-0 bg-black/40 backdrop-blur-sm z-30 md:hidden"
 						/>
 					)}
 				</>

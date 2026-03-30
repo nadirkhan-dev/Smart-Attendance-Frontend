@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react";
 import { useRouter, useRouterState } from "@tanstack/react-router";
-import Skeleton from "../../components/common/Skeleton";
 import {
 	useEmployeeAttendanceCalendar,
 	type AttendanceCalendarEvent,
 } from "../../store/hr-dashboard/hrAttendance.store";
+import { HrDashboardHistorySkeleton } from "../../components/hr-dashboard/skeletons/HrDashboardSkeletons";
 
 type AttendanceStatus = "present" | "late" | "wfh" | "absent" | null;
 
@@ -20,6 +20,8 @@ type AttendanceRecord = {
 	duration: string;
 	location: string;
 	status: "LATE" | "ON TIME" | "ABSENT" | "WFH";
+	sortTimestamp: number;
+	rowKey: string;
 };
 
 const DOT_COLORS: Record<Exclude<AttendanceStatus, null>, string> = {
@@ -111,6 +113,8 @@ const FALLBACK_RECORDS: AttendanceRecord[] = [
 		duration: "0h 24m",
 		location: "Main Office",
 		status: "LATE",
+		sortTimestamp: new Date("Mar 24, 2026").getTime(),
+		rowKey: "fallback-2026-03-24",
 	},
 	{
 		date: "Mar 16, 2026",
@@ -119,6 +123,8 @@ const FALLBACK_RECORDS: AttendanceRecord[] = [
 		duration: "0h 9m",
 		location: "Main Office",
 		status: "ON TIME",
+		sortTimestamp: new Date("Mar 16, 2026").getTime(),
+		rowKey: "fallback-2026-03-16",
 	},
 	{
 		date: "Mar 13, 2026",
@@ -127,105 +133,10 @@ const FALLBACK_RECORDS: AttendanceRecord[] = [
 		duration: "20h 0m",
 		location: "Main Office",
 		status: "LATE",
+		sortTimestamp: new Date("Mar 13, 2026").getTime(),
+		rowKey: "fallback-2026-03-13",
 	},
 ];
-
-function HistorySkeleton() {
-	return (
-		<div className="min-h-screen bg-slate-50 font-sans" aria-busy="true">
-			<div className="mx-auto px-4 sm:px-6 py-8 space-y-6">
-				<div className="flex flex-col gap-4">
-					<div className="inline-flex w-fit items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 shadow-sm">
-						<Skeleton className="h-4 w-4 rounded" />
-						<Skeleton className="h-4 w-10 rounded" />
-					</div>
-
-					<div className="flex items-center gap-3">
-						<Skeleton className="h-10 w-10 rounded-full" />
-						<div className="space-y-2">
-							<Skeleton className="h-6 w-44 rounded" />
-							<Skeleton className="h-3 w-24 rounded" />
-						</div>
-					</div>
-				</div>
-
-				<div className="border-b border-slate-200 flex gap-6">
-					<Skeleton className="h-5 w-20 rounded" />
-					<Skeleton className="h-5 w-16 rounded" />
-				</div>
-
-				<div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-					<div className="lg:col-span-2 bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
-						<div className="flex items-center justify-center gap-6 mb-5">
-							<Skeleton className="h-7 w-7 rounded-full" />
-							<Skeleton className="h-5 w-28 rounded" />
-							<Skeleton className="h-7 w-7 rounded-full" />
-						</div>
-
-						<div className="grid grid-cols-7 mb-2 gap-1">
-							{Array.from({ length: 7 }).map((_, index) => (
-								<Skeleton key={index} className="h-4 w-full rounded" />
-							))}
-						</div>
-
-						<div className="grid grid-cols-7 gap-1">
-							{Array.from({ length: 35 }).map((_, index) => (
-								<Skeleton key={index} className="aspect-square rounded-xl" />
-							))}
-						</div>
-
-						<div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap gap-4">
-							{Array.from({ length: 4 }).map((_, index) => (
-								<div key={index} className="flex items-center gap-2">
-									<Skeleton className="h-2 w-2 rounded-full" />
-									<Skeleton className="h-3 w-16 rounded" />
-								</div>
-							))}
-						</div>
-					</div>
-
-					<div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
-						<Skeleton className="h-5 w-40 rounded mb-5" />
-						<div className="space-y-4">
-							{Array.from({ length: 4 }).map((_, index) => (
-								<div key={index} className="flex items-start gap-3">
-									<Skeleton className="h-4 w-4 rounded" />
-									<div className="space-y-2">
-										<Skeleton className="h-3 w-20 rounded" />
-										<Skeleton className="h-4 w-28 rounded" />
-									</div>
-								</div>
-							))}
-						</div>
-						<div className="mt-5">
-							<Skeleton className="h-6 w-24 rounded-full" />
-						</div>
-					</div>
-				</div>
-
-				<div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-					<div className="px-5 py-3.5 border-b border-slate-100 flex gap-4">
-						{Array.from({ length: 6 }).map((_, index) => (
-							<Skeleton key={index} className="h-3 w-20 rounded" />
-						))}
-					</div>
-					<div className="divide-y divide-slate-50">
-						{Array.from({ length: 6 }).map((_, rowIndex) => (
-							<div key={rowIndex} className="px-5 py-3.5 flex gap-4">
-								<Skeleton className="h-4 w-24 rounded" />
-								<Skeleton className="h-4 w-20 rounded" />
-								<Skeleton className="h-4 w-20 rounded" />
-								<Skeleton className="h-4 w-20 rounded" />
-								<Skeleton className="h-4 w-28 rounded" />
-								<Skeleton className="h-5 w-16 rounded-full" />
-							</div>
-						))}
-					</div>
-				</div>
-			</div>
-		</div>
-	);
-}
 
 export default function HrHistory() {
 	const router = useRouter();
@@ -251,8 +162,11 @@ export default function HrHistory() {
 		}
 	}, [monthIndex, year]);
 
-	const { data: calendarEvents = [], isLoading: calendarLoading } =
-		useEmployeeAttendanceCalendar(employeeId, year, monthIndex + 1);
+	const {
+		data: calendarEvents = [],
+		isLoading: calendarLoading,
+		isFetching: calendarFetching,
+	} = useEmployeeAttendanceCalendar(employeeId, year, monthIndex + 1);
 
 	const records = useMemo(() => {
 		const formatDate = (date: Date) =>
@@ -263,31 +177,43 @@ export default function HrHistory() {
 			});
 
 		const formatTime = (value?: string | null) => {
-			if (!value) return "â€”";
+			if (!value) return "-";
 			const d = new Date(value);
-			if (Number.isNaN(d.getTime())) return "â€”";
+			if (Number.isNaN(d.getTime())) return "-";
 			return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 		};
 
 		const calcDuration = (inT?: string | null, outT?: string | null) => {
-			if (!inT || !outT) return "â€”";
+			if (!inT || !outT) return "-";
 			const inDate = new Date(inT);
 			const outDate = new Date(outT);
 			if (Number.isNaN(inDate.getTime()) || Number.isNaN(outDate.getTime()))
-				return "â€”";
+				return "-";
 			const diff = outDate.getTime() - inDate.getTime();
-			if (!Number.isFinite(diff) || diff <= 0) return "â€”";
+			if (!Number.isFinite(diff) || diff <= 0) return "-";
 			const h = Math.floor(diff / 3600000);
 			const m = Math.floor((diff % 3600000) / 60000);
 			return `${h}h ${m}m`;
 		};
 
 		const mapped = (calendarEvents as AttendanceCalendarEvent[])
-			.map((event) => {
+			.map((event, index) => {
 				const rawDate =
 					event.checkInTime ?? event.checkOutTime ?? (event as any).date;
 				const d = rawDate ? new Date(rawDate) : null;
 				if (!d || Number.isNaN(d.getTime())) return null;
+
+				const checkInTimestamp = event.checkInTime
+					? new Date(event.checkInTime).getTime()
+					: Number.NaN;
+				const checkOutTimestamp = event.checkOutTime
+					? new Date(event.checkOutTime).getTime()
+					: Number.NaN;
+				const sortTimestamp = Number.isFinite(checkInTimestamp)
+					? checkInTimestamp
+					: Number.isFinite(checkOutTimestamp)
+						? checkOutTimestamp
+						: d.getTime();
 
 				const isWfh = Boolean((event as any).workFromHome);
 				const rawStatus = String((event as any).status ?? "").toUpperCase();
@@ -313,11 +239,19 @@ export default function HrHistory() {
 					duration: calcDuration(event.checkInTime, event.checkOutTime),
 					location: String(location),
 					status,
+					sortTimestamp,
+					rowKey: `${(event as any).id ?? (event as any)._id ?? "event"}-${sortTimestamp}-${event.checkInTime ?? ""}-${event.checkOutTime ?? ""}-${index}`,
 				} satisfies AttendanceRecord;
 			})
 			.filter(Boolean) as AttendanceRecord[];
 
-		return mapped.length ? mapped : FALLBACK_RECORDS;
+		const sorted = mapped.slice().sort((a, b) => {
+			const aTs = Number.isFinite(a.sortTimestamp) ? a.sortTimestamp : 0;
+			const bTs = Number.isFinite(b.sortTimestamp) ? b.sortTimestamp : 0;
+			return bTs - aTs;
+		});
+
+		return sorted.length ? sorted : FALLBACK_RECORDS;
 	}, [calendarEvents]);
 
 	const calendarData = useMemo(
@@ -375,11 +309,14 @@ export default function HrHistory() {
 	const displayName = employeeName || "Employee";
 	const initials = initialsFromName(displayName);
 
-	return calendarLoading ? (
-		<HistorySkeleton />
+	const showSkeleton =
+		calendarLoading || (calendarFetching && calendarEvents.length === 0);
+
+	return showSkeleton ? (
+		<HrDashboardHistorySkeleton />
 	) : (
 		<div className="min-h-screen bg-slate-50 font-sans">
-			<div className="mx-auto  ">
+			<div className="mx-auto   pb-10">
 				{/* Header */}
 				<div className="flex flex-wrap items-center gap-4 mb-6">
 					<button
@@ -695,7 +632,7 @@ export default function HrHistory() {
 									<tbody>
 										{records.map((record) => (
 											<tr
-												key={record.date}
+												key={record.rowKey}
 												className="border-b border-slate-50 hover:bg-slate-50/70 transition-colors"
 											>
 												<td className="px-5 py-3.5 text-sm text-slate-600 font-medium">

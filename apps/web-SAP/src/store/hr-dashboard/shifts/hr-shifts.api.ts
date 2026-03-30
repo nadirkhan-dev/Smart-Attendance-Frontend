@@ -47,15 +47,26 @@ function toHrShiftStats(input: any): HrShiftStats {
 	};
 }
 
-function normalizeShiftType(value: unknown): HrShiftType {
-	switch (String(value)) {
+function inferShiftTypeFromName(value: unknown): HrShiftType | null {
+	const name = String(value ?? "").trim().toLowerCase();
+	if (!name) return null;
+	if (name.includes("morning")) return "Morning";
+	if (name.includes("evening")) return "Evening";
+	if (name.includes("night")) return "Night";
+	if (name.includes("flex")) return "Flexible";
+	return null;
+}
+
+function normalizeShiftType(value: unknown, shiftName?: unknown): HrShiftType {
+	const inferred = inferShiftTypeFromName(shiftName);
+	switch (String(value ?? "")) {
 		case "Morning":
 		case "Evening":
 		case "Night":
 		case "Flexible":
 			return value as HrShiftType;
 		default:
-			return "Flexible";
+			return inferred ?? "Flexible";
 	}
 }
 
@@ -66,6 +77,33 @@ function normalizeShiftStatus(value: unknown): HrShiftStatus {
 	return "Active";
 }
 
+function formatMinutesDuration(value: unknown): string {
+	const minutes = Number(value);
+	if (!Number.isFinite(minutes) || minutes <= 0) return "";
+	const h = Math.floor(minutes / 60);
+	const m = Math.round(minutes % 60);
+	if (m === 0) return `${h}h`;
+	return `${h}h ${m}`;
+}
+
+function durationFromTimes(start: unknown, end: unknown): string {
+	const startStr = typeof start === "string" ? start : "";
+	const endStr = typeof end === "string" ? end : "";
+	if (!startStr || !endStr) return "";
+
+	const matchStart = startStr.match(/^(\d{1,2}):(\d{2})/);
+	const matchEnd = endStr.match(/^(\d{1,2}):(\d{2})/);
+	if (!matchStart || !matchEnd) return "";
+
+	const startMinutes = Number(matchStart[1]) * 60 + Number(matchStart[2]);
+	const endMinutes = Number(matchEnd[1]) * 60 + Number(matchEnd[2]);
+	if (!Number.isFinite(startMinutes) || !Number.isFinite(endMinutes)) return "";
+
+	const diff = endMinutes - startMinutes;
+	if (diff <= 0) return "";
+	return formatMinutesDuration(diff);
+}
+
 function toHrShift(input: any): HrShift {
 	const id = input?.id ?? input?._id ?? input?.shiftId ?? input?.uuid ?? "";
 	const name =
@@ -73,6 +111,7 @@ function toHrShift(input: any): HrShift {
 	const branch =
 		input?.branch?.name ??
 		input?.branch ??
+		input?.locationName ??
 		input?.location ??
 		input?.office ??
 		"";
@@ -84,15 +123,34 @@ function toHrShift(input: any): HrShift {
 		"";
 	const end =
 		input?.timeEnd ?? input?.endTime ?? input?.end_time ?? input?.to ?? "";
-	const duration = input?.duration ?? input?.shiftDuration ?? "";
+	const duration =
+		input?.duration ??
+		input?.shiftDuration ??
+		formatMinutesDuration(
+			input?.durationMinutes ??
+				input?.duration_minutes ??
+				input?.durationMins ??
+				undefined
+		) ??
+		durationFromTimes(start, end) ??
+		"";
 	const employees =
 		input?.employees ??
+		input?.employeeCount ??
+		input?._count?.users ??
 		input?.employeesAssigned ??
 		input?.assignedEmployees ??
 		input?.assignedEmployeesCount ??
 		0;
 	const status = input?.status ?? input?.active ?? input?.isActive ?? "Active";
 	const type = input?.type ?? input?.shiftType ?? "Flexible";
+	const isDefault =
+		input?.isDefault ??
+		input?.is_default ??
+		input?.default ??
+		input?.defaultShift ??
+		input?.isDefaultShift ??
+		false;
 	const breakDurationMinutes =
 		input?.breakDurationMinutes ??
 		input?.break_duration_minutes ??
@@ -104,16 +162,20 @@ function toHrShift(input: any): HrShift {
 		input?.lateMinutes ??
 		undefined;
 
+	const normalizedStatus = normalizeShiftStatus(status);
+
 	return {
 		id,
 		name,
-		type: normalizeShiftType(type),
-		branch: String(branch ?? ""),
+		type: normalizeShiftType(type, name),
+		isDefault: Boolean(isDefault),
+		active: normalizedStatus === "Active",
+		branch: String(branch ?? "") || "Main Office",
 		timeStart: String(start ?? ""),
 		timeEnd: String(end ?? ""),
 		duration: String(duration ?? ""),
 		employees: Number(employees) || 0,
-		status: normalizeShiftStatus(status),
+		status: normalizedStatus,
 		breakDurationMinutes:
 			breakDurationMinutes === undefined
 				? undefined

@@ -21,6 +21,7 @@ export function Dropdown<TMonth extends string = string>({
 }: DropdownProps<TMonth>) {
 	const [open, setOpen] = useState(false);
 	const dropdownRef = useRef<HTMLDivElement>(null);
+	const labelFor = (value: TMonth) => (displayLabel ? displayLabel(value) : value);
 
 	// Close dropdown when clicking outside
 	useEffect(() => {
@@ -46,33 +47,54 @@ export function Dropdown<TMonth extends string = string>({
 		>
 			{/* Selected value */}
 			<button
+				type="button"
 				onClick={() => setOpen((prev) => !prev)}
-				className={`cursor-pointer w-full grid grid-cols-[1fr_auto_1fr] items-center px-4 py-2 rounded-lg bg-gray-200 text-gray-700 shadow-sm hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-primary ${
+				onKeyDown={(event) => {
+					if (event.key === "Escape") setOpen(false);
+				}}
+				aria-haspopup="listbox"
+				aria-expanded={open}
+				className={`cursor-pointer w-full h-10 grid grid-cols-[1fr_auto_1fr] items-center px-4 rounded-full border shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-black/30 transition-colors ${
+					open
+						? "bg-slate-900 text-white border-slate-900"
+						: "bg-white text-slate-900 border-gray-200 hover:bg-gray-50"
+				} ${
 					buttonClassName ?? ""
 				}`}
 			>
 				<span aria-hidden="true" />
 				<span className="min-w-0 truncate justify-self-center">
-					{displayLabel ? displayLabel(selectedMonth) : selectedMonth}
+					{labelFor(selectedMonth)}
 				</span>
-				<ChevronDown className="w-4 h-4 text-gray-700 justify-self-end" />
+				<ChevronDown
+					className={`w-4 h-4 justify-self-end transition-transform ${
+						open ? "text-white/90 rotate-180" : "text-slate-600"
+					}`}
+				/>
 			</button>
 
 			{/* Options */}
 			{open && (
-				<ul className="absolute z-10 mt-1 w-full bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-auto">
+				<ul
+					role="listbox"
+					className="absolute z-30 mt-2 w-full bg-white border border-gray-200 rounded-2xl shadow-xl max-h-60 overflow-auto p-1"
+				>
 					{months.map((month) => (
 						<li
 							key={month}
+							role="option"
+							aria-selected={month === selectedMonth}
 							onClick={() => {
 								setSelectedMonth(month);
 								setOpen(false);
 							}}
-							className={`px-4 py-2 cursor-pointer hover:bg-gray-200 ${
-								month === selectedMonth ? "bg-primary" : ""
+							className={`px-3 py-2 cursor-pointer rounded-xl text-sm transition-colors ${
+								month === selectedMonth
+									? "bg-gray-100 text-gray-900 font-semibold"
+									: "text-gray-700 hover:bg-gray-100"
 							}`}
 						>
-							{month}
+							{labelFor(month)}
 						</li>
 					))}
 				</ul>

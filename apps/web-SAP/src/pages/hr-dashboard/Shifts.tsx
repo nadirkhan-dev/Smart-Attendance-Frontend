@@ -1,7 +1,9 @@
 ﻿import { useMemo, useState, type ChangeEvent } from "react";
 import { useEffect } from "react";
+import { useCallback, useRef } from "react";
+import { createPortal } from "react-dom";
 import toast from "react-hot-toast";
-import { Trash2 } from "lucide-react";
+import { BadgeCheck, MoreVertical, Trash2 } from "lucide-react";
 import Button from "../../components/common/Button";
 import { Dropdown } from "../../components/common/Dropdown";
 import Modal from "../../components/common/Modal";
@@ -11,7 +13,6 @@ import InviteEmployeeModal from "../../components/hr-dashboard/employees/InviteE
 import { HrDashboardShiftsSkeleton } from "../../components/hr-dashboard/skeletons/HrDashboardSkeletons";
 import {
 	useCreateHrShift,
-	useDeleteHrShift,
 	useHrShiftStats,
 	useHrShifts,
 	useUpdateHrShift,
@@ -28,6 +29,41 @@ type Shift = HrShift;
 
 type ShiftOverride = Partial<Pick<Shift, "branch" | "type">>;
 type ShiftOverrides = Record<string, ShiftOverride>;
+
+function formatDurationFromMinutes(minutesValue: unknown): string {
+	const minutes = Number(minutesValue);
+	if (!Number.isFinite(minutes) || minutes <= 0) return "—";
+	const h = Math.floor(minutes / 60);
+	const m = Math.round(minutes % 60);
+	if (m === 0) return `${h}h`;
+	return `${h}h ${m}`;
+}
+
+function parseDurationToMinutes(value: unknown): number | null {
+	if (typeof value !== "string") return null;
+	const match = value
+		.trim()
+		.match(/(\d+)\s*h(?:\s*(\d+)(?:\s*m)?)?/i);
+	if (!match) return null;
+	const h = Number(match[1]);
+	const m = match[2] === undefined ? 0 : Number(match[2]);
+	if (!Number.isFinite(h) || !Number.isFinite(m)) return null;
+	return h * 60 + m;
+}
+
+function minutesFromTimeRange(start: unknown, end: unknown): number | null {
+	const startStr = typeof start === "string" ? start : "";
+	const endStr = typeof end === "string" ? end : "";
+	const matchStart = startStr.match(/^(\d{1,2}):(\d{2})/);
+	const matchEnd = endStr.match(/^(\d{1,2}):(\d{2})/);
+	if (!matchStart || !matchEnd) return null;
+
+	const startMinutes = Number(matchStart[1]) * 60 + Number(matchStart[2]);
+	const endMinutes = Number(matchEnd[1]) * 60 + Number(matchEnd[2]);
+	if (!Number.isFinite(startMinutes) || !Number.isFinite(endMinutes)) return null;
+	const diff = endMinutes - startMinutes;
+	return diff > 0 ? diff : null;
+}
 
 function applyShiftOverride(shift: Shift, override?: ShiftOverride): Shift {
 	if (!override) return shift;
@@ -51,9 +87,15 @@ function formatShiftNameForDisplay(name: string): string {
 const shiftColumns = ({
 	onEdit,
 	onDelete,
+	onSetActive,
+	onSetDefault,
+	isDefault,
 }: {
 	onEdit: (shift: Shift) => void;
 	onDelete: (shift: Shift) => void;
+	onSetActive: (shift: Shift, active: boolean) => void;
+	onSetDefault: (shift: Shift) => void;
+	isDefault: (shift: Shift) => boolean;
 }): Column<Shift>[] => [
 	{
 		key: "name",
@@ -63,9 +105,22 @@ const shiftColumns = ({
 				<div className="w-9 h-9 rounded-xl bg-teal-500 flex items-center justify-center shrink-0 shadow-sm">
 					<ClockIcon className="w-4 h-4 text-white" />
 				</div>
-				<span className="font-semibold text-gray-800 whitespace-nowrap">
-					{formatShiftNameForDisplay(shift.name)}
-				</span>
+				<div className="min-w-0">
+					<div className="flex items-center gap-2 whitespace-nowrap">
+						<div className="font-semibold text-gray-800">
+							{formatShiftNameForDisplay(shift.name)}
+						</div>
+						{isDefault(shift) ? (
+							<span className="inline-flex items-center gap-1 rounded-full bg-gray-100 text-gray-600 px-2 py-0.5 text-[11px] font-semibold">
+								<BadgeCheck className="w-3 h-3" />
+								Default
+							</span>
+						) : null}
+					</div>
+					<div className="text-[11px] text-gray-400 font-medium truncate max-w-[16rem]">
+						ID: {String(shift.id)}
+					</div>
+				</div>
 			</div>
 		),
 	},
@@ -98,6 +153,7 @@ const shiftColumns = ({
 	{
 		key: "duration",
 		header: "Duration",
+		align: "center",
 		render: (shift) => (
 			<span className="text-gray-600 font-semibold">{shift.duration}</span>
 		),
@@ -133,34 +189,22 @@ const shiftColumns = ({
 		align: "right",
 		render: (shift) => (
 			<div className="flex items-center justify-end gap-1 opacity-60 hover:opacity-100 transition-opacity">
-				{(
-					[
-						{
-							icon: <EditIcon />,
-							title: "Edit",
-							onClick: () => onEdit(shift),
-						},
-						{
-							icon: <TrashIcon />,
-							title: "Delete",
-							onClick: () => onDelete(shift),
-						},
-					] satisfies {
-						icon: JSX.Element;
-						title: string;
-						onClick?: () => void;
-					}[]
-				).map((action) => (
-					<button
-						key={action.title}
-						title={action.title}
-						className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
-						type="button"
-						onClick={action.onClick}
-					>
-						{action.icon}
-					</button>
-				))}
+				<button
+					title="Edit"
+					className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
+					type="button"
+					onClick={() => onEdit(shift)}
+				>
+					<EditIcon />
+				</button>
+
+				<ShiftActionsMenu
+					shift={shift}
+					onSetActive={onSetActive}
+					onDeactivate={onDelete}
+					onSetDefault={onSetDefault}
+					isDefault={isDefault(shift)}
+				/>
 			</div>
 		),
 	},
@@ -459,21 +503,182 @@ function CreateShiftContent({
 	);
 }
 
-function TrashIcon() {
+function ShiftActionsMenu({
+	shift,
+	onSetActive,
+	onDeactivate,
+	onSetDefault,
+	isDefault,
+}: {
+	shift: Shift;
+	onSetActive: (shift: Shift, active: boolean) => void;
+	onDeactivate: (shift: Shift) => void;
+	onSetDefault: (shift: Shift) => void;
+	isDefault: boolean;
+}) {
+	const [open, setOpen] = useState(false);
+	const dropdownRef = useRef<HTMLDivElement>(null);
+	const menuRef = useRef<HTMLDivElement>(null);
+	const buttonRef = useRef<HTMLButtonElement>(null);
+	const [menuPosition, setMenuPosition] = useState<{
+		top: number;
+		left: number;
+		placement: "top" | "bottom";
+	} | null>(null);
+
+	const updateMenuPosition = useCallback(() => {
+		const anchor = buttonRef.current;
+		const menu = menuRef.current;
+		if (!anchor || !menu) return;
+
+		const rect = anchor.getBoundingClientRect();
+		const menuRect = menu.getBoundingClientRect();
+		const menuWidth = menuRect.width || 160;
+		const menuHeight = menuRect.height || 140;
+		const gap = 8;
+		const viewportPadding = 8;
+
+		const spaceBelow = window.innerHeight - rect.bottom;
+		const placement: "top" | "bottom" =
+			spaceBelow >= menuHeight + gap ? "bottom" : "top";
+
+		const desiredTop =
+			placement === "bottom" ? rect.bottom + gap : rect.top - menuHeight - gap;
+		const desiredLeft = rect.right - menuWidth;
+
+		const clampedTop = Math.max(
+			viewportPadding,
+			Math.min(desiredTop, window.innerHeight - menuHeight - viewportPadding)
+		);
+		const clampedLeft = Math.max(
+			viewportPadding,
+			Math.min(desiredLeft, window.innerWidth - menuWidth - viewportPadding)
+		);
+
+		setMenuPosition({ top: clampedTop, left: clampedLeft, placement });
+	}, []);
+
+	useEffect(() => {
+		const handleClickOutside = (event: MouseEvent) => {
+			const target = event.target as Node;
+
+			const clickedInsideTrigger =
+				dropdownRef.current?.contains(target) ?? false;
+			const clickedInsideMenu = menuRef.current?.contains(target) ?? false;
+
+			if (!clickedInsideTrigger && !clickedInsideMenu) {
+				setOpen(false);
+			}
+		};
+
+		document.addEventListener("mousedown", handleClickOutside);
+		return () => document.removeEventListener("mousedown", handleClickOutside);
+	}, []);
+
+	useEffect(() => {
+		if (!open) return;
+
+		queueMicrotask(() => updateMenuPosition());
+
+		const handleReposition = () => updateMenuPosition();
+		window.addEventListener("resize", handleReposition);
+		window.addEventListener("scroll", handleReposition, true);
+
+		return () => {
+			window.removeEventListener("resize", handleReposition);
+			window.removeEventListener("scroll", handleReposition, true);
+		};
+	}, [open, updateMenuPosition]);
+
 	return (
-		<svg
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			strokeWidth={1.8}
-			className="cursor-pointer w-4 h-4"
-		>
-			<path d="M3 6h18" />
-			<path d="M8 6V4h8v2" />
-			<path d="M6 6l1 16h10l1-16" />
-			<path d="M10 11v6" />
-			<path d="M14 11v6" />
-		</svg>
+		<div className="relative flex justify-end" ref={dropdownRef}>
+			<button
+				type="button"
+				ref={buttonRef}
+				onClick={(event) => {
+					event.preventDefault();
+					event.stopPropagation();
+					setOpen((previous) => !previous);
+				}}
+				aria-haspopup="menu"
+				aria-expanded={open}
+				className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl transition-colors hover:bg-slate-100 active:bg-slate-200"
+				title="Actions"
+			>
+				<MoreVertical className="w-4 h-4 text-gray-500" />
+			</button>
+
+			{open && typeof document !== "undefined"
+				? createPortal(
+						<div
+							ref={menuRef}
+							onMouseDown={(event) => {
+								event.preventDefault();
+								event.stopPropagation();
+							}}
+							onClick={(event) => {
+								event.preventDefault();
+								event.stopPropagation();
+							}}
+							style={{
+								position: "fixed",
+								top: menuPosition?.top ?? -9999,
+								left: menuPosition?.left ?? -9999,
+							}}
+							className="w-40 bg-white border border-gray-300 rounded-lg shadow-lg z-[9999] overflow-hidden"
+							role="menu"
+							aria-label="Shift actions"
+							data-placement={menuPosition?.placement}
+						>
+							<button
+								className="cursor-pointer w-full text-left px-3 py-2 hover:bg-gray-100 text-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+								type="button"
+								disabled={shift.status === "Active"}
+								onClick={(event) => {
+									event.preventDefault();
+									event.stopPropagation();
+									if (shift.status === "Active") return;
+									onSetActive(shift, true);
+									setOpen(false);
+								}}
+							>
+								Active
+							</button>
+
+							<button
+								className="cursor-pointer w-full text-left px-3 py-2 text-red-600 hover:bg-red-50 text-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+								type="button"
+								disabled={shift.status !== "Active"}
+								onClick={(event) => {
+									event.preventDefault();
+									event.stopPropagation();
+									if (shift.status !== "Active") return;
+									onDeactivate(shift);
+									setOpen(false);
+								}}
+							>
+								Inactive
+							</button>
+
+							<button
+								className="cursor-pointer w-full text-left px-3 py-2 hover:bg-gray-100 text-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+								type="button"
+								disabled={isDefault}
+								onClick={(event) => {
+									event.preventDefault();
+									event.stopPropagation();
+									if (isDefault) return;
+									onSetDefault(shift);
+									setOpen(false);
+								}}
+							>
+								Default
+							</button>
+						</div>,
+						document.body
+				  )
+				: null}
+		</div>
 	);
 }
 
@@ -552,14 +757,20 @@ function ShiftDetailContent({
 	};
 
 	const saveEdit = async () => {
+		const computedMinutes =
+			minutesFromTimeRange(draft.startTime, draft.endTime) ??
+			parseDurationToMinutes(duration) ??
+			0;
+		const durationDisplay = formatDurationFromMinutes(computedMinutes);
+
 		const next = {
 			shiftName: draft.shiftName.trim() || shiftName,
-			location,
+			location: draft.location.trim() || location,
 			shiftType: draft.shiftType as ShiftType,
 			status: draft.status as ShiftStatus,
 			startTime: draft.startTime,
 			endTime: draft.endTime,
-			duration: draft.duration,
+			duration: durationDisplay,
 			employeesAssigned: Number(draft.employeesAssigned) || 0,
 			breakDurationMinutes: Number(draft.breakDurationMinutes) || 0,
 			lateThresholdMinutes: Number(draft.lateThresholdMinutes) || 0,
@@ -579,6 +790,12 @@ function ShiftDetailContent({
 			setIsSaving(false);
 		}
 	};
+
+	const computedMinutes =
+		minutesFromTimeRange(draft.startTime, draft.endTime) ??
+		parseDurationToMinutes(duration) ??
+		0;
+	const durationDisplay = formatDurationFromMinutes(computedMinutes);
 
 	return (
 		<div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl overflow-hidden z-10">
@@ -605,10 +822,10 @@ function ShiftDetailContent({
 			<div className="px-7 py-6">
 				<div className="mb-5">
 					{isEditing ? (
-						<>
-							<label className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">
-								Shift Name
-							</label>
+					<>
+						<label className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">
+							Shift Name
+						</label>
 							<input
 								value={draft.shiftName}
 								onChange={(e: ChangeEvent<HTMLInputElement>) =>
@@ -617,9 +834,17 @@ function ShiftDetailContent({
 								placeholder="Shift name"
 								className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-black"
 							/>
-							<p className="text-xs text-slate-400 font-medium mt-2">
-								{location || "—"}
-							</p>
+							<label className="block text-xs font-semibold text-slate-500 mt-4 mb-1.5 uppercase tracking-wide">
+								Branch
+							</label>
+							<input
+								value={draft.location}
+								onChange={(e: ChangeEvent<HTMLInputElement>) =>
+									setDraft((p) => ({ ...p, location: e.target.value }))
+								}
+								placeholder="Branch / location"
+								className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-black"
+							/>
 						</>
 					) : (
 						<>
@@ -670,17 +895,33 @@ function ShiftDetailContent({
 						<p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
 							Status
 						</p>
-						<div className="flex items-center gap-2">
-							<span
-								className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${
-									status === "Active"
-										? "bg-green-100 text-green-700"
-										: "bg-gray-100 text-gray-600"
-								}`}
+						{isEditing ? (
+							<select
+								value={draft.status}
+								onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+									setDraft((p) => ({
+										...p,
+										status: e.target.value as ShiftStatus,
+									}))
+								}
+								className="cursor-pointer w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-black"
 							>
-								{status}
-							</span>
-						</div>
+								<option value="Active">Active</option>
+								<option value="Inactive">Inactive</option>
+							</select>
+						) : (
+							<div className="flex items-center gap-2">
+								<span
+									className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${
+										status === "Active"
+											? "bg-green-100 text-green-700"
+											: "bg-gray-100 text-gray-600"
+									}`}
+								>
+									{status}
+								</span>
+							</div>
+						)}
 					</div>
 
 					<div>
@@ -728,7 +969,9 @@ function ShiftDetailContent({
 							Duration
 						</p>
 						<div className="flex items-baseline gap-1">
-							<p className="text-slate-800 font-bold text-xl">{duration}</p>
+							<p className="text-slate-800 font-bold text-xl">
+								{isEditing ? durationDisplay : duration}
+							</p>
 						</div>
 					</div>
 
@@ -813,20 +1056,18 @@ function ShiftDetailContent({
 
 export default function ShiftManagementDashboard() {
 	const updateMutation = useUpdateHrShift();
-	const deleteMutation = useDeleteHrShift();
 	const [search, setSearch] = useState("");
 	const [showModal, setShowModal] = useState(false);
 	const [selectedShift, setSelectedShift] = useState<Shift | null>(null);
 	const [shiftToDelete, setShiftToDelete] = useState<Shift | null>(null);
-	const [deletedShiftIds, setDeletedShiftIds] = useState<Set<string>>(() => {
-		if (typeof window === "undefined") return new Set();
-
+	const [shiftToActivate, setShiftToActivate] = useState<Shift | null>(null);
+	const [shiftToSetDefault, setShiftToSetDefault] = useState<Shift | null>(null);
+	const [defaultShiftId, setDefaultShiftId] = useState<string>(() => {
+		if (typeof window === "undefined") return "";
 		try {
-			const raw = window.localStorage.getItem("hrDeletedShiftIds");
-			const parsed = raw ? (JSON.parse(raw) as unknown) : [];
-			return new Set(Array.isArray(parsed) ? parsed.map(String) : []);
+			return window.localStorage.getItem("hrDefaultShiftId") ?? "";
 		} catch {
-			return new Set();
+			return "";
 		}
 	});
 	const [selectedShiftMode, setSelectedShiftMode] = useState<"view" | "edit">(
@@ -834,7 +1075,7 @@ export default function ShiftManagementDashboard() {
 	);
 	const [typeFilter, setTypeFilter] = useState<string>("All Types");
 	const [branchFilter, setBranchFilter] = useState<string>("All Branches");
-	const [statusFilter, setStatusFilter] = useState<string>("Active");
+	const [statusFilter, setStatusFilter] = useState<string>("All Status");
 	const [shiftOverrides, setShiftOverrides] = useState<ShiftOverrides>(() => {
 		if (typeof window === "undefined") return {};
 		try {
@@ -848,17 +1089,6 @@ export default function ShiftManagementDashboard() {
 	useEffect(() => {
 		try {
 			window.localStorage.setItem(
-				"hrDeletedShiftIds",
-				JSON.stringify(Array.from(deletedShiftIds))
-			);
-		} catch {
-			// ignore
-		}
-	}, [deletedShiftIds]);
-
-	useEffect(() => {
-		try {
-			window.localStorage.setItem(
 				"hrShiftOverrides",
 				JSON.stringify(shiftOverrides)
 			);
@@ -867,9 +1097,21 @@ export default function ShiftManagementDashboard() {
 		}
 	}, [shiftOverrides]);
 
-	const activeOnly = statusFilter === "Active" ? true : undefined;
+	useEffect(() => {
+		if (typeof window === "undefined") return;
+		try {
+			if (defaultShiftId) {
+				window.localStorage.setItem("hrDefaultShiftId", defaultShiftId);
+			} else {
+				window.localStorage.removeItem("hrDefaultShiftId");
+			}
+		} catch {
+			// ignore
+		}
+	}, [defaultShiftId]);
+
 	const { data: rawShifts = FALLBACK_SHIFTS, isLoading: shiftsLoading } =
-		useHrShifts({ activeOnly });
+		useHrShifts();
 	const { data: shiftStats } = useHrShiftStats();
 	const showSkeleton = shiftsLoading && rawShifts.length === 0;
 
@@ -878,6 +1120,23 @@ export default function ShiftManagementDashboard() {
 			rawShifts.map((s) => applyShiftOverride(s, shiftOverrides[String(s.id)])),
 		[rawShifts, shiftOverrides]
 	);
+
+	useEffect(() => {
+		// Ensure there is exactly one default and it points to an existing shift.
+		if (!shifts.length) return;
+
+		const byId = new Map(shifts.map((s) => [String(s.id), s]));
+		const current = defaultShiftId ? byId.get(String(defaultShiftId)) : undefined;
+		if (current) return;
+
+		const backendDefault = shifts.find((s) => Boolean(s.isDefault));
+		if (backendDefault) {
+			setDefaultShiftId(String(backendDefault.id));
+			return;
+		}
+
+		setDefaultShiftId(String(shifts[0]?.id ?? ""));
+	}, [defaultShiftId, shifts]);
 
 	const branches = useMemo(
 		() => Array.from(new Set(shifts.map((s) => s.branch))).filter(Boolean),
@@ -902,8 +1161,6 @@ export default function ShiftManagementDashboard() {
 	const filtered = useMemo(() => {
 		const normalizedSearch = search.trim().toLowerCase();
 		return shifts.filter((shift) => {
-			if (deletedShiftIds.has(String(shift.id))) return false;
-
 			const matchSearch =
 				normalizedSearch.length === 0 ||
 				shift.name.toLowerCase().includes(normalizedSearch) ||
@@ -915,7 +1172,7 @@ export default function ShiftManagementDashboard() {
 				statusFilter === "All Status" || shift.status === statusFilter;
 			return matchSearch && matchType && matchBranch && matchStatus;
 		});
-	}, [branchFilter, deletedShiftIds, search, shifts, statusFilter, typeFilter]);
+	}, [branchFilter, search, shifts, statusFilter, typeFilter]);
 
 	const isUnfilteredView =
 		search.trim().length === 0 &&
@@ -988,7 +1245,6 @@ export default function ShiftManagementDashboard() {
 						selectedMonth={branchFilter}
 						setSelectedMonth={setBranchFilter}
 						className="min-w-[150px] sm:w-48"
-						buttonClassName="rounded-xl bg-white border border-gray-200 hover:bg-gray-50"
 						displayLabel={(value) => value}
 					/>
 
@@ -997,7 +1253,6 @@ export default function ShiftManagementDashboard() {
 						selectedMonth={typeFilter}
 						setSelectedMonth={setTypeFilter}
 						className="min-w-[130px] sm:w-40"
-						buttonClassName="rounded-xl bg-white border border-gray-200 hover:bg-gray-50"
 						displayLabel={(value) => value}
 					/>
 
@@ -1006,11 +1261,11 @@ export default function ShiftManagementDashboard() {
 						selectedMonth={statusFilter}
 						setSelectedMonth={setStatusFilter}
 						className="min-w-[130px] sm:w-40"
-						buttonClassName="rounded-xl bg-white border border-gray-200 hover:bg-gray-50"
 						displayLabel={(value) => value}
 					/>
 				</div>
 			</div>
+
 			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
 				{[
 					{
@@ -1073,11 +1328,24 @@ export default function ShiftManagementDashboard() {
 					onDelete: (shift) => {
 						setShiftToDelete(shift);
 					},
+					onSetActive: (shift, active) => {
+						if (active && shift.status === "Active") return;
+						if (active) setShiftToActivate(shift);
+					},
+					onSetDefault: (shift) => {
+						if (String(shift.id) === String(defaultShiftId)) return;
+						setShiftToSetDefault(shift);
+					},
+					isDefault: (shift) => String(shift.id) === String(defaultShiftId),
 				})}
 				data={filtered}
 				rowKey="id"
 				perPage={8}
-				emptyMessage="No shifts match your search criteria."
+				emptyMessage={
+					search.trim().length > 0
+						? "No shifts match your search criteria."
+						: "No shifts match your filters."
+				}
 				tableContainerClassName="w-full rounded-xl shadow bg-white border border-gray-200 overflow-hidden"
 			/>
 
@@ -1087,7 +1355,8 @@ export default function ShiftManagementDashboard() {
 				ui={{
 					overlay: "fixed inset-0 z-50 flex items-center justify-center p-4",
 					overlayBg: "absolute inset-0 bg-black/40 backdrop-blur-sm",
-					cardBase: "relative w-full max-w-lg",
+					cardBase:
+						"relative w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_25px_60px_-20px_rgba(0,0,0,0.35)] animate-[fadeSlideDown_.25s_ease-out]",
 					glow: "",
 					cardWidthClass: "",
 				}}
@@ -1112,7 +1381,8 @@ export default function ShiftManagementDashboard() {
 				ui={{
 					overlay: "fixed inset-0 z-50 flex items-center justify-center p-4",
 					overlayBg: "absolute inset-0 bg-black/30 backdrop-blur-sm",
-					cardBase: "relative w-full max-w-lg",
+					cardBase:
+						"relative w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_25px_60px_-20px_rgba(0,0,0,0.35)] animate-[fadeSlideDown_.25s_ease-out]",
 					glow: "",
 					cardWidthClass: "",
 				}}
@@ -1128,11 +1398,17 @@ export default function ShiftManagementDashboard() {
 						duration={selectedShift.duration}
 						employeesAssigned={selectedShift.employees}
 						onUpdate={async (next) => {
+							const shiftId = selectedShift?.id;
+							if (shiftId === undefined || shiftId === null) return;
+
 							try {
 								const updated = await updateMutation.mutateAsync({
-									id: selectedShift.id,
+									id: shiftId,
 									input: {
 										name: next.shiftName,
+										type: next.shiftType,
+										active: next.status === "Active",
+										locationName: next.location,
 										startTime: next.startTime,
 										endTime: next.endTime,
 										breakDurationMinutes: next.breakDurationMinutes,
@@ -1152,14 +1428,16 @@ export default function ShiftManagementDashboard() {
 												type: next.shiftType,
 												timeStart: next.startTime,
 												timeEnd: next.endTime,
+												duration: next.duration,
+												employees: next.employeesAssigned,
 											}
 										: (updated as Shift)
 								);
 
 								setShiftOverrides((previous) => ({
 									...previous,
-									[String(selectedShift.id)]: {
-										...previous[String(selectedShift.id)],
+									[String(shiftId)]: {
+										...previous[String(shiftId)],
 										type: next.shiftType,
 										branch: next.location,
 									},
@@ -1183,9 +1461,141 @@ export default function ShiftManagementDashboard() {
 			</InviteEmployeeModal>
 
 			<Modal
+				isOpen={shiftToActivate !== null}
+				onClose={() => setShiftToActivate(null)}
+				title="Activate Shift"
+				icon={<BadgeCheck className="w-5 h-5 text-white" />}
+				size="sm"
+				footer={
+					<div className="flex flex-col-reverse sm:flex-row justify-center gap-4">
+						<Button
+							type="button"
+							variant="secondary"
+							onClick={() => setShiftToActivate(null)}
+							disabled={updateMutation.isPending}
+							className="w-full sm:w-28"
+						>
+							No
+						</Button>
+						<Button
+							type="button"
+							variant="dark"
+							disabled={updateMutation.isPending || !shiftToActivate}
+							className="w-full sm:w-28"
+							onClick={() => {
+								const targetShift = shiftToActivate;
+								if (!targetShift) return;
+								const targetShiftId = targetShift.id;
+
+								updateMutation.mutate(
+									{ id: targetShiftId, input: { active: true } },
+									{
+										onSuccess: () => {
+											toast.success("Shift set to Active");
+											setSelectedShift((previous) =>
+												previous &&
+												String(previous.id) === String(targetShiftId)
+													? { ...previous, status: "Active" }
+													: previous
+											);
+											setShiftToActivate(null);
+										},
+										onError: (error) => {
+											toast.error(
+												(error as any)?.response?.data?.message ??
+													(error as Error)?.message ??
+													"Failed to activate shift"
+											);
+										},
+									}
+								);
+							}}
+						>
+							Yes
+						</Button>
+					</div>
+				}
+			>
+				<p className="text-sm text-gray-600">
+					Activate{" "}
+					<span className="font-semibold text-gray-900">
+						{shiftToActivate?.name ?? "this shift"}
+					</span>
+					?
+				</p>
+			</Modal>
+
+			<Modal
+				isOpen={shiftToSetDefault !== null}
+				onClose={() => setShiftToSetDefault(null)}
+				title="Set Default Shift"
+				icon={<BadgeCheck className="w-5 h-5 text-white" />}
+				size="sm"
+				footer={
+					<div className="flex flex-col-reverse sm:flex-row justify-center gap-4">
+						<Button
+							type="button"
+							variant="secondary"
+							onClick={() => setShiftToSetDefault(null)}
+							disabled={updateMutation.isPending}
+							className="w-full sm:w-28"
+						>
+							No
+						</Button>
+						<Button
+							type="button"
+							variant="dark"
+							disabled={updateMutation.isPending || !shiftToSetDefault}
+							className="w-full sm:w-28"
+							onClick={() => {
+								const targetShift = shiftToSetDefault;
+								if (!targetShift) return;
+								const targetShiftId = String(targetShift.id);
+
+								updateMutation.mutate(
+									{ id: targetShiftId, input: { isDefault: true } },
+									{
+										onSuccess: () => {
+											setDefaultShiftId(targetShiftId);
+											setShiftOverrides((previous) => {
+												// Setting default should show backend/original values for that shift.
+												if (!previous[targetShiftId]) return previous;
+												const next = { ...previous };
+												delete next[targetShiftId];
+												return next;
+											});
+											setShiftToSetDefault(null);
+											toast.success("Default shift updated");
+										},
+										onError: (error) => {
+											toast.error(
+												(error as any)?.response?.data?.message ??
+													(error as Error)?.message ??
+													"Failed to update default shift"
+											);
+										},
+									}
+								);
+							}}
+						>
+							Yes
+						</Button>
+					</div>
+				}
+			>
+				<p className="text-sm text-gray-600">
+					Set{" "}
+					<span className="font-semibold text-gray-900">
+						{shiftToSetDefault?.name ?? "this shift"}
+					</span>{" "}
+					as default?
+				</p>
+			</Modal>
+
+			<Modal
 				isOpen={shiftToDelete !== null}
 				onClose={() => setShiftToDelete(null)}
-				title="Delete Shift"
+				title="Deactivate Shift"
 				icon={<Trash2 className="w-5 h-5 text-white" />}
 				size="sm"
 				footer={
@@ -1194,7 +1604,7 @@ export default function ShiftManagementDashboard() {
 							type="button"
 							variant="secondary"
 							onClick={() => setShiftToDelete(null)}
-							disabled={deleteMutation.isPending}
+							disabled={updateMutation.isPending}
 							className="w-full sm:w-28"
 						>
 							No
@@ -1202,35 +1612,35 @@ export default function ShiftManagementDashboard() {
 						<Button
 							type="button"
 							variant="dark"
-							disabled={deleteMutation.isPending || !shiftToDelete}
+							disabled={updateMutation.isPending || !shiftToDelete}
 							className="w-full sm:w-28"
 							onClick={() => {
-								if (!shiftToDelete) return;
+								const targetShift = shiftToDelete;
+								if (!targetShift) return;
+								const targetShiftId = targetShift.id;
 
-								deleteMutation.mutate(shiftToDelete.id, {
-									onSuccess: () => {
-										toast.success("Shift deleted");
-										setDeletedShiftIds((previous) => {
-											const next = new Set(previous);
-											next.add(String(shiftToDelete.id));
-											return next;
-										});
-										setSelectedShift((previous) =>
-											previous &&
-											String(previous.id) === String(shiftToDelete.id)
-												? null
-												: previous
-										);
-										setShiftToDelete(null);
-									},
-									onError: (error) => {
-										toast.error(
-											(error as any)?.response?.data?.message ??
-												(error as Error)?.message ??
-												"Failed to delete shift"
-										);
-									},
-								});
+								updateMutation.mutate(
+									{ id: targetShiftId, input: { active: false } },
+									{
+										onSuccess: () => {
+											toast.success("Shift set to Inactive");
+											setSelectedShift((previous) =>
+												previous &&
+												String(previous.id) === String(targetShiftId)
+													? { ...previous, status: "Inactive" }
+													: previous
+											);
+											setShiftToDelete(null);
+										},
+										onError: (error) => {
+											toast.error(
+												(error as any)?.response?.data?.message ??
+													(error as Error)?.message ??
+													"Failed to deactivate shift"
+											);
+										},
+									}
+								);
 							}}
 						>
 							Yes
@@ -1239,13 +1649,13 @@ export default function ShiftManagementDashboard() {
 				}
 			>
 				<p className="text-gray-600">
-					Are you sure you want to delete{" "}
+					Are you sure you want to set{" "}
 					<span className="font-medium text-gray-900">
 						{shiftToDelete?.name
 							? `"${formatShiftNameForDisplay(shiftToDelete.name)}" shift`
 							: "this shift"}
 					</span>
-					?
+					{" "}to Inactive?
 				</p>
 			</Modal>
 		</div>
