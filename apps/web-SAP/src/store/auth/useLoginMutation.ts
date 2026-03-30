@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
-import { authApi } from "./auth.api";
+import { queryClient } from "../../queryClient";
+import { AUTH_ME_QUERY_KEY, authApi } from "./auth.api";
 import { useAuthStore } from "./auth.store";
 import type { LoginRequest, NormalizedLoginResponse } from "./auth.type";
 import type { AxiosError } from "axios";
@@ -40,6 +41,7 @@ export function useLoginMutation() {
 				refreshToken: data.refreshToken ?? null,
 				accessToken: data.accessToken,
 			});
+			queryClient.setQueryData(AUTH_ME_QUERY_KEY, data.user);
 
 			const superAdminPortalUrl = getSuperAdminPortalUrl();
 			if (isSuperAdminRole(data.user.role) && superAdminPortalUrl) {

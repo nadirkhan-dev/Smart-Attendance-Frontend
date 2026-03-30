@@ -20,6 +20,7 @@ export type ShiftRequestUi = {
 	from: { name: string; time: string };
 	to: { name: string; time: string };
 	effectiveFrom: string;
+	hrFeedback?: string;
 };
 
 export const shiftRequestKeys = {
@@ -63,7 +64,13 @@ function normalizeShiftRequest(item: any): ShiftRequestUi {
 		new Date().toISOString();
 
 	const effectiveFrom =
-		item?.effectiveFrom ?? item?.effectiveDate ?? item?.effectiveOn ?? "";
+		item?.effectiveFrom ??
+		item?.effectiveDate ??
+		item?.effectiveOn ??
+		item?.startDate ??
+		item?.date ??
+		item?.requestedDate ??
+		"";
 
 	const fromName =
 		item?.from?.name ??
@@ -94,6 +101,9 @@ function normalizeShiftRequest(item: any): ShiftRequestUi {
 		from: { name: safeText(fromName), time: safeText(fromTime) },
 		to: { name: safeText(toName), time: safeText(toTime) },
 		effectiveFrom: safeText(effectiveFrom),
+		hrFeedback: safeText(
+			item?.hrFeedback ?? item?.hr_comment ?? item?.comment ?? item?.feedback
+		),
 	};
 }
 
@@ -113,7 +123,7 @@ export function useMyShiftRequests() {
 		staleTime: 1000 * 30,
 		gcTime: 1000 * 60 * 5,
 		refetchOnWindowFocus: false,
-		refetchOnMount: false,
+		refetchOnMount: true,
 	});
 }
 

@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import { MapPin, Clock, LogOut, Play, Pause, Loader2 } from "lucide-react";
 import { format } from "date-fns";
+import toast from "react-hot-toast";
 import type { AttendanceStatusData } from "../types/attendanceStatus";
 import Button from "../../common/Button";
 import DailyReportModal from "./DailyReportModal";
@@ -126,8 +127,22 @@ export default function AttendanceStatus({
 	};
 
 	const handleCheckOut = () => {
+		if (isSteppedOut) {
+			toast.error("Please step in first before checking out.");
+			return;
+		}
+
 		setCheckLoading(true);
 		onCheckOut();
+	};
+
+	const handleCheckOutClick = () => {
+		if (isSteppedOut) {
+			toast.error("Please step in first before checking out.");
+			return;
+		}
+
+		setShowReportModal(true);
 	};
 
 	return (
@@ -189,7 +204,7 @@ export default function AttendanceStatus({
 
 								<Button
 									variant="dark"
-									onClick={() => setShowReportModal(true)}
+									onClick={handleCheckOutClick}
 									disabled={checkLoading}
 								>
 									{checkLoading ? (
