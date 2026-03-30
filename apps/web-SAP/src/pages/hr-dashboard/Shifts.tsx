@@ -1,5 +1,7 @@
 ﻿import { useMemo, useState, type ChangeEvent } from "react";
 import { useEffect } from "react";
+import { useCallback, useRef } from "react";
+import { createPortal } from "react-dom";
 import toast from "react-hot-toast";
 import { BadgeCheck, MoreVertical, Trash2 } from "lucide-react";
 import Button from "../../components/common/Button";
@@ -201,6 +203,7 @@ const shiftColumns = ({
 					onSetActive={onSetActive}
 					onDeactivate={onDelete}
 					onSetDefault={onSetDefault}
+					isDefault={isDefault(shift)}
 				/>
 			</div>
 		),
@@ -505,78 +508,176 @@ function ShiftActionsMenu({
 	onSetActive,
 	onDeactivate,
 	onSetDefault,
+	isDefault,
 }: {
 	shift: Shift;
 	onSetActive: (shift: Shift, active: boolean) => void;
 	onDeactivate: (shift: Shift) => void;
 	onSetDefault: (shift: Shift) => void;
+	isDefault: boolean;
 }) {
-	const ref = useState<HTMLDivElement | null>(null);
 	const [open, setOpen] = useState(false);
+	const dropdownRef = useRef<HTMLDivElement>(null);
+	const menuRef = useRef<HTMLDivElement>(null);
+	const buttonRef = useRef<HTMLButtonElement>(null);
+	const [menuPosition, setMenuPosition] = useState<{
+		top: number;
+		left: number;
+		placement: "top" | "bottom";
+	} | null>(null);
+
+	const updateMenuPosition = useCallback(() => {
+		const anchor = buttonRef.current;
+		const menu = menuRef.current;
+		if (!anchor || !menu) return;
+
+		const rect = anchor.getBoundingClientRect();
+		const menuRect = menu.getBoundingClientRect();
+		const menuWidth = menuRect.width || 160;
+		const menuHeight = menuRect.height || 140;
+		const gap = 8;
+		const viewportPadding = 8;
+
+		const spaceBelow = window.innerHeight - rect.bottom;
+		const placement: "top" | "bottom" =
+			spaceBelow >= menuHeight + gap ? "bottom" : "top";
+
+		const desiredTop =
+			placement === "bottom" ? rect.bottom + gap : rect.top - menuHeight - gap;
+		const desiredLeft = rect.right - menuWidth;
+
+		const clampedTop = Math.max(
+			viewportPadding,
+			Math.min(desiredTop, window.innerHeight - menuHeight - viewportPadding)
+		);
+		const clampedLeft = Math.max(
+			viewportPadding,
+			Math.min(desiredLeft, window.innerWidth - menuWidth - viewportPadding)
+		);
+
+		setMenuPosition({ top: clampedTop, left: clampedLeft, placement });
+	}, []);
+
+	useEffect(() => {
+		const handleClickOutside = (event: MouseEvent) => {
+			const target = event.target as Node;
+
+			const clickedInsideTrigger =
+				dropdownRef.current?.contains(target) ?? false;
+			const clickedInsideMenu = menuRef.current?.contains(target) ?? false;
+
+			if (!clickedInsideTrigger && !clickedInsideMenu) {
+				setOpen(false);
+			}
+		};
+
+		document.addEventListener("mousedown", handleClickOutside);
+		return () => document.removeEventListener("mousedown", handleClickOutside);
+	}, []);
 
 	useEffect(() => {
 		if (!open) return;
-		const handler = (event: MouseEvent) => {
-			const target = event.target as Node;
-			if (ref[0] && !ref[0].contains(target)) setOpen(false);
+
+		queueMicrotask(() => updateMenuPosition());
+
+		const handleReposition = () => updateMenuPosition();
+		window.addEventListener("resize", handleReposition);
+		window.addEventListener("scroll", handleReposition, true);
+
+		return () => {
+			window.removeEventListener("resize", handleReposition);
+			window.removeEventListener("scroll", handleReposition, true);
 		};
-		document.addEventListener("mousedown", handler);
-		return () => document.removeEventListener("mousedown", handler);
-	}, [open, ref]);
+	}, [open, updateMenuPosition]);
 
 	return (
-		<div className="relative flex justify-end" ref={(node) => ref[1](node)}>
+		<div className="relative flex justify-end" ref={dropdownRef}>
 			<button
 				type="button"
-				onClick={() => setOpen((p) => !p)}
+				ref={buttonRef}
+				onClick={(event) => {
+					event.preventDefault();
+					event.stopPropagation();
+					setOpen((previous) => !previous);
+				}}
 				aria-haspopup="menu"
 				aria-expanded={open}
-				className="w-9 h-9 inline-flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
+				className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl transition-colors hover:bg-slate-100 active:bg-slate-200"
 				title="Actions"
 			>
-				<MoreVertical className="w-5 h-5" />
+				<MoreVertical className="w-4 h-4 text-gray-500" />
 			</button>
 
-			{open ? (
-				<div
-					role="menu"
-					className="absolute right-0 top-full mt-2 w-44 rounded-2xl border border-gray-200 bg-white shadow-xl p-1 z-30"
-				>
-					<button
-						type="button"
-						role="menuitem"
-						onClick={() => {
-							onSetActive(shift, true);
-							setOpen(false);
-						}}
-						className="w-full text-left px-3 py-2 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors"
-					>
-						Active
-					</button>
-					<button
-						type="button"
-						role="menuitem"
-						onClick={() => {
-							onDeactivate(shift);
-							setOpen(false);
-						}}
-						className="w-full text-left px-3 py-2 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors"
-					>
-						Deactive
-					</button>
-					<button
-						type="button"
-						role="menuitem"
-						onClick={() => {
-							onSetDefault(shift);
-							setOpen(false);
-						}}
-						className="w-full text-left px-3 py-2 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors"
-					>
-						Default
-					</button>
-				</div>
-			) : null}
+			{open && typeof document !== "undefined"
+				? createPortal(
+						<div
+							ref={menuRef}
+							onMouseDown={(event) => {
+								event.preventDefault();
+								event.stopPropagation();
+							}}
+							onClick={(event) => {
+								event.preventDefault();
+								event.stopPropagation();
+							}}
+							style={{
+								position: "fixed",
+								top: menuPosition?.top ?? -9999,
+								left: menuPosition?.left ?? -9999,
+							}}
+							className="w-40 bg-white border border-gray-300 rounded-lg shadow-lg z-[9999] overflow-hidden"
+							role="menu"
+							aria-label="Shift actions"
+							data-placement={menuPosition?.placement}
+						>
+							<button
+								className="cursor-pointer w-full text-left px-3 py-2 hover:bg-gray-100 text-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+								type="button"
+								disabled={shift.status === "Active"}
+								onClick={(event) => {
+									event.preventDefault();
+									event.stopPropagation();
+									if (shift.status === "Active") return;
+									onSetActive(shift, true);
+									setOpen(false);
+								}}
+							>
+								Active
+							</button>
+
+							<button
+								className="cursor-pointer w-full text-left px-3 py-2 text-red-600 hover:bg-red-50 text-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+								type="button"
+								disabled={shift.status !== "Active"}
+								onClick={(event) => {
+									event.preventDefault();
+									event.stopPropagation();
+									if (shift.status !== "Active") return;
+									onDeactivate(shift);
+									setOpen(false);
+								}}
+							>
+								Inactive
+							</button>
+
+							<button
+								className="cursor-pointer w-full text-left px-3 py-2 hover:bg-gray-100 text-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+								type="button"
+								disabled={isDefault}
+								onClick={(event) => {
+									event.preventDefault();
+									event.stopPropagation();
+									if (isDefault) return;
+									onSetDefault(shift);
+									setOpen(false);
+								}}
+							>
+								Default
+							</button>
+						</div>,
+						document.body
+				  )
+				: null}
 		</div>
 	);
 }
@@ -1028,6 +1129,12 @@ export default function ShiftManagementDashboard() {
 		const current = defaultShiftId ? byId.get(String(defaultShiftId)) : undefined;
 		if (current) return;
 
+		const backendDefault = shifts.find((s) => Boolean(s.isDefault));
+		if (backendDefault) {
+			setDefaultShiftId(String(backendDefault.id));
+			return;
+		}
+
 		setDefaultShiftId(String(shifts[0]?.id ?? ""));
 	}, [defaultShiftId, shifts]);
 
@@ -1445,16 +1552,30 @@ export default function ShiftManagementDashboard() {
 								if (!targetShift) return;
 								const targetShiftId = String(targetShift.id);
 
-								setDefaultShiftId(targetShiftId);
-								setShiftOverrides((previous) => {
-									// Setting default should show backend/original values for that shift.
-									if (!previous[targetShiftId]) return previous;
-									const next = { ...previous };
-									delete next[targetShiftId];
-									return next;
-								});
-								setShiftToSetDefault(null);
-								toast.success("Default shift updated");
+								updateMutation.mutate(
+									{ id: targetShiftId, input: { isDefault: true } },
+									{
+										onSuccess: () => {
+											setDefaultShiftId(targetShiftId);
+											setShiftOverrides((previous) => {
+												// Setting default should show backend/original values for that shift.
+												if (!previous[targetShiftId]) return previous;
+												const next = { ...previous };
+												delete next[targetShiftId];
+												return next;
+											});
+											setShiftToSetDefault(null);
+											toast.success("Default shift updated");
+										},
+										onError: (error) => {
+											toast.error(
+												(error as any)?.response?.data?.message ??
+													(error as Error)?.message ??
+													"Failed to update default shift"
+											);
+										},
+									}
+								);
 							}}
 						>
 							Yes

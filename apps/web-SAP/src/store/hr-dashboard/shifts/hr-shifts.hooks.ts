@@ -67,6 +67,11 @@ export const useUpdateHrShift = () => {
 
 			qc.setQueriesData<HrShift[]>({ queryKey: ["hr-shifts"] }, (previous) => {
 				if (!previous) return previous;
+				const isDefaultUpdate =
+					typeof (input as any).isDefault === "boolean"
+						? Boolean((input as any).isDefault)
+						: null;
+
 				return previous.map((s) =>
 					String(s.id) === String(id)
 						? {
@@ -90,8 +95,16 @@ export const useUpdateHrShift = () => {
 											? "Active"
 											: "Inactive"
 										: s.status,
+								active:
+									typeof (input as any).active === "boolean"
+										? Boolean((input as any).active)
+										: s.active,
+								isDefault:
+									isDefaultUpdate === null ? s.isDefault : isDefaultUpdate,
 							}
-						: s
+						: isDefaultUpdate === true
+							? { ...s, isDefault: false }
+							: s
 				);
 			});
 

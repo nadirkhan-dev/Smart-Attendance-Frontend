@@ -47,15 +47,26 @@ function toHrShiftStats(input: any): HrShiftStats {
 	};
 }
 
-function normalizeShiftType(value: unknown): HrShiftType {
-	switch (String(value)) {
+function inferShiftTypeFromName(value: unknown): HrShiftType | null {
+	const name = String(value ?? "").trim().toLowerCase();
+	if (!name) return null;
+	if (name.includes("morning")) return "Morning";
+	if (name.includes("evening")) return "Evening";
+	if (name.includes("night")) return "Night";
+	if (name.includes("flex")) return "Flexible";
+	return null;
+}
+
+function normalizeShiftType(value: unknown, shiftName?: unknown): HrShiftType {
+	const inferred = inferShiftTypeFromName(shiftName);
+	switch (String(value ?? "")) {
 		case "Morning":
 		case "Evening":
 		case "Night":
 		case "Flexible":
 			return value as HrShiftType;
 		default:
-			return "Flexible";
+			return inferred ?? "Flexible";
 	}
 }
 
@@ -133,6 +144,13 @@ function toHrShift(input: any): HrShift {
 		0;
 	const status = input?.status ?? input?.active ?? input?.isActive ?? "Active";
 	const type = input?.type ?? input?.shiftType ?? "Flexible";
+	const isDefault =
+		input?.isDefault ??
+		input?.is_default ??
+		input?.default ??
+		input?.defaultShift ??
+		input?.isDefaultShift ??
+		false;
 	const breakDurationMinutes =
 		input?.breakDurationMinutes ??
 		input?.break_duration_minutes ??
@@ -144,16 +162,20 @@ function toHrShift(input: any): HrShift {
 		input?.lateMinutes ??
 		undefined;
 
+	const normalizedStatus = normalizeShiftStatus(status);
+
 	return {
 		id,
 		name,
-		type: normalizeShiftType(type),
+		type: normalizeShiftType(type, name),
+		isDefault: Boolean(isDefault),
+		active: normalizedStatus === "Active",
 		branch: String(branch ?? "") || "Main Office",
 		timeStart: String(start ?? ""),
 		timeEnd: String(end ?? ""),
 		duration: String(duration ?? ""),
 		employees: Number(employees) || 0,
-		status: normalizeShiftStatus(status),
+		status: normalizedStatus,
 		breakDurationMinutes:
 			breakDurationMinutes === undefined
 				? undefined
