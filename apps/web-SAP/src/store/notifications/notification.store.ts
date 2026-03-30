@@ -46,6 +46,7 @@ interface NotificationState {
 	fetchAll: () => Promise<void>;
 	markSingleRead: (id: string) => Promise<void>;
 	markAllRead: () => Promise<void>;
+	clearAll: () => void;
 }
 
 export const useNotificationStore = create<NotificationState>((set) => ({
@@ -109,5 +110,12 @@ export const useNotificationStore = create<NotificationState>((set) => ({
 		}));
 
 		await markAllNotificationsRead();
+	},
+
+	clearAll: () => {
+		set({
+			items: [],
+			unreadCount: 0,
+		});
 	},
 }));

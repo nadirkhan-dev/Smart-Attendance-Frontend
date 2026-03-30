@@ -125,21 +125,23 @@ export default function MyShiftTab({ onRequestShiftChange }: MyShiftTabProps) {
 
 			{/* Shift Card */}
 			<div className="rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-100 space-y-4 ">
-				<div className="flex items-start justify-between mb-4">
-					<h4 className="text-2xl font-bold ">{shift.name}</h4>
-					<span className="flex items-center gap-1.5 bg-black text-white text-xs font-semibold px-3 py-1.5 rounded-full">
+				<div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+					<h4 className="text-xl font-bold wrap-break-word sm:text-2xl">
+						{shift.name}
+					</h4>
+					<span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-black px-3 py-1.5 text-xs font-semibold text-white">
 						<span className="w-1.5 h-1.5 rounded-full bg-white inline-block" />
 						Active
 					</span>
 				</div>
 				<div className="flex flex-col gap-1 mb-5 text-sm ">
-					<div className="flex items-center gap-2">
-						<Clock className="w-4 h-4" />
-						{timeLabel}
+					<div className="flex items-start gap-2">
+						<Clock className="h-4 w-4 shrink-0 mt-0.5" />
+						<span className="wrap-break-word">{timeLabel}</span>
 					</div>
-					<div className="flex items-center gap-2">
-						<MapPin className="w-4 h-4" />
-						{locationLabel}
+					<div className="flex items-start gap-2">
+						<MapPin className="h-4 w-4 shrink-0 mt-0.5" />
+						<span className="wrap-break-word">{locationLabel}</span>
 					</div>
 				</div>
 				<div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -174,9 +176,12 @@ export default function MyShiftTab({ onRequestShiftChange }: MyShiftTabProps) {
 							value: shift.locationRequirements ?? "—",
 						},
 					].map((item) => (
-						<div key={item.label} className="flex justify-between py-3 text-sm">
+						<div
+							key={item.label}
+							className="flex flex-col gap-1 py-3 text-sm sm:flex-row sm:items-start sm:justify-between sm:gap-4"
+						>
 							<span className="text-gray-500">{item.label}</span>
-							<span className="text-gray-800 font-medium text-right">
+							<span className="font-medium text-gray-800 wrap-break-word sm:max-w-[60%] sm:text-right">
 								{item.value}
 							</span>
 						</div>
@@ -202,7 +207,7 @@ export default function MyShiftTab({ onRequestShiftChange }: MyShiftTabProps) {
 				type="button"
 				variant="dark"
 				onClick={onRequestShiftChange}
-				className="float-right"
+				className="w-full justify-center sm:ml-auto sm:w-auto"
 			>
 				<FileText className="w-4 h-4 mt-0.5" />
 				Request Shift Change
