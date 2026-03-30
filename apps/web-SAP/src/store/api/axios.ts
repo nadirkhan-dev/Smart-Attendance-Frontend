@@ -1,4 +1,6 @@
 import axios from "axios";
+import { queryClient } from "../../queryClient";
+import { AUTH_ME_QUERY_KEY } from "../auth/auth.api";
 import { useAuthStore } from "../auth/auth.store";
 import { authApi } from "../auth/auth.api";
 
@@ -40,6 +42,7 @@ api.interceptors.response.use(
 					accessToken: data.accessToken,
 					refreshToken: data.refreshToken ?? null,
 				});
+				queryClient.setQueryData(AUTH_ME_QUERY_KEY, data.user);
 
 				originalRequest.headers.Authorization = `Bearer ${data.accessToken}`;
 

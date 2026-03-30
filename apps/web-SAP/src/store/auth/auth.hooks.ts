@@ -1,4 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
+import { queryClient } from "../../queryClient";
+import { AUTH_ME_QUERY_KEY } from "./auth.api";
 import { authApi } from "./auth.api";
 import { useAuthStore } from "./auth.store";
 import type { AxiosError } from "axios";
@@ -19,6 +21,7 @@ export function useRefreshMutation() {
 				refreshToken: data.refreshToken ?? refreshToken,
 				accessToken: data.accessToken,
 			});
+			queryClient.setQueryData(AUTH_ME_QUERY_KEY, data.user);
 		},
 		onError: (err: AxiosError<{ message?: string }>) => {
 			console.error(
@@ -39,6 +42,7 @@ export function useLogoutMutation() {
 			void authApi.logout().catch(() => {});
 			try {
 				useAuthStore.getState().clearSession();
+				queryClient.removeQueries({ queryKey: AUTH_ME_QUERY_KEY });
 			} catch {
 				// ignore
 			}

@@ -8,6 +8,9 @@ import type {
 	MeResponse,
 } from "./auth.type";
 
+export const AUTH_ME_QUERY_KEY = ["auth", "me"] as const;
+export const AUTH_ME_STALE_TIME_MS = 1000 * 60 * 5;
+
 function normalizeLoginResponse(res: LoginResponse): NormalizedLoginResponse {
 	if ("user" in res) {
 		return {

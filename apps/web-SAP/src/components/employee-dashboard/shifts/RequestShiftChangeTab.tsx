@@ -8,6 +8,9 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
 	addMonths,
 	eachDayOfInterval,
@@ -38,22 +41,104 @@ type RequestShiftChangeTabProps = {
 	onSubmitted?: () => void;
 };
 
+const requestShiftChangeSchema = z.object({
+	requestedShiftId: z.string().min(1, "Please select a new shift"),
+	effectiveDate: z.string().min(1, "Please select an effective date"),
+	reason: z
+		.string()
+		.trim()
+		.min(1, "Reason for change is required")
+		.max(500, "Reason cannot exceed 500 characters"),
+});
+
+type RequestShiftChangeFormData = z.infer<typeof requestShiftChangeSchema>;
+
 const weekDayLabels = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+
+function RequestShiftChangeSkeleton() {
+	return (
+		<div className="space-y-4" aria-busy="true">
+			<div className="space-y-2">
+				<Skeleton className="h-5 w-40" />
+				<Skeleton className="h-4 w-60" />
+			</div>
+
+			<div className="rounded-xl border border-gray-200 bg-white p-4">
+				<Skeleton className="mb-3 h-3 w-20" />
+				<div className="flex items-center justify-between">
+					<div className="space-y-2">
+						<Skeleton className="h-5 w-32" />
+						<Skeleton className="h-4 w-40" />
+					</div>
+					<Skeleton className="h-4 w-24" />
+				</div>
+			</div>
+
+			<div className="space-y-3">
+				<Skeleton className="h-4 w-28" />
+				{Array.from({ length: 3 }).map((_, index) => (
+					<div
+						key={index}
+						className="rounded-xl border border-gray-200 bg-white p-4 space-y-2"
+					>
+						<Skeleton className="h-4 w-32" />
+						<Skeleton className="h-3 w-44" />
+					</div>
+				))}
+			</div>
+
+			<div className="space-y-2">
+				<Skeleton className="h-4 w-28" />
+				<Skeleton className="h-3 w-52" />
+				<Skeleton className="h-11 w-full rounded-xl" />
+			</div>
+
+			<div className="space-y-2">
+				<Skeleton className="h-4 w-36" />
+				<Skeleton className="h-28 w-full rounded-xl" />
+				<div className="flex justify-between">
+					<Skeleton className="h-3 w-48" />
+					<Skeleton className="h-3 w-10" />
+				</div>
+			</div>
+
+			<div className="flex gap-3 pb-4">
+				<Skeleton className="h-10 w-24 rounded-lg" />
+				<Skeleton className="h-10 w-36 rounded-lg" />
+			</div>
+		</div>
+	);
+}
 
 export default function RequestShiftChangeTab({
 	onCancel,
 	onSubmitted,
 }: RequestShiftChangeTabProps) {
 	const [selectedShift, setSelectedShift] = useState<ShiftUi | null>(null);
-	const [effectiveDate, setEffectiveDate] = useState("");
 	const [isCalendarOpen, setIsCalendarOpen] = useState(false);
 	const [calendarMonth, setCalendarMonth] = useState(() => new Date());
-	const [reason, setReason] = useState("");
 	const calendarRef = useRef<HTMLDivElement | null>(null);
 	const qc = useQueryClient();
+	const {
+		handleSubmit,
+		register,
+		setValue,
+		watch,
+		reset,
+		formState: { errors },
+	} = useForm<RequestShiftChangeFormData>({
+		resolver: zodResolver(requestShiftChangeSchema),
+		defaultValues: {
+			requestedShiftId: "",
+			effectiveDate: "",
+			reason: "",
+		},
+	});
 
 	const profileQuery = useProfileQuery();
 	const shiftsQuery = useAvailableShifts();
+	const effectiveDate = watch("effectiveDate");
+	const reason = watch("reason") ?? "";
 
 	const currentShift = profileQuery.data?.shift ?? null;
 	const currentShiftTime =
@@ -68,6 +153,11 @@ export default function RequestShiftChangeTab({
 	);
 	const selectedDate = useMemo(
 		() => (effectiveDate ? parseISO(effectiveDate) : null),
+		[effectiveDate]
+	);
+	const effectiveDateIso = useMemo(
+		() =>
+			effectiveDate ? new Date(`${effectiveDate}T00:00:00Z`).toISOString() : "",
 		[effectiveDate]
 	);
 	const calendarDays = useMemo(() => {
@@ -102,7 +192,7 @@ export default function RequestShiftChangeTab({
 	}, [isCalendarOpen]);
 
 	const submitMutation = useMutation({
-		mutationFn: async () => {
+		mutationFn: async (data: RequestShiftChangeFormData) => {
 			if (!selectedShift) throw new Error("Please select a shift");
 
 			const tryIds = [selectedShift.id, ...(selectedShift.altIds ?? [])].filter(
@@ -114,7 +204,8 @@ export default function RequestShiftChangeTab({
 				try {
 					return await shiftRequestsApi.create({
 						requestedShiftId,
-						reason: reason.trim(),
+						reason: data.reason.trim(),
+						effectiveDate: effectiveDateIso,
 					});
 				} catch (err) {
 					lastError = err;
@@ -130,12 +221,12 @@ export default function RequestShiftChangeTab({
 				? lastError
 				: new Error("Requested shift not found");
 		},
-		onSuccess: () => {
+		onSuccess: async () => {
 			toast.success("Shift change request submitted");
-			void qc.invalidateQueries({ queryKey: shiftRequestKeys.all });
+			await qc.invalidateQueries({ queryKey: shiftRequestKeys.all });
+			await qc.refetchQueries({ queryKey: shiftRequestKeys.all, type: "all" });
 			setSelectedShift(null);
-			setEffectiveDate("");
-			setReason("");
+			reset();
 			onSubmitted?.();
 		},
 		onError: (err) => {
@@ -143,9 +234,16 @@ export default function RequestShiftChangeTab({
 		},
 	});
 
-	const canSubmit = Boolean(
-		selectedShift && effectiveDate && reason.trim() && !submitMutation.isPending
-	);
+	const onSubmit = (data: RequestShiftChangeFormData) => {
+		submitMutation.mutate(data);
+	};
+
+	if (
+		(profileQuery.isLoading && !profileQuery.data) ||
+		(shiftsQuery.isLoading && !shiftsQuery.data)
+	) {
+		return <RequestShiftChangeSkeleton />;
+	}
 
 	return (
 		<div className="space-y-4">
@@ -228,6 +326,11 @@ export default function RequestShiftChangeTab({
 							onClick={() => {
 								if (shift.active === false) return;
 								setSelectedShift(shift);
+								setValue("requestedShiftId", shift.id, {
+									shouldDirty: true,
+									shouldTouch: true,
+									shouldValidate: true,
+								});
 							}}
 							className={` w-full text-left border rounded-xl p-4 transition-all
   							${
@@ -266,6 +369,11 @@ export default function RequestShiftChangeTab({
 						</button>
 					))
 				)}
+				{errors.requestedShiftId?.message ? (
+					<p className="text-xs text-red-500">
+						{errors.requestedShiftId.message}
+					</p>
+				) : null}
 			</div>
 
 			{/* Effective Date */}
@@ -280,7 +388,11 @@ export default function RequestShiftChangeTab({
 					<button
 						type="button"
 						onClick={() => setIsCalendarOpen((open) => !open)}
-						className="cursor-pointer hover:bg-gray-200 flex w-full items-center justify-between rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-700"
+						className={`cursor-pointer hover:bg-gray-200 flex w-full items-center justify-between rounded-xl border bg-white px-4 py-2.5 text-sm text-gray-700 ${
+							errors.effectiveDate?.message
+								? "border-red-500"
+								: "border-gray-200"
+						}`}
 					>
 						<span className={effectiveDate ? "text-gray-700" : "text-gray-400"}>
 							{selectedDate ? format(selectedDate, "MM/dd/yyyy") : "mm/dd/yyyy"}
@@ -336,7 +448,11 @@ export default function RequestShiftChangeTab({
 											key={day.toISOString()}
 											type="button"
 											onClick={() => {
-												setEffectiveDate(format(day, "yyyy-MM-dd"));
+												setValue("effectiveDate", format(day, "yyyy-MM-dd"), {
+													shouldDirty: true,
+													shouldTouch: true,
+													shouldValidate: true,
+												});
 												setIsCalendarOpen(false);
 											}}
 											className={`flex h-10 items-center justify-center rounded-xl text-sm cursor-pointer transition ${
@@ -363,6 +479,9 @@ export default function RequestShiftChangeTab({
 						</div>
 					)}
 				</div>
+				{errors.effectiveDate?.message ? (
+					<p className="text-xs text-red-500">{errors.effectiveDate.message}</p>
+				) : null}
 			</div>
 
 			{/* Reason for Change */}
@@ -373,11 +492,17 @@ export default function RequestShiftChangeTab({
 				<textarea
 					rows={4}
 					maxLength={500}
-					value={reason}
-					onChange={(e) => setReason(e.target.value)}
+					{...register("reason")}
 					placeholder="Please provide a reason for this shift change request (e.g., personal commitments, health reasons, transportation...)"
-					className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-700 placeholder-gray-400 resize-none focus:ring-1  focus:black "
+					className={`w-full rounded-xl px-4 py-3 text-sm text-gray-700 placeholder-gray-400 resize-none focus:ring-1 focus:black ${
+						errors.reason?.message
+							? "border border-red-500"
+							: "border border-gray-200"
+					}`}
 				/>
+				{errors.reason?.message ? (
+					<p className="text-xs text-red-500">{errors.reason.message}</p>
+				) : null}
 				<div className="flex justify-between text-xs text-gray-400">
 					<span>Be specific to help HR review your request</span>
 					<span>{reason.length}/500</span>
@@ -391,12 +516,9 @@ export default function RequestShiftChangeTab({
 				</Button>
 				<Button
 					type="button"
-					disabled={!canSubmit || submitMutation.isPending}
+					disabled={submitMutation.isPending}
 					variant="dark"
-					onClick={() => {
-						if (!selectedShift) return;
-						submitMutation.mutate();
-					}}
+					onClick={handleSubmit(onSubmit)}
 				>
 					<CircleCheckBig className="w-4 h-4" />
 					{submitMutation.isPending ? "Submitting..." : "Submit Request"}

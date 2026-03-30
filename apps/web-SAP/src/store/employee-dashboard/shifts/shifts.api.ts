@@ -4,6 +4,7 @@ import { api } from "../../api/axios";
 export type CreateShiftRequestBody = {
 	requestedShiftId: string;
 	reason: string;
+	effectiveDate: string;
 };
 
 function handleError(err: unknown): never {

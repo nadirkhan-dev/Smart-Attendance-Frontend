@@ -13,27 +13,37 @@ import Skeleton from "../../components/common/Skeleton";
 
 function WfhRequestsSkeleton() {
 	return (
-		<div className="space-y-4" aria-busy="true">
-			{Array.from({ length: 4 }).map((_, index) => (
-				<div
-					key={index}
-					className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-100"
-				>
-					<div className="flex items-center justify-between gap-3">
-						<div className="space-y-2 min-w-0">
-							<Skeleton className="h-4 w-44" />
-							<Skeleton className="h-3 w-64 max-w-[70vw]" />
-						</div>
-						<Skeleton className="h-7 w-20 rounded-full shrink-0" />
-					</div>
-
-					<div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3">
-						<Skeleton className="h-4 w-28" />
-						<Skeleton className="h-4 w-28" />
-						<Skeleton className="h-4 w-28 hidden sm:block" />
-					</div>
+		<div className="space-y-6" aria-busy="true">
+			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+				<div className="space-y-2">
+					<Skeleton className="h-7 w-64" />
+					<Skeleton className="h-4 w-32" />
 				</div>
-			))}
+				<Skeleton className="h-10 w-full rounded-lg sm:w-36" />
+			</div>
+
+			<div className="space-y-4">
+				{Array.from({ length: 4 }).map((_, index) => (
+					<div
+						key={index}
+						className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-100"
+					>
+						<div className="flex items-center justify-between gap-3">
+							<div className="space-y-2 min-w-0">
+								<Skeleton className="h-4 w-44" />
+								<Skeleton className="h-3 w-64 max-w-[70vw]" />
+							</div>
+							<Skeleton className="h-7 w-20 rounded-full shrink-0" />
+						</div>
+
+						<div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3">
+							<Skeleton className="h-4 w-28" />
+							<Skeleton className="h-4 w-28" />
+							<Skeleton className="h-4 w-28 hidden sm:block" />
+						</div>
+					</div>
+				))}
+			</div>
 		</div>
 	);
 }
@@ -74,40 +84,44 @@ export default function WFHRequests() {
 
 	return (
 		<div className="space-y-6 ">
-			{/* Header */}
-			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-				<div>
-					<h2 className="text-xl font-semibold">Work From Home Requests</h2>
-					<p className="text-sm text-gray-600">
-						{requests.length} total requests
-					</p>
-				</div>
+			{isLoading ? (
+				<WfhRequestsSkeleton />
+			) : (
+				<>
+					{/* Header */}
+					<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+						<div>
+							<h2 className="text-xl font-semibold">Work From Home Requests</h2>
+							<p className="text-sm text-gray-600">
+								{requests.length} total requests
+							</p>
+						</div>
 
-				<Button
-					variant="dark"
-					onClick={() => setIsWFHModalOpen(true)}
-					className="w-full sm:w-auto flex items-center justify-center gap-2"
-				>
-					<Plus className="w-4 h-4" />
-					Request WFH
-				</Button>
-			</div>
+						<Button
+							variant="dark"
+							onClick={() => setIsWFHModalOpen(true)}
+							className="w-full sm:w-auto flex items-center justify-center gap-2"
+						>
+							<Plus className="w-4 h-4" />
+							Request WFH
+						</Button>
+					</div>
 
-			{isLoading && <WfhRequestsSkeleton />}
+					{/* Empty State */}
+					{requests.length === 0 && (
+						<div className="bg-white rounded-2xl p-10 sm:p-12 text-center text-gray-600">
+							No WFH requests found
+						</div>
+					)}
 
-			{/* Empty State */}
-			{!isLoading && requests.length === 0 && (
-				<div className="bg-white rounded-2xl p-10 sm:p-12 text-center text-gray-600">
-					No WFH requests found
-				</div>
+					{/* Requests List */}
+					<div className="space-y-4">
+						{requests.map((req) => (
+							<RequestCard key={req.id} request={req} />
+						))}
+					</div>
+				</>
 			)}
-
-			{/* Requests List */}
-			<div className="space-y-4">
-				{requests.map((req) => (
-					<RequestCard key={req.id} request={req} />
-				))}
-			</div>
 
 			{/* Modal */}
 			<RequestWFHModal
