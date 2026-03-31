@@ -21,29 +21,54 @@ api.interceptors.request.use((config) => {
 	return config;
 });
 
+type RefreshResult = Awaited<ReturnType<typeof authApi.refresh>>;
+let inFlightRefresh: Promise<RefreshResult> | null = null;
+
+function isAuthEndpoint(url?: string) {
+	// Don't attempt token refresh for auth endpoints (e.g. failed login).
+	const u = url ?? "";
+	return (
+		u.includes("/api/auth/login") ||
+		u.includes("/api/auth/logout") ||
+		u.includes("/api/auth/refresh")
+	);
+}
+
 api.interceptors.response.use(
 	(res) => res,
 	async (error) => {
 		const originalRequest = error.config;
-		const { refreshToken } = useAuthStore.getState();
+		const { refreshToken, user } = useAuthStore.getState();
 
 		if (
 			error.response?.status === 401 &&
 			!originalRequest._retry &&
+			!isAuthEndpoint(originalRequest?.url) &&
 			refreshToken
 		) {
 			originalRequest._retry = true;
 
 			try {
-				const data = await authApi.refresh(refreshToken);
+				// Single-flight refresh: if multiple requests 401 simultaneously (common after
+				// tab inactivity), only refresh once to avoid invalidating rotated tokens.
+				if (!inFlightRefresh) {
+					inFlightRefresh = authApi
+						.refresh(refreshToken)
+						.finally(() => (inFlightRefresh = null));
+				}
+
+				const data = await inFlightRefresh;
 
 				useAuthStore.getState().setSession({
-					user: data.user,
+					user: data.user ?? user ?? null,
 					accessToken: data.accessToken,
-					refreshToken: data.refreshToken ?? null,
+					// Some backends only rotate access tokens on refresh and omit refreshToken.
+					// Preserve the existing refreshToken in that case to avoid forcing logout later.
+					refreshToken: data.refreshToken ?? refreshToken,
 				});
 				queryClient.setQueryData(AUTH_ME_QUERY_KEY, data.user);
 
+				originalRequest.headers = originalRequest.headers ?? {};
 				originalRequest.headers.Authorization = `Bearer ${data.accessToken}`;
 
 				return api(originalRequest);

@@ -1,12 +1,8 @@
-import { Bell, Menu, Search, User } from "lucide-react";
-import { useRouterState } from "@tanstack/react-router";
-import SearchBar from "../common/SearchBar";
-import { useEffect, useMemo, useState } from "react";
+import { Bell, Menu, User } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useAuthStore } from "../../store/auth/auth.store";
 import { useSidebarStore } from "../../store/sidebar.store";
 import { isHr } from "../../services/roles.utils";
-import { useHrEmployeesStore } from "../../store/hr-dashboard/hrEmployees.store";
-import { useHrDashboard } from "../../store/hr-dashboard/hrDashboard.store";
 import NotificationDropdown from "../notifications/NotificationDropdown";
 import { useNotificationStore } from "../../store/notifications/notification.store";
 import UserMenuDropdown from "./UserMenuDropdown";
@@ -21,7 +17,6 @@ const getGreeting = (date = new Date()) => {
 
 export default function Navbar() {
 	const { toggle } = useSidebarStore();
-	const [showMobileSearch, setShowMobileSearch] = useState(false);
 	const [showNotif, setShowNotif] = useState(false);
 	const [showUserMenu, setShowUserMenu] = useState(false);
 	const [now, setNow] = useState(() => new Date());
@@ -30,45 +25,8 @@ export default function Navbar() {
 	const role = user?.role;
 	const isHrRole = isHr(role);
 
-	const { employees } = useHrEmployeesStore();
-	const { data: dashboard } = useHrDashboard("week", isHrRole);
-	const currentPath = useRouterState({
-		select: (s) => s.location.pathname,
-	});
-
 	const { items } = useNotificationStore();
 	const hasUnread = items.some((n) => !n.read);
-
-	const isDashboard = currentPath === "/hr-dashboard";
-
-	const allSearchableData = useMemo(() => {
-		return [
-			...(employees ?? []).map((employee) => ({
-				...employee,
-				type: "employee" as const,
-			})),
-			...(dashboard?.lateArrivals ?? []).map((lateArrival) => ({
-				...lateArrival,
-				type: "late" as const,
-			})),
-			...(dashboard?.recentCheckIns ?? []).map((recentCheckIn) => ({
-				...recentCheckIn,
-				type: "checkin" as const,
-			})),
-		];
-	}, [employees, dashboard]);
-
-	const [filteredResults, setFilteredResults] = useState(allSearchableData);
-
-	useEffect(() => {
-		setFilteredResults(allSearchableData);
-	}, [allSearchableData]);
-
-	useEffect(() => {
-		window.dispatchEvent(
-			new CustomEvent("global-search", { detail: filteredResults })
-		);
-	}, [filteredResults]);
 
 	useEffect(() => {
 		const interval = window.setInterval(() => setNow(new Date()), 60_000);
@@ -102,31 +60,10 @@ export default function Navbar() {
 				</div>
 
 				{/* CENTER */}
-				<div className="flex-1 min-w-0 flex items-center justify-center">
-					{isHrRole && isDashboard ? (
-						<div className="hidden lg:block w-full max-w-[420px] xl:max-w-[520px]">
-							<SearchBar
-								data={allSearchableData}
-								searchKeys={["name", "department", "type", "id"]}
-								onFilter={setFilteredResults}
-								placeholder="Search..."
-							/>
-						</div>
-					) : null}
-				</div>
+				<div className="flex-1 min-w-0 flex items-center justify-center" />
 
 				{/* RIGHT */}
 				<div className="flex items-center gap-2 sm:gap-4 flex-nowrap">
-					{isHrRole && isDashboard ? (
-						<button
-							onClick={() => setShowMobileSearch((s) => !s)}
-							className="lg:hidden p-2 rounded-lg hover:bg-gray-100"
-							aria-label="Search"
-						>
-							<Search className="w-5 h-5 text-gray-600" />
-						</button>
-					) : null}
-
 					<div className="relative">
 						<button
 							onClick={() => setShowNotif((p) => !p)}
@@ -168,17 +105,6 @@ export default function Navbar() {
 					</div>
 				</div>
 			</div>
-
-			{showMobileSearch && isHrRole && isDashboard && (
-				<div className="lg:hidden pb-4 mx-auto w-full max-w-[1600px]">
-					<SearchBar
-						data={allSearchableData}
-						searchKeys={["name", "department", "type", "id"]}
-						onFilter={setFilteredResults}
-						placeholder="Search..."
-					/>
-				</div>
-			)}
 		</header>
 	);
 }

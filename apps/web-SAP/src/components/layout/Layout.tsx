@@ -4,6 +4,7 @@ import Navbar from "./Navbar";
 import { Suspense, useEffect, useState } from "react";
 import Skeleton from "../common/Skeleton";
 import { useAuthStore } from "../../store/auth/auth.store";
+import SessionExpiryManager from "./SessionExpiryManager";
 import {
 	HrDashboardAttendanceSkeleton,
 	HrDashboardDashboardSkeleton,
@@ -34,7 +35,10 @@ function RouteFallback() {
 	if (pathname === "/hr-dashboard/shifts") return <HrDashboardShiftsSkeleton />;
 	if (pathname === "/hr-dashboard/attendance")
 		return <HrDashboardAttendanceSkeleton />;
-	if (pathname === "/hr-dashboard/History" || pathname === "/hr-dashboard/history")
+	if (
+		pathname === "/hr-dashboard/History" ||
+		pathname === "/hr-dashboard/history"
+	)
 		return <HrDashboardHistorySkeleton />;
 	if (pathname === "/hr-dashboard/requests")
 		return <HrDashboardRequestsSkeleton />;
@@ -125,6 +129,7 @@ export default function Layout() {
 
 	return (
 		<div className="flex h-screen overflow-hidden">
+			<SessionExpiryManager />
 			<Sidebar />
 
 			<div
