@@ -54,21 +54,26 @@ export default function WFHRequests() {
 	const { data: requests = [], isLoading } = useMyWfhRequests();
 	const createWfh = useCreateWfh();
 
+	const toDateOnly = (value?: string | null) => {
+		if (!value) return "";
+		const date = new Date(value);
+		if (Number.isNaN(date.getTime())) return "";
+		return date.toISOString().slice(0, 10);
+	};
+
 	const handleSubmit = async (data: WFHModalOutput) => {
-		const start = data.startDate!;
-		const end = data.endDate ?? data.startDate!;
+		const start = toDateOnly(data.startDate);
+		const end = toDateOnly(data.endDate ?? data.startDate);
 
 		const alreadyExists = requests.some((r) => {
-			const rStart = r.startDate!;
-			const rEnd = r.endDate ?? r.startDate!;
-			return (
-				new Date(start) <= new Date(rEnd) && new Date(end) >= new Date(rStart)
-			);
+			const rStart = toDateOnly(r.startDate);
+			const rEnd = toDateOnly(r.endDate ?? r.startDate);
+			return start <= rEnd && end >= rStart;
 		});
 
 		if (alreadyExists) {
 			toast("WFH request already exists for selected date(s)");
-			return;
+			return false;
 		}
 
 		try {
@@ -76,9 +81,20 @@ export default function WFHRequests() {
 				...data,
 				endDate: data.endDate ?? data.startDate,
 			});
+
+			toast.success("WFH request submitted successfully.");
+
 			setIsWFHModalOpen(false);
+			return true;
 		} catch (err: any) {
-			toast(err?.response?.data?.message ?? "Backend rejected request");
+			console.error(err);
+			const message = err?.message || "Something went wrong";
+			if (/already exists|duplicate|overlap|conflict/i.test(message)) {
+				toast("WFH request already exists for selected date(s)");
+				return false;
+			}
+			toast.error(message);
+			return false;
 		}
 	};
 

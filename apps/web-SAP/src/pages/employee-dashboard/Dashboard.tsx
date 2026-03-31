@@ -15,6 +15,7 @@ import { deriveRecentActivity } from "../../helpers/deriveRecentActivity";
 import { deriveTodayBreakDuration } from "../../helpers/deriveTodayBreakDuration";
 import { AttendanceStatusData } from "../../components/employee-dashboard/types/attendanceStatus";
 import Skeleton from "../../components/common/Skeleton";
+import { useProfileQuery } from "../../store/employee-dashboard/profile/profile.store";
 
 type AttendanceStatusQuery = {
 	ui: AttendanceStatusData;
@@ -124,6 +125,7 @@ function DashboardSkeleton() {
 
 export default function Dashboard() {
 	const qc = useQueryClient();
+	const profileQuery = useProfileQuery();
 
 	const statusQuery = useQuery<any, Error, AttendanceStatusQuery>({
 		queryKey: ["attendance-status"],
@@ -218,6 +220,13 @@ export default function Dashboard() {
 		<div className="space-y-6  ">
 			<AttendanceStatus
 				data={statusQuery.data.ui}
+				shiftStartTime={profileQuery.data?.shift?.startTime ?? undefined}
+				shiftTimeLabel={
+					profileQuery.data?.shift?.startTime &&
+					profileQuery.data?.shift?.endTime
+						? `${profileQuery.data.shift.startTime} - ${profileQuery.data.shift.endTime}`
+						: undefined
+				}
 				onCheckIn={async () => {
 					const payload = await getPayload();
 					checkInMutation.mutate(payload);
