@@ -1,10 +1,14 @@
 import { api } from "../../api/axios";
 import type { WfhRequest, CreateWfhRequest } from "./wfh.type";
 
+function extractPayload(data: any) {
+	return data?.data?.data ?? data?.data ?? data;
+}
+
 export const wfhApi = {
 	listMyRequests: async (): Promise<WfhRequest[]> => {
 		const res = await api.get("/api/wfh/me");
-		const payload = res.data?.data.data;
+		const payload = extractPayload(res.data);
 
 		const list = Array.isArray(payload)
 			? payload
@@ -23,7 +27,11 @@ export const wfhApi = {
 
 	create: async (body: CreateWfhRequest): Promise<WfhRequest> => {
 		const res = await api.post("/api/wfh", body);
-		const r = res.data.data.data;
+		const r = extractPayload(res.data);
+
+		if (!r || typeof r !== "object") {
+			throw new Error("Invalid WFH create response");
+		}
 
 		return {
 			...r,

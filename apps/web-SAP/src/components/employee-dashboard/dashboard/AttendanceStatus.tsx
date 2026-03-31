@@ -8,6 +8,8 @@ import DailyReportModal from "./DailyReportModal";
 
 interface Props {
 	data: AttendanceStatusData;
+	shiftStartTime?: string;
+	shiftTimeLabel?: string;
 	onCheckIn: () => void;
 	onCheckOut: () => void;
 	onStepIn: () => void;
@@ -16,6 +18,8 @@ interface Props {
 
 export default function AttendanceStatus({
 	data,
+	shiftStartTime,
+	shiftTimeLabel,
 	onCheckIn,
 	onCheckOut,
 	onStepIn,
@@ -23,6 +27,7 @@ export default function AttendanceStatus({
 }: Props) {
 	const [timeElapsed, setTimeElapsed] = useState("00:00:00");
 	const [showReportModal, setShowReportModal] = useState(false);
+	const [now, setNow] = useState(() => new Date());
 
 	const [stepLoading, setStepLoading] = useState(false);
 	const [checkLoading, setCheckLoading] = useState(false);
@@ -30,12 +35,42 @@ export default function AttendanceStatus({
 	const prevIsSteppedOut = useRef(data.isSteppedOut);
 	const prevAttendanceStatus = useRef(data.attendanceStatus);
 
-	const today = format(new Date(), "EEEE, MMMM d");
-	const currentTime = format(new Date(), "hh:mm a");
+	const today = format(now, "EEEE, MMMM d");
+	const currentTime = format(now, "hh:mm a");
 
 	const isCheckedIn = data.attendanceStatus === "checked-in";
 	const isCheckedOut = data.attendanceStatus === "checked-out";
 	const isSteppedOut = data.isSteppedOut;
+
+	const getShiftStartDate = (value?: string) => {
+		if (!value) return null;
+
+		const [hoursText, minutesText] = value.split(":");
+		const hours = Number(hoursText);
+		const minutes = Number(minutesText);
+
+		if (
+			Number.isNaN(hours) ||
+			Number.isNaN(minutes) ||
+			hours < 0 ||
+			hours > 23 ||
+			minutes < 0 ||
+			minutes > 59
+		) {
+			return null;
+		}
+
+		const shiftStart = new Date(now);
+		shiftStart.setHours(hours, minutes, 0, 0);
+		return shiftStart;
+	};
+
+	const shiftStartDate = getShiftStartDate(shiftStartTime);
+	const isBeforeShiftStart =
+		!isCheckedIn &&
+		!isCheckedOut &&
+		shiftStartDate !== null &&
+		now < shiftStartDate;
 
 	const formatStamp = (stamp?: string) => {
 		if (!stamp) return "—";
@@ -69,6 +104,11 @@ export default function AttendanceStatus({
 	const statusLabel =
 		latestStep?.action ?? (isSteppedOut ? "Step Out" : "Checked In");
 	const sinceTimestamp = latestStep?.timestamp ?? data.checkInTime;
+
+	useEffect(() => {
+		const interval = setInterval(() => setNow(new Date()), 30000);
+		return () => clearInterval(interval);
+	}, []);
 
 	useEffect(() => {
 		if (prevIsSteppedOut.current !== isSteppedOut) {
@@ -122,6 +162,13 @@ export default function AttendanceStatus({
 	};
 
 	const handleCheckIn = () => {
+		if (isBeforeShiftStart && shiftStartDate) {
+			toast.error(
+				`You can check in after ${format(shiftStartDate, "hh:mm a")}.`
+			);
+			return;
+		}
+
 		setCheckLoading(true);
 		onCheckIn();
 	};
@@ -150,11 +197,26 @@ export default function AttendanceStatus({
 			<div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm">
 				{/* HEADER */}
 				<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-					<div>
-						<h2 className="text-lg font-medium">Attendance Status</h2>
-						<p className="text-sm text-gray-600 mt-1">Today - {today}</p>
+					<div className="space-y-3 flex gap-1  ">
+						<div className="">
+							<h2 className="text-lg font-medium">Attendance Status</h2>
+							<p className="text-sm text-gray-600">Today - {today}</p>
+						</div>
+						<div className="">
+							{shiftTimeLabel ? (
+								<div className="inline-flex w-fit items-center gap-3   px-3 py-2  ">
+									<div className="leading-tight">
+										<p className="text-[11px] font-semibold uppercase tracking-[0.18em]">
+											Assigned Shift
+										</p>
+										<p className="text-sm font-semibold text-slate-800">
+											{shiftTimeLabel}
+										</p>
+									</div>
+								</div>
+							) : null}
+						</div>
 					</div>
-
 					<div className="sm:text-right">
 						<p className="text-sm text-gray-600">Current Time</p>
 						<p className="text-xl sm:text-2xl font-bold">{currentTime}</p>
@@ -241,14 +303,19 @@ export default function AttendanceStatus({
 								Start your work
 							</p>
 							<p className="text-sm text-gray-500">
-								Check in to begin tracking
+								{isBeforeShiftStart && shiftStartDate
+									? `Check-in will be available at ${format(
+											shiftStartDate,
+											"hh:mm a"
+										)}`
+									: "Check in to begin tracking"}
 							</p>
 						</div>
 
 						<Button
 							variant="primary"
 							onClick={handleCheckIn}
-							disabled={checkLoading}
+							disabled={checkLoading || isBeforeShiftStart}
 						>
 							{checkLoading ? (
 								<Loader2 className="w-4 h-4 animate-spin" />

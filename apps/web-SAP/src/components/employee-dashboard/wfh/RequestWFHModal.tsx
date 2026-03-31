@@ -28,7 +28,7 @@ type FormData = z.infer<typeof schema>;
 interface Props {
 	isOpen: boolean;
 	onClose: () => void;
-	onSubmit: (data: WFHModalOutput) => void;
+	onSubmit: (data: WFHModalOutput) => Promise<boolean | void>;
 }
 
 export default function RequestWFHModal({ isOpen, onClose, onSubmit }: Props) {
@@ -49,7 +49,7 @@ export default function RequestWFHModal({ isOpen, onClose, onSubmit }: Props) {
 		onClose();
 	};
 
-	const handleFormSubmit: SubmitHandler<FormData> = (data) => {
+	const handleFormSubmit: SubmitHandler<FormData> = async (data) => {
 		const toISO = (date: string) => new Date(date + "T00:00:00Z").toISOString();
 
 		const submitData: WFHModalOutput = {
@@ -59,8 +59,10 @@ export default function RequestWFHModal({ isOpen, onClose, onSubmit }: Props) {
 			type: "FULL_DAY",
 		};
 
-		onSubmit(submitData);
-		handleClose();
+		const shouldClose = await onSubmit(submitData);
+		if (shouldClose !== false) {
+			handleClose();
+		}
 	};
 
 	const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
