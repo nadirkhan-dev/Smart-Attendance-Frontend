@@ -4,7 +4,7 @@ import Navbar from "./Navbar";
 import { Suspense, useEffect, useState } from "react";
 import Skeleton from "../common/Skeleton";
 import { useAuthStore } from "../../store/auth/auth.store";
-import SessionExpiryManager from "./SessionExpiryManager";
+
 import {
 	HrDashboardAttendanceSkeleton,
 	HrDashboardDashboardSkeleton,
@@ -129,7 +129,6 @@ export default function Layout() {
 
 	return (
 		<div className="flex h-screen overflow-hidden">
-			<SessionExpiryManager />
 			<Sidebar />
 
 			<div
