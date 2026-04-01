@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 import Button from "../../components/common/Button";
+import PaginationControls from "../../components/common/PaginationControls";
 import RequestCard from "../../components/employee-dashboard/wfh/RequestCard";
 import RequestWFHModal from "../../components/employee-dashboard/wfh/RequestWFHModal";
 import type { WFHModalOutput } from "../../store/employee-dashboard/wfh/wfh.type";
@@ -50,9 +51,22 @@ function WfhRequestsSkeleton() {
 
 export default function WFHRequests() {
 	const [isWFHModalOpen, setIsWFHModalOpen] = useState(false);
+	const [page, setPage] = useState(1);
 
 	const { data: requests = [], isLoading } = useMyWfhRequests();
 	const createWfh = useCreateWfh();
+	const perPage = 5;
+	const totalPages = Math.max(1, Math.ceil(requests.length / perPage));
+	const paginatedRequests = useMemo(() => {
+		const start = (page - 1) * perPage;
+		return requests.slice(start, start + perPage);
+	}, [page, requests]);
+
+	useEffect(() => {
+		setPage((currentPage) =>
+			Math.min(Math.max(currentPage, 1), Math.max(totalPages, 1))
+		);
+	}, [totalPages]);
 
 	const toDateOnly = (value?: string | null) => {
 		if (!value) return "";
@@ -132,10 +146,19 @@ export default function WFHRequests() {
 
 					{/* Requests List */}
 					<div className="space-y-4">
-						{requests.map((req) => (
+						{paginatedRequests.map((req) => (
 							<RequestCard key={req.id} request={req} />
 						))}
 					</div>
+
+					{requests.length > 0 ? (
+						<PaginationControls
+							page={page}
+							totalPages={totalPages}
+							onPrevious={() => setPage((currentPage) => currentPage - 1)}
+							onNext={() => setPage((currentPage) => currentPage + 1)}
+						/>
+					) : null}
 				</>
 			)}
 

@@ -5,7 +5,8 @@ import { format } from "date-fns";
 import StatsCard from "../../components/employee-dashboard/history/StatsCard";
 import FilterChips from "../../components/common/FilterChips";
 import Button from "../../components/common/Button";
-import DataTable, { Column } from "../../components/common/Table";
+import { Column } from "../../components/common/Table";
+import PaginatedTable from "../../components/common/PaginatedTable";
 import { useHistory } from "../../store/employee-dashboard/history/history.store";
 import type { HistoryItem } from "../../store/employee-dashboard/history/history.type";
 import { Dropdown } from "../../components/common/Dropdown";
@@ -336,7 +337,12 @@ export default function History() {
 			</div>
 
 			{/* Table */}
-			<DataTable columns={columns} data={finalData} rowKey="id" />
+			<PaginatedTable
+				columns={columns}
+				data={finalData}
+				rowKey="id"
+				perPage={10}
+			/>
 		</div>
 	);
 }
