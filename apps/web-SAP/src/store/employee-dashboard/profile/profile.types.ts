@@ -63,6 +63,7 @@ export interface ChangePasswordResponse {
 export interface UpdateProfileRequest {
 	name: string;
 	contact: string;
+	avatar?: string;
 }
 
 export interface UpdateProfileResponse {

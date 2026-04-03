@@ -23,24 +23,40 @@ import ProfilePageSkeleton from "../../components/common/ProfilePageSkeleton";
 import {
 	useProfileQuery,
 	useUpdateProfileMutation,
-	useUpdateProfileAvatarMutation,
 } from "../../store/employee-dashboard/profile/profile.store";
+import { useUploadThing } from "../../utils/uploadthing";
 import toast from "react-hot-toast";
+import { useAuthStore } from "../../store/auth/auth.store";
 
 export default function Profile() {
 	const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
 	const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
+	// ✅ Use the custom hook with auth
+	const { startUpload, isUploading } = useUploadThing("imageUploader", {
+		headers: {
+			Authorization: `Bearer ${useAuthStore().accessToken}`,
+		},
+		onUploadError: (err) => {
+			console.error("❌ Upload error:", err);
+			toast.error("Image upload failed");
+		},
+	});
 	const { data, isLoading } = useProfileQuery();
 	const updateMutation = useUpdateProfileMutation();
-	const updateAvatarMutation = useUpdateProfileAvatarMutation();
+
+	console.log("my data", data);
 
 	const [form, setForm] = useState({
 		name: "",
 		contact: "",
 	});
 	const [avatarFile, setAvatarFile] = useState<File | null>(null);
+
+	const userID = useAuthStore().user?.id;
+
+	console.log("my user id", userID);
 
 	const avatarPreviewUrl = useMemo(() => {
 		if (!avatarFile) return null;
@@ -78,20 +94,79 @@ export default function Profile() {
 		setIsEditModalOpen(true);
 	};
 
+	const isSaving = isUploading || updateMutation.isPending;
+
 	/* Save Profile */
 	const handleSave = async () => {
 		try {
-			if (avatarFile) {
-				await updateAvatarMutation.mutateAsync(avatarFile);
+			const name = form.name.trim();
+			const contact = form.contact.trim();
+
+			if (!name) {
+				toast.error("Name is required");
+				return;
 			}
-			await updateMutation.mutateAsync(form);
+
+			let newAvatarUrl: string | undefined;
+
+			// 🟢 STEP 1: Upload if file exists
+			if (avatarFile) {
+				console.log("📤 Uploading file...");
+
+				let response;
+
+				try {
+					response = await startUpload([avatarFile], {
+						userId: userID,
+					});
+
+					console.log("my response", response);
+				} catch (uploadError) {
+					console.error("❌ Upload failed:", uploadError);
+					toast.error("Image upload failed");
+					return;
+				}
+
+				// 🛑 HARD VALIDATION (no silent bugs)
+				if (!response || response.length === 0) {
+					toast.error("No response from upload");
+					return;
+				}
+
+				if (!response[0]?.url) {
+					console.error("Invalid upload response:", response);
+					toast.error("Invalid upload response");
+					return;
+				}
+
+				newAvatarUrl = response[0].url;
+
+				console.log("✅ Uploaded URL:", newAvatarUrl);
+			}
+
+			// 🟢 STEP 2: Update profile
+			const updatedUser = await updateMutation.mutateAsync({
+				name,
+				contact,
+				...(newAvatarUrl ? { profileImage: newAvatarUrl } : {}),
+			});
+
+			console.log("m updated User", updatedUser);
+
 			toast.success("Profile updated");
+
+			// 🧼 CLEANUP
 			setIsEditModalOpen(false);
-		} catch {
+			setAvatarFile(null);
+
+			if (fileInputRef.current) {
+				fileInputRef.current.value = "";
+			}
+		} catch (error) {
+			console.error("❌ Update failed:", error);
 			toast.error("Update failed");
 		}
 	};
-
 	const handlePickAvatar = () => {
 		fileInputRef.current?.click();
 	};
@@ -137,7 +212,7 @@ export default function Profile() {
 								name={data.name}
 								title={data.role}
 								department={data.department}
-								avatarUrl={data.avatar ?? undefined}
+								avatarUrl={data.profileImage ?? undefined}
 								onEditClick={openEditModal}
 							/>
 
@@ -276,32 +351,31 @@ export default function Profile() {
 								Cancel
 							</Button>
 
-							<Button variant="dark" onClick={handleSave}>
-								Save
+							<Button variant="dark" onClick={handleSave} disabled={isSaving}>
+								{isSaving ? "Saving..." : "Save"}
 							</Button>
 						</div>
 					}
 				>
 					<div className="space-y-5">
-						<div className="flex flex-col  items-center gap-4 ">
-							<div className="w-25 h-25  rounded-2xl bg-gray-100 border  border-gray-200 overflow-hidden flex items-center justify-center shrink-0 relative">
+						<div className="flex flex-col items-center gap-4">
+							<div className="w-25 h-25 rounded-2xl bg-gray-100 border border-gray-200 overflow-hidden flex items-center justify-center shrink-0 relative">
 								{avatarPreviewUrl || data.avatar ? (
 									<img
 										src={avatarPreviewUrl ?? (data.avatar as string)}
 										alt="Profile"
-										className="w-full h-full object-cover "
+										className="w-full h-full object-cover"
 									/>
 								) : (
 									<User className="w-8 h-8 text-gray-400" />
 								)}
 								<div className="absolute right-0 bottom-0 flex items-center gap-2 flex-wrap">
 									<button
-										className="cursor-pointer  bg-slate-900/10 backdrop-blur-sm p-1 rounded hover:scale-105"
+										className="cursor-pointer bg-slate-900/10 backdrop-blur-sm p-1 rounded hover:scale-105"
 										onClick={handlePickAvatar}
 									>
 										<Edit2 className="w-4 h-4" />
 									</button>
-									{avatarFile && <></>}
 								</div>
 							</div>
 
@@ -309,9 +383,6 @@ export default function Profile() {
 								<p className="ml-1 text-sm font-medium text-gray-700">
 									Profile photo
 								</p>
-								{/* <p className="text-xs  max-sm:ml-1 text-gray-500 mt-1 sm:text-center">
-									PNG, JPG up to 5MB
-								</p> */}
 							</div>
 
 							<input

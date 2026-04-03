@@ -9,6 +9,7 @@ import { useHrEmployeesStore } from "../../hr-dashboard/hrEmployees.store";
 import { isHr } from "../../../services/roles.utils";
 import type { AttendanceRecord } from "../../hr-dashboard/hrAttendance.store";
 import type { ProfileUser, UpdateProfileRequest } from "./profile.types";
+import { useUploadThing } from "../../../utils/uploadthing"; // ✅ FIXED IMPORT
 
 export const PROFILE_KEY = ["profile-me"];
 
@@ -27,6 +28,7 @@ export const useUpdateProfileMutation = () => {
 
 	return useMutation({
 		mutationFn: (body: UpdateProfileRequest) => updateProfileApi(body),
+
 		onMutate: async (body) => {
 			await qc.cancelQueries({ queryKey: PROFILE_KEY });
 
@@ -38,11 +40,11 @@ export const useUpdateProfileMutation = () => {
 			});
 
 			const auth = useAuthStore.getState();
+
 			if (auth.user && body.name?.trim()) {
 				auth.setUser({ ...auth.user, name: body.name });
 
 				if (isHr(auth.user.role)) {
-					// Keep HR employees table in sync without waiting for a refetch.
 					useHrEmployeesStore.setState((state) => ({
 						employees: state.employees.map((employee) =>
 							String(employee.id) === String(auth.user?.id)
@@ -51,7 +53,6 @@ export const useUpdateProfileMutation = () => {
 						),
 					}));
 
-					// Update HR attendance table instantly too (it otherwise waits for refetch).
 					qc.setQueryData<AttendanceRecord[]>(
 						["attendance-table"],
 						(previousRows) => {
@@ -68,37 +69,33 @@ export const useUpdateProfileMutation = () => {
 
 			return { previous };
 		},
+
 		onError: (_error, _body, context) => {
 			if (context?.previous) {
 				qc.setQueryData(PROFILE_KEY, context.previous);
+
 				const auth = useAuthStore.getState();
 				if (auth.user) {
-					auth.setUser({ ...auth.user, name: context.previous.name });
+					auth.setUser({
+						...auth.user,
+						name: context.previous.name,
+					});
 				}
 			}
 		},
+
 		onSuccess: (updated) => {
 			qc.setQueryData(PROFILE_KEY, updated);
 
 			const auth = useAuthStore.getState();
 			if (auth.user) {
-				auth.setUser({ ...auth.user, name: updated.name ?? auth.user.name });
-			}
-
-			if (auth.user && isHr(auth.user.role)) {
-				// Refresh HR employees list so name updates without manual reload.
-				void useHrEmployeesStore.getState().fetchEmployees({
-					force: true,
-					silent: true,
-				});
-
-				qc.invalidateQueries({ queryKey: ["attendance-table"] });
-				// If the Attendance page is open, refetch immediately.
-				void qc.refetchQueries({
-					queryKey: ["attendance-table"],
-					type: "active",
+				auth.setUser({
+					...auth.user,
+					name: updated.name ?? auth.user.name,
+					avatar: updated.profileImage ?? auth.user.avatar, // ✅ FIXED
 				});
 			}
+
 			qc.invalidateQueries({ queryKey: ["attendance-status"] });
 			qc.invalidateQueries({ queryKey: ["mobile-home-stats"] });
 			qc.invalidateQueries({ queryKey: ["history"] });
@@ -111,14 +108,36 @@ export const useUpdateProfileMutation = () => {
 export const useUpdateProfileAvatarMutation = () => {
 	const qc = useQueryClient();
 
+	const { startUpload } = useUploadThing("imageUploader", {
+		headers: () => ({
+			Authorization: `Bearer ${useAuthStore.getState().accessToken}`,
+		}),
+	}); // ✅ FIXED
+
 	return useMutation({
-		mutationFn: (file: File) => updateProfileAvatarApi(file),
+		mutationFn: async (file: File) => {
+			// ✅ Upload
+			const res = await startUpload([file]);
+
+			if (!res || !res[0]?.ufsUrl) {
+				throw new Error("Upload failed");
+			}
+
+			const fileUrl = res[0].ufsUrl; // ✅ FIXED
+
+			// ✅ Send to backend
+			return updateProfileAvatarApi(fileUrl);
+		},
+
 		onSuccess: (updated) => {
 			qc.setQueryData(PROFILE_KEY, updated);
 
 			const auth = useAuthStore.getState();
 			if (auth.user) {
-				auth.setUser({ ...auth.user, name: updated.name ?? auth.user.name });
+				auth.setUser({
+					...auth.user,
+					avatar: updated.profileImage ?? auth.user.avatar, // ✅ FIXED
+				});
 			}
 
 			if (auth.user && isHr(auth.user.role)) {
@@ -133,6 +152,7 @@ export const useUpdateProfileAvatarMutation = () => {
 					type: "active",
 				});
 			}
+
 			qc.invalidateQueries({ queryKey: ["attendance-status"] });
 			qc.invalidateQueries({ queryKey: ["mobile-home-stats"] });
 			qc.invalidateQueries({ queryKey: ["history"] });

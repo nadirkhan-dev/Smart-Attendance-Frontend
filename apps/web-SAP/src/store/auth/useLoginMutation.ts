@@ -41,6 +41,8 @@ export function useLoginMutation() {
 				refreshToken: data.refreshToken ?? null,
 				accessToken: data.accessToken,
 			});
+
+			document.cookie = `token=${data.accessToken}; path=/;`;
 			queryClient.setQueryData(AUTH_ME_QUERY_KEY, data.user);
 
 			const superAdminPortalUrl = getSuperAdminPortalUrl();
