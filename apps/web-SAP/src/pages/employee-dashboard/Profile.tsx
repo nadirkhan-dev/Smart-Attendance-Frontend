@@ -33,30 +33,23 @@ export default function Profile() {
 	const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 
-	// ✅ Use the custom hook with auth
 	const { startUpload, isUploading } = useUploadThing("imageUploader", {
 		headers: {
 			Authorization: `Bearer ${useAuthStore().accessToken}`,
 		},
 		onUploadError: (err) => {
-			console.error("❌ Upload error:", err);
+			console.error("Upload error:", err);
 			toast.error("Image upload failed");
 		},
 	});
 	const { data, isLoading } = useProfileQuery();
 	const updateMutation = useUpdateProfileMutation();
 
-	console.log("my data", data);
-
 	const [form, setForm] = useState({
 		name: "",
 		contact: "",
 	});
 	const [avatarFile, setAvatarFile] = useState<File | null>(null);
-
-	const userID = useAuthStore().user?.id;
-
-	console.log("my user id", userID);
 
 	const avatarPreviewUrl = useMemo(() => {
 		if (!avatarFile) return null;
@@ -96,7 +89,6 @@ export default function Profile() {
 
 	const isSaving = isUploading || updateMutation.isPending;
 
-	/* Save Profile */
 	const handleSave = async () => {
 		try {
 			const name = form.name.trim();
@@ -109,25 +101,17 @@ export default function Profile() {
 
 			let newAvatarUrl: string | undefined;
 
-			// 🟢 STEP 1: Upload if file exists
 			if (avatarFile) {
-				console.log("📤 Uploading file...");
-
 				let response;
 
 				try {
-					response = await startUpload([avatarFile], {
-						userId: userID,
-					});
-
-					console.log("my response", response);
+					response = await startUpload([avatarFile]);
 				} catch (uploadError) {
-					console.error("❌ Upload failed:", uploadError);
+					console.error("Upload failed:", uploadError);
 					toast.error("Image upload failed");
 					return;
 				}
 
-				// 🛑 HARD VALIDATION (no silent bugs)
 				if (!response || response.length === 0) {
 					toast.error("No response from upload");
 					return;
@@ -140,22 +124,16 @@ export default function Profile() {
 				}
 
 				newAvatarUrl = response[0].url;
-
-				console.log("✅ Uploaded URL:", newAvatarUrl);
 			}
 
-			// 🟢 STEP 2: Update profile
 			const updatedUser = await updateMutation.mutateAsync({
 				name,
 				contact,
 				...(newAvatarUrl ? { profileImage: newAvatarUrl } : {}),
 			});
 
-			console.log("m updated User", updatedUser);
-
 			toast.success("Profile updated");
 
-			// 🧼 CLEANUP
 			setIsEditModalOpen(false);
 			setAvatarFile(null);
 
@@ -163,7 +141,7 @@ export default function Profile() {
 				fileInputRef.current.value = "";
 			}
 		} catch (error) {
-			console.error("❌ Update failed:", error);
+			console.error("Update failed:", error);
 			toast.error("Update failed");
 		}
 	};

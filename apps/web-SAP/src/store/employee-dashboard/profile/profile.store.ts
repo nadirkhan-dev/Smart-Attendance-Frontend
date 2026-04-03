@@ -112,20 +112,18 @@ export const useUpdateProfileAvatarMutation = () => {
 		headers: () => ({
 			Authorization: `Bearer ${useAuthStore.getState().accessToken}`,
 		}),
-	}); // ✅ FIXED
+	});
 
 	return useMutation({
 		mutationFn: async (file: File) => {
-			// ✅ Upload
 			const res = await startUpload([file]);
 
 			if (!res || !res[0]?.ufsUrl) {
 				throw new Error("Upload failed");
 			}
 
-			const fileUrl = res[0].ufsUrl; // ✅ FIXED
+			const fileUrl = res[0].ufsUrl;
 
-			// ✅ Send to backend
 			return updateProfileAvatarApi(fileUrl);
 		},
 
@@ -136,7 +134,7 @@ export const useUpdateProfileAvatarMutation = () => {
 			if (auth.user) {
 				auth.setUser({
 					...auth.user,
-					avatar: updated.profileImage ?? auth.user.avatar, // ✅ FIXED
+					avatar: updated.profileImage ?? auth.user.avatar,
 				});
 			}
 
